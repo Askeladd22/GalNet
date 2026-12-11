@@ -367,9 +367,9 @@
 				<set_value name="$WCFactionHigh" exact="if $FactionA.knownname lt $FactionB.knownname then $FactionB else $FactionA"/>
 				<set_value name="$WCKey" exact="'%1|%2'.[$WCFactionLow.knownname, $WCFactionHigh.knownname]"/>
 				<set_value name="$WCEntry" exact="if md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.{$WCKey}? then md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.{$WCKey} else null"/>
-				<do_if value="$WCEntry == null">
+				<do_if value="$WCEntry == null or $WCEntry.$Phase == 'resolved' or player.age gt $WCEntry.$LastBattleAt + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleResolveSilence">
 					<!-- Garbage collection: se ho troppe guerre attive, rimuovo le piu' vecchie risolte -->
-					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.keys.count gt md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleHistoryMax">
+					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.keys.count ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleHistoryMax">
 						<set_value name="$WCAllKeys" exact="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.keys.list"/>
 						<do_all exact="$WCAllKeys.count" counter="$WCGcIdx">
 							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.{$WCAllKeys.{$WCGcIdx}}.$Phase == 'resolved'">
@@ -377,11 +377,10 @@
 							</do_if>
 						</do_all>
 					</do_if>
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.{$WCKey}" exact="table[$Phase = 'opened', $StartedAt = player.age, $LastBattleAt = player.age, $BattleCount = 1, $TopSector = $Sector.knownname, $FactionLow = $WCFactionLow, $FactionHigh = $WCFactionHigh, $LastStageEmittedAt = 0s]"/>
+					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.{$WCKey}" exact="table[$Phase = 'opened', $StartedAt = player.age, $LastBattleAt = player.age, $BattleCount = 1, $TopSector = $Sector.knownname, $FactionLow = $WCFactionLow, $FactionHigh = $WCFactionHigh]"/>
 					<set_value name="$WCEntry" exact="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.{$WCKey}"/>
 					<!-- Pubblica la cronaca di apertura (fase 1) -->
 					<write_to_logbook category="tips" title="'War chronicle: a front opens between %1 and %2'.[$WCFactionLow.knownname, $WCFactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. The newsroom opens its coverage of a new crisis: initial armed encounters between %1 and %2 in %3 suggest the conflict may escalate. We are monitoring developments.'.[$WCFactionLow.knownname, $WCFactionHigh.knownname, $Sector.knownname]"/>
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.{$WCKey}.$LastStageEmittedAt" exact="player.age"/>
 					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off' and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$WarChronicleMode == 'full'">
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
 							<show_notification text="'%s\n%s'.['Galaxy News Network | War Chronicles', 'A front opens between %1 and %2'.[$WCFactionLow.knownname, $WCFactionHigh.knownname]]" timeout="5s"/>
@@ -393,11 +392,7 @@
 					</do_if>
 				</do_if>
 				<do_else>
-					<!-- Aggiorna la guerra esistente (riconteggio, risveglio se era resolved) -->
-					<do_if value="$WCEntry.$Phase == 'resolved'">
-						<set_value name="$WCEntry.$Phase" exact="opened"/>
-						<set_value name="$WCEntry.$StartedAt" exact="player.age"/>
-					</do_if>
+					<!-- Only an ongoing episode contributes to its existing count. -->
 					<set_value name="$WCEntry.$LastBattleAt" exact="player.age"/>
 					<set_value name="$WCEntry.$BattleCount" operation="add" exact="1"/>
 					<set_value name="$WCEntry.$TopSector" exact="$Sector.knownname"/>
@@ -1189,10 +1184,9 @@
 						<set_value name="$WCKey" exact="$WCKeys.{$WCPulseIdx}"/>
 						<set_value name="$WCEntry" exact="md.Event_driven_news.GNN_Init_Settings.$GNNWarChronicleState.{$WCKey}"/>
 						<!-- Promozione a 'escalated' (fase 2) -->
-						<do_if value="$WCEntry.$Phase == 'opened' and $WCEntry.$BattleCount ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleEscalationMinBattles and player.age gt $WCEntry.$StartedAt + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleEscalationDelay">
+						<do_if value="$WCEntry.$Phase == 'opened' and $WCEntry.$BattleCount ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleEscalationMinBattles and player.age gt $WCEntry.$StartedAt + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleEscalationDelay and player.age le $WCEntry.$LastBattleAt + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleResolveSilence">
 							<set_value name="$WCEntry.$Phase" exact="'escalated'"/>
-							<set_value name="$WCEntry.$LastStageEmittedAt" exact="player.age"/>
-							<write_to_logbook category="tips" title="'War chronicle: %1-%2 conflict escalates'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. The conflict between %1 and %2 has moved beyond initial contact: %3 engagements recorded in recent hours, centred on %4. Analysts describe an expanding war.'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname, $WCEntry.$BattleCount, $WCEntry.$TopSector]"/>
+							<write_to_logbook category="tips" title="'War chronicle: %1-%2 conflict escalates'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. The conflict between %1 and %2 has moved beyond initial contact: %3 battle reports recorded during this episode, centred on %4. Analysts describe an expanding war.'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname, $WCEntry.$BattleCount, $WCEntry.$TopSector]"/>
 							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off' and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$WarChronicleMode == 'full'">
 								<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
 									<show_notification text="'%s\n%s'.['Galaxy News Network | War Chronicles', 'Escalation: %1 vs %2'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]]" timeout="5s"/>
@@ -1207,9 +1201,8 @@
 						<do_if value="($WCEntry.$Phase == 'opened' or $WCEntry.$Phase == 'escalated') and player.age gt $WCEntry.$LastBattleAt + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$WarChronicleResolveSilence">
 							<set_value name="$WCWasEscalated" exact="$WCEntry.$Phase == 'escalated'"/>
 							<set_value name="$WCEntry.$Phase" exact="'resolved'"/>
-							<set_value name="$WCEntry.$LastStageEmittedAt" exact="player.age"/>
 							<do_if value="$WCWasEscalated">
-								<write_to_logbook category="tips" title="'War chronicle: fighting subsides between %1 and %2'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. Following %1 engagements centred on %2, hostilities between %3 and %4 appear to have paused: no sensor reports for over two hours. We remain alert.'.[$WCEntry.$BattleCount, $WCEntry.$TopSector, $WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]"/>
+								<write_to_logbook category="tips" title="'War chronicle: fighting subsides between %1 and %2'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. Following %1 battle reports centred on %2, hostilities between %3 and %4 appear to have paused: no recent reports from the battle desk. We remain alert.'.[$WCEntry.$BattleCount, $WCEntry.$TopSector, $WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]"/>
 							</do_if>
 							<do_else>
 								<write_to_logbook category="tips" title="'War chronicle: the front between %1 and %2 quietens'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. The crisis between %1 and %2 in %3 has not escalated: fighting has subsided without reaching the threshold of open war.'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname, $WCEntry.$TopSector]"/>
