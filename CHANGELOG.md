@@ -1,0 +1,97 @@
+# Changelog
+
+All notable changes to GalNet are recorded here. Entries are ordered by development chronology, because historical manifest versions were not monotonic. Dates are Git commit dates unless otherwise stated. Unreleased changes are not a validated release.
+
+## Unreleased — December 2026
+
+**Target:** next version to be assigned after runtime validation. The historical manifest already used 115, so the next public release must use a higher integer (proposed 116 / 1.16). Current development manifest remains 110.
+
+### Added
+- A repeatable battle acquisition test protocol covering local and remote NPC engagements, station losses, non-combat removals, SETA and save/reload.
+- An opt-in killer-side diagnostic comparison using the native event_object_killed_object event. This writes BattleCompare records only; it does not feed scores or publish news.
+- A dedicated changelog, an English project README and documented limitations.
+
+### Changed
+- British English editorial and settings copy (348 distinct literals, 511 occurrences; positional placeholders preserved).
+- English extension metadata; no claim of support for other editorial languages.
+- The redundant raw battle probe was removed; detailed battle traces are opt-in.
+- Destruction traces now identify kill method, parent-killed flag and game age.
+- Self-test wording now describes sample output, rather than claiming that synthetic entries verify live event acquisition.
+
+### Fixed
+- Removed invalid object-property reads from event.param2 (kill method).
+- Removed attacker-sector inference when the victim sector is unavailable.
+- Clarified the missing-victim-faction rejection reason.
+
+### Research and attribution
+- Compared explicit object-group subscriptions in Event Driven News and DeadAir against GalNet's unscoped battle listeners; runtime comparison remains pending.
+- Added upstream credits and the original Event Driven News MIT notice; recorded the need for a historical code provenance audit.
+
+### Installed-game contract corrections
+- Replaced 1,217 occurrences of cue-relative namespace.static state access with a single explicit shared cue owner; previous cue-scoped save state may not migrate.
+- Replaced unscoped battle subscriptions with a persistent group, initially tested as a manual sector cohort and subsequently changed to automatic registration. The killer-side probe is diagnostic only.
+- Corrected the freighter hook to match the installed vanilla miner-role assignment exactly once.
+- Documented the mandatory -scriptlogfiles launch option and corrected the mission-event cue namespace in the source comment.
+- Verified 568 vanilla destruction/killed-object event declarations and all five targeted diff selector matches after the freighter correction.
+
+### Event integrity and optional UI
+- Removed the credit-delta mission polling loop, its state and three tuning parameters. Mission reports now require an explicit signal containing non-empty headline and body strings.
+- Captured the desk-voice library return value explicitly at all four remaining call sites.
+- The scoped battle detector now rejects parent destruction, unconfirmed combat methods and invalid faction pairs before writing trend/profile records or changing battle scores. The documented low-attention attack method remains eligible.
+- Avoided redundant settings initialisation on each tracked destruction; initial registration initialises settings before populating the group.
+- Defaulted fictional rumours to off for newly initialised settings; existing choices are preserved.
+- Clarified that SirNukes provides optional configuration, not simulation events. Automatic registration no longer depends on the menu.
+- No new dependencies or in-game tests performed.
+
+### Automatic battle acquisition
+- Populate a persistent object group across the galaxy at initialisation and game lifecycle events, including docked and undocked operational S/M/L/XL ships and stations.
+- Maintain ship membership from job activation, God creation and construction events. Track operational stations through the vanilla 'init station' signal.
+- Rely on engine-managed removal of destroyed objects. No periodic galaxy-wide membership scan.
+- Removed the manual registration menu action and its dispatch. SirNukes remains optional for configuration.
+- Keep the existing victim-side publication path and a diagnostic-only killer-side listener. Non-job ships created outside these events and any missed station signals remain coverage risks until tested.
+
+### Validation status
+- Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
+- Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
+- Existing saves may contain Italian display-derived keys, sentinel values and archived stories. Test a backed-up save before releasing. The development merge is not a runtime validation.
+
+## 1.10 (manifest 110) — April 2026
+
+Manifest date: 14 April 2026. Recorded in Git by 29 April.
+
+- Removed native bridge in favour of Mission Director-only execution.
+- Centralised tuning and editorial desk resolution.
+- Added battle publication claim mechanism and combat quiet-mode visuals.
+- Added market digests, settings UI revisions and synthetic self-test.
+- Added a versioned welcome headline and reduced raw-probe logbook spam.
+- Added mission-feed and desk-voice work in the 30 April commit.
+- Removed local backup and agent files from Git.
+
+References: [29 April market/settings commit](https://github.com/Askeladd22/GalNet/commit/ba320cc7), [30 April feature commit](https://github.com/Askeladd22/GalNet/commit/c80a2ca8), [30 April cleanup](https://github.com/Askeladd22/GalNet/commit/dd9ed673).
+
+## 1.09 (manifest 109) — 12 April 2026
+
+Manifest date: 3 April 2026.
+
+- Repository reorganised: previous UI, text and script directories removed or replaced; updated Mission Director and AI-script implementation uploaded.
+- Manifest version decreased relative to the original March snapshot. No complete release notes were present in the inspected historical record.
+
+Reference: [April upload](https://github.com/Askeladd22/GalNet/commit/30c795a6).
+
+## 1.15 (manifest 115) — 25 March 2026
+
+Manifest date: 21 March 2026.
+
+- Initial repository snapshot and README.
+- Manifest described an editorial newscast covering military, economic, political and faction events, with throttled notifications and logbook integration.
+- This is a historical development snapshot; the manifest's advertised features are not independent proof of runtime functionality.
+
+Reference: [initial upload](https://github.com/Askeladd22/GalNet/commit/2e18cb14).
+
+## Versioning policy
+
+- Keep new work under Unreleased until validated.
+- On release, update content.xml version/date, the in-game welcome version and the README badge together.
+- Move the completed entries under the release version and date.
+- Record breaking changes, known limitations and save compatibility explicitly.
+- Never reuse or decrease an already used public version number.

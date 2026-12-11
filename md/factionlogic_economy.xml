@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <diff>
-	<!-- Controlla le richieste di freighter/miner prioritari: problema di trasporto, non di fabbriche -->
-	<add sel="//cue[@name='Request_Freighter']/actions/do_if[@value='$DebugChance == 100']" pos="before">
+	<!-- Capture priority transport requests after vanilla resolves the mining role. -->
+	<add sel="//cue[@name='Request_Freighter']/actions/do_else/set_value[@name='$Miner' and @exact='$Ware.hastag.minable']" pos="after">
 		<do_if value="$Priority">
 			<signal_cue_instantly cue="md.Event_driven_news.Market_Chatter_Freighter_Needed" param="[$Ware, $Requester, $Faction, $Miner, $RequestSector]"/>
 		</do_if>
