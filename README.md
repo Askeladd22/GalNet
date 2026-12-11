@@ -24,7 +24,7 @@ While fleets clash beyond your radar, trade networks shift and factions compete 
 
 The project aims to make the sandbox more legible without taking control away from the player or changing the economy and combat simulation.
 
-> **Development status:** the current development branch is focused on event acquisition and validation. Remote-sector combat coverage has not yet been established in-game. Some existing narrative reports infer developments from indirect signals; they should not be treated as verified intelligence. The development branch is not a stable release.
+> **Development status:** the current development branch is focused on event acquisition and validation. Battle tracking on this branch is restricted to a manually registered test cohort, not the entire galaxy. Remote-sector combat coverage has not yet been established in-game. Some existing narrative reports infer developments from indirect signals; they should not be treated as verified intelligence. The development branch is not a stable release.
 
 ## Features
 
@@ -85,7 +85,7 @@ With SirNukes installed, open **Settings → GNN**.
 | Battle Tracker | Configure minimum and escalation scores and detailed tracing. |
 | Market | Adjust digest frequency and suppress routine ware chatter. |
 | Bounty | Set warrant feed density and notification cooldowns. |
-| Diagnostics | Generate synthetic output samples. This is not a live-event acquisition test. |
+| Diagnostics | Generate synthetic output samples or register the current sector for a controlled battle acquisition test. The synthetic self-test is not a live-event acquisition test. |
 
 For a quieter experience, use **Important only** for live notifications and **Digest** for market reports.
 
@@ -99,7 +99,7 @@ For a quieter experience, use **Important only** for live notifications and **Di
 | Battles not reported | Enable Debug mode and Battle debug trace; follow the acquisition test protocol. |
 | Script errors | Capture the game debug log and the GalNet diagnostic log. |
 
-Start X4 with `-debug scripts -logfile debuglog.txt` for script diagnostics. GalNet writes `gnn/gnnlog.log` through the game's debug-file mechanism; search your X4 user-data directory for the file.
+Start X4 with `-debug scripts -logfile debuglog.txt -scriptlogfiles` for script diagnostics. GalNet writes `gnn/gnnlog.log` through the game's debug-file mechanism; search your X4 user-data logs directory for the file. The scriptlogfiles flag is required.
 
 When reporting a problem, include the game version, active DLC and mods, whether the event occurred in a local or remote sector, and the relevant logs. The [battle acquisition test](docs/battle-acquisition-test.md) explains how to distinguish a missing event from a rejected report.
 
