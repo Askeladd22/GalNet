@@ -47,8 +47,11 @@
             <find_sector name="$SectorList" space="player.galaxy" multiple="true"/>
             <add_to_group groupname="parent.$SectorGroup" list="$SectorList" replace="true"/>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
-            <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.17 RC2: news bulletins every ten game minutes.'"/>
-            <show_notification text="'Galaxy News Network: uplink online'" timeout="5s"/>
+            <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
+              <set_value name="parent.$Announced" exact="true"/>
+              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.18 RC3: news bulletins every ten game minutes.'"/>
+              <show_notification text="'Galaxy News Network: uplink online'" timeout="5s"/>
+            </do_if>
           </actions>
         </cue>
         <cue name="Register_Ship" instantiate="true" namespace="this">
@@ -79,38 +82,42 @@
             <check_value value="parent.$Bulletin?"/>
           </conditions>
           <actions>
-            <do_if value="event.param3 or not [killmethod.hitbyareadamage,killmethod.hitbybomb,killmethod.hitbybullet,killmethod.hitbymine,killmethod.hitbymissile,killmethod.lowattentionattack].indexof.{event.param2}">
-              <return/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Destruction] Age=%1 Object=%2 Method=%3 Parent=%4'.[player.age, @event.object, @event.param2, @event.param3]"/>
+            <do_if value="not (event.param3 or not [killmethod.hitbyareadamage,killmethod.hitbybomb,killmethod.hitbybullet,killmethod.hitbymine,killmethod.hitbymissile,killmethod.lowattentionattack].indexof.{event.param2})">
+              <set_value name="$Sector" exact="@event.object.sector"/>
+              <set_value name="$Victim" exact="@event.object.trueowner"/>
+              <set_value name="$Killer" exact="@event.param.trueowner"/>
+              <do_if value="event.param? and typeof event.param == datatype.faction">
+                <set_value name="$Killer" exact="event.param"/>
+              </do_if>
+              <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Combat] Age=%1 Object=%2 Killer=%3 Method=%4 Sector=%5 Victim=%6 Attacker=%7 Class=%8'.[player.age, @event.object, @event.param, @event.param2, @$Sector, @$Victim, @$Killer, @event.object.class]"/>
+              <do_if value="not $Sector or not @$Sector.knownname or not $Victim or not $Killer or $Victim == faction.ownerless or $Killer == faction.ownerless or $Victim == $Killer or not @$Victim.knownname or not @$Killer.knownname">
+                <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] combat: incomplete or invalid attribution'"/>
+              </do_if>
+              <do_else>
+                <set_value name="$Rank" exact="-1"/>
+                <do_if value="event.object.isrealclass.station and not event.object.isclass.buildstorage">
+                  <set_value name="$Kind" exact="'station'"/>
+                  <set_value name="$Rank" exact="3"/>
+                  <set_value name="parent.$Bulletin.$Stations" exact="parent.$Bulletin.$Stations + 1"/>
+                </do_if>
+                <do_elseif value="event.object.isrealclass.ship and not event.object.ismasstraffic and not event.object.isdeployable">
+                  <set_value name="$Kind" exact="'ship'"/>
+                  <set_value name="$Rank" exact="if event.object.isclass.ship_xl or event.object.isclass.ship_l then 2 else if event.object.isclass.ship_m then 1 else 0"/>
+                  <set_value name="parent.$Bulletin.$Ships" exact="parent.$Bulletin.$Ships + 1"/>
+                </do_elseif>
+                <do_else>
+                  <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] combat: unsupported class'"/>
+                </do_else>
+                <do_if value="$Rank gt parent.$Bulletin.$Rank">
+                  <set_value name="parent.$Bulletin.$Rank" exact="$Rank"/>
+                  <set_value name="parent.$Bulletin.$Example" exact="'Among the recorded losses: a %1 belonging to %2 was destroyed in %3 by %4.'.[$Kind, $Victim.knownname, $Sector.knownname, $Killer.knownname]"/>
+                </do_if>
+              </do_else>
             </do_if>
-            <set_value name="$Sector" exact="@event.object.sector"/>
-            <set_value name="$Victim" exact="@event.object.trueowner"/>
-            <set_value name="$Killer" exact="@event.param.trueowner"/>
-            <do_if value="event.param? and typeof event.param == datatype.faction">
-              <set_value name="$Killer" exact="event.param"/>
-            </do_if>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Combat] Age=%1 Object=%2 Killer=%3 Method=%4 Sector=%5 Victim=%6 Attacker=%7 Class=%8'.[player.age, @event.object, @event.param, @event.param2, @$Sector, @$Victim, @$Killer, @event.object.class]"/>
-            <do_if value="not $Sector or not @$Sector.knownname or not $Victim or not $Killer or $Victim == faction.ownerless or $Killer == faction.ownerless or $Victim == $Killer or not @$Victim.knownname or not @$Killer.knownname">
-              <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] combat: incomplete or invalid attribution'"/>
-              <return/>
-            </do_if>
-            <do_if value="event.object.isrealclass.station and not event.object.isclass.buildstorage">
-              <set_value name="$Kind" exact="'station'"/>
-              <set_value name="$Rank" exact="3"/>
-              <set_value name="parent.$Bulletin.$Stations" exact="parent.$Bulletin.$Stations + 1"/>
-            </do_if>
-            <do_elseif value="event.object.isrealclass.ship and not event.object.ismasstraffic and not event.object.isdeployable">
-              <set_value name="$Kind" exact="'ship'"/>
-              <set_value name="$Rank" exact="if event.object.isclass.ship_xl or event.object.isclass.ship_l then 2 else if event.object.isclass.ship_m then 1 else 0"/>
-              <set_value name="parent.$Bulletin.$Ships" exact="parent.$Bulletin.$Ships + 1"/>
-            </do_elseif>
             <do_else>
-              <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] combat: unsupported class'"/>
-              <return/>
+              <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] combat: non-combat or parent destruction'"/>
             </do_else>
-            <do_if value="$Rank gt parent.$Bulletin.$Rank">
-              <set_value name="parent.$Bulletin.$Rank" exact="$Rank"/>
-              <set_value name="parent.$Bulletin.$Example" exact="'Among the recorded losses: a %1 belonging to %2 was destroyed in %3 by %4.'.[$Kind, $Victim.knownname, $Sector.knownname, $Killer.knownname]"/>
-            </do_if>
           </actions>
         </cue>
         <cue name="Territory_Changed" instantiate="true" namespace="this">
@@ -120,15 +127,13 @@
           </conditions>
           <actions>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Territory] Sector=%1 Old=%2 New=%3'.[@event.object, @event.param2, @event.param]"/>
-            <do_if value="not @event.object.knownname or not event.param or not event.param2 or event.param == event.param2">
-              <return/>
+            <do_if value="player.age gt 0s and @event.object.knownname and event.param != null and event.param2 != null and event.param != event.param2">
+              <set_value name="$Old" exact="if event.param2 == faction.ownerless then 'unclaimed space' else @event.param2.knownname"/>
+              <set_value name="$New" exact="if event.param == faction.ownerless then 'unclaimed space' else @event.param.knownname"/>
+              <do_if value="$Old and $New">
+                <set_value name="parent.$Bulletin.$Territory" exact="'Control of %1 has changed from %2 to %3.'.[event.object.knownname, $Old, $New]"/>
+              </do_if>
             </do_if>
-            <set_value name="$Old" exact="if event.param2 == faction.ownerless then 'unclaimed space' else @event.param2.knownname"/>
-            <set_value name="$New" exact="if event.param == faction.ownerless then 'unclaimed space' else @event.param.knownname"/>
-            <do_if value="not $Old or not $New">
-              <return/>
-            </do_if>
-            <set_value name="parent.$Bulletin.$Territory" exact="'Control of %1 has changed from %2 to %3.'.[event.object.knownname, $Old, $New]"/>
           </actions>
         </cue>
         <cue name="Station_Expanded" instantiate="true" namespace="this">
@@ -139,10 +144,9 @@
           <actions>
             <set_value name="$Station" exact="event.param2"/>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Industry] Station=%1'.[@$Station]"/>
-            <do_if value="not $Station or not @$Station.knownname or not @$Station.sector.knownname">
-              <return/>
+            <do_if value="$Station and @$Station.knownname and @$Station.sector.knownname">
+              <set_value name="parent.$Bulletin.$Industry" exact="'An expansion has been reported at %1 in %2.'.[$Station.knownname, $Station.sector.knownname]"/>
             </do_if>
-            <set_value name="parent.$Bulletin.$Industry" exact="'An expansion has been reported at %1 in %2.'.[$Station.knownname, $Station.sector.knownname]"/>
           </actions>
         </cue>
         <cue name="Pirate_Raid" instantiate="true" namespace="this">
@@ -154,10 +158,9 @@
             <set_value name="$Target" exact="event.param2"/>
             <set_value name="$Pirate" exact="event.param3"/>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Piracy] Target=%1 Pirate=%2'.[@$Target, @$Pirate]"/>
-            <do_if value="not $Target or not @$Target.knownname or not @$Target.sector.knownname">
-              <return/>
+            <do_if value="$Target and @$Target.knownname and @$Target.sector.knownname">
+              <set_value name="parent.$Bulletin.$Piracy" exact="'A storage hack was recorded at %1 in %2.'.[$Target.knownname, $Target.sector.knownname]"/>
             </do_if>
-            <set_value name="parent.$Bulletin.$Piracy" exact="'A storage hack was recorded at %1 in %2.'.[$Target.knownname, $Target.sector.knownname]"/>
           </actions>
         </cue>
         <!-- Only this timer publishes news. Acquisition handlers merely update bounded state. -->
@@ -210,43 +213,58 @@
     <cue name="Market_Chatter_Freighter_Needed" instantiate="true" namespace="this">
       <conditions>
         <event_cue_signalled/>
-        <check_value value="md.GalNet_Core.Core.$Bulletin?"/>
       </conditions>
       <actions>
-        <run_actions ref="Market">
-          <param name="Ware" value="event.param.{1}"/>
-          <param name="Sector" value="event.param.{5}"/>
-          <param name="Faction" value="event.param.{3}"/>
-          <param name="Kind" value="'transport'"/>
-        </run_actions>
+        <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketSignal] Kind=transport Age=%1'.[player.age]"/>
+        <do_if value="md.GalNet_Core.Core.$Bulletin?">
+          <run_actions ref="Market">
+            <param name="Ware" value="event.param.{1}"/>
+            <param name="Sector" value="event.param.{5}"/>
+            <param name="Faction" value="event.param.{3}"/>
+            <param name="Kind" value="'transport'"/>
+          </run_actions>
+        </do_if>
+        <do_else>
+          <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] market: bulletin not initialised'"/>
+        </do_else>
       </actions>
     </cue>
     <cue name="Market_Chatter_Factory_Needed" instantiate="true" namespace="this">
       <conditions>
         <event_cue_signalled/>
-        <check_value value="md.GalNet_Core.Core.$Bulletin?"/>
       </conditions>
       <actions>
-        <run_actions ref="Market">
-          <param name="Ware" value="event.param.{1}"/>
-          <param name="Sector" value="event.param.{2}"/>
-          <param name="Faction" value="event.param.{3}"/>
-          <param name="Kind" value="'factory'"/>
-        </run_actions>
+        <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketSignal] Kind=factory Age=%1'.[player.age]"/>
+        <do_if value="md.GalNet_Core.Core.$Bulletin?">
+          <run_actions ref="Market">
+            <param name="Ware" value="event.param.{1}"/>
+            <param name="Sector" value="event.param.{2}"/>
+            <param name="Faction" value="event.param.{3}"/>
+            <param name="Kind" value="'factory'"/>
+          </run_actions>
+        </do_if>
+        <do_else>
+          <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] market: bulletin not initialised'"/>
+        </do_else>
       </actions>
     </cue>
     <cue name="Market_Chatter_Pause_Production" instantiate="true" namespace="this">
       <conditions>
         <event_cue_signalled/>
-        <check_value value="md.GalNet_Core.Core.$Bulletin?"/>
       </conditions>
       <actions>
-        <run_actions ref="Market">
-          <param name="Ware" value="event.param.{1}"/>
-          <param name="Sector" value="event.param.{2}"/>
-          <param name="Faction" value="event.param.{3}"/>
-          <param name="Kind" value="'surplus'"/>
-        </run_actions>
+        <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketSignal] Kind=surplus Age=%1'.[player.age]"/>
+        <do_if value="md.GalNet_Core.Core.$Bulletin?">
+          <run_actions ref="Market">
+            <param name="Ware" value="event.param.{1}"/>
+            <param name="Sector" value="event.param.{2}"/>
+            <param name="Faction" value="event.param.{3}"/>
+            <param name="Kind" value="'surplus'"/>
+          </run_actions>
+        </do_if>
+        <do_else>
+          <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] market: bulletin not initialised'"/>
+        </do_else>
       </actions>
     </cue>
   </cues>

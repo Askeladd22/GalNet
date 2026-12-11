@@ -1,6 +1,6 @@
-# GALNET — Core 1.17 RC2
+# GALNET — Core 1.18 RC3
 
-A minimal British-English acquisition test build for X4: Foundations. This is a release candidate, not an engine-validated stable release. The previous full implementation remains on main, and RC1 remains on its own branch.
+A minimal British-English acquisition test build for X4: Foundations. This is a release candidate, not an engine-validated stable release. The previous full implementation remains on main, and RC1/RC2 remain on their own branches.
 
 ## What it reports
 
@@ -16,13 +16,13 @@ One native object group for existing operational S–XL ships and stations, refr
 
 ## Install
 
-Download the ZIP for this branch, extract it, and rename the extracted directory to `GalNetCore`. Place it in `X4 Foundations/extensions/GalNetCore` so content.xml is directly inside it. Disable the previous GalNet extension, do not enable both. Replace the RC1 folder rather than installing a second Core copy. Prefer a new game for RC2 validation or a separate backed-up save. Migration from RC1 is not runtime validated; there is no migration from the old full script/extension ID. Do not overwrite your main save.
+Download the ZIP for this branch, extract it, and rename the extracted directory to `GalNetCore`. Place it in `X4 Foundations/extensions/GalNetCore` so content.xml is directly inside it. Disable the previous GalNet extension, do not enable both. Replace the previous Core folder rather than installing a second Core copy. Prefer a new game for RC3 validation or a separate backed-up save. Migration from RC1 is not runtime validated; there is no migration from the old full script/extension ID. Do not overwrite your main save.
 
 Start with Steam launch options:
 
 `-debug scripts -logfile debuglog.txt -scriptlogfiles`
 
-Look for the uplink-online notification and logbook entry, then for `[Ready]` with nonzero object/sector counts in `logs/gnn/galnet-core.log` under the X4 user-data directory. Observe local and remote combat independently, market requests, ownership changes, industry and piracy. Compare `[Combat]`, `[Market]`, `[Territory]`, `[Industry]`, `[Piracy]`, `[Bulletin]` and `[Rejected]`. No observation is not proof of a missed event. Record game build and DLC/mod list. Report galnet-core.log and debuglog.txt, plus observed events. Diagnostic logging may add overhead; disable the launch flag after the test.
+Look for the uplink-online notification and logbook entry, then for `[Ready]` with nonzero object/sector counts in `logs/gnn/galnet-core.log` under the X4 user-data directory. Observe local and remote combat independently, market requests, ownership changes, industry and piracy. Compare `[Destruction]`, `[Combat]`, `[MarketHook]`, `[MarketSignal]`, `[Market]`, `[Territory]`, `[Industry]`, `[Piracy]`, `[Bulletin]` and `[Rejected]`. No observation is not proof of a missed event. Record game build and DLC/mod list. Report galnet-core.log and debuglog.txt, plus observed events. Diagnostic logging may add overhead; disable the launch flag after the test.
 
 ## Scope and credit
 
