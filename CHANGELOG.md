@@ -50,6 +50,14 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Removed the manual registration menu action and its dispatch. SirNukes remains optional for configuration.
 - Keep the existing victim-side publication path and a diagnostic-only killer-side listener. Non-job ships created outside these events and any missed station signals remain coverage risks until tested.
 
+### Battle tracker performance
+- Consolidated full group refresh to the documented universe-generated event (new game and save load); removed the separate initial, game-started and game-loaded refresh paths.
+- Removed sorting and sweeping the entire battle report table from every accepted destruction. Expire the affected record on access and move the full expiry check into the existing 15-minute decay pulse. Inactive records may now expire at the next maintenance tick rather than at an unrelated loss.
+- Use unsorted keys for maintenance; ordering does not affect per-record decay.
+- Check settings before instantiating the destruction-processing actions and reuse the per-event trace flag.
+- Removed unused victim-faction counters, sector references and ranking entry references from new trend records. Existing saved fields may remain until their records expire.
+- No change to group coverage, supported classes, scoring weights or editorial thresholds. No runtime FPS, memory or save-size measurement yet.
+
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
