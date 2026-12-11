@@ -85,6 +85,12 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Skip ware/faction and secondary sector selection passes after an earlier candidate has been selected; retain first-match priority and thresholds.
 - Removed dead requester-name calculation. Focused source checks and an executable JavaScript policy model passed (fill, saturation, expiry, reset); no MD runtime execution. Existing inconsistent saved batches may persist until reset or expiry. Disabled-mode batches are checked on reactivation; cooldown-map size and runtime coverage still require investigation.
 
+### Cooldown lifecycle and redundant claim removal
+- Removed the cross-channel claim library, its private state writes, tuning parameter and single caller. The only internal caller was the battle renderer, and same-channel claims were always accepted. Actual battle logbook deduplication remains unchanged. External access to undocumented private state is not verified; old saves may retain unused state.
+- Prune seven timestamp maps (three market digest cooldowns, market footer, industrial/defence source keys and battle logbook) in the two existing 15-minute maintenance cues. Expiry uses the same strict age comparison and duration as the original eligibility checks; no new periodic cue or galaxy scan. The market cleanup also runs while publishing is disabled, without initialising absent maps.
+- Removed 43 net MD lines in claim retirement; added 66 in explicit bounded-lifecycle maintenance (net +23 this pass). Other cooldown tables and battle-record timestamp semantics need separate review.
+- Static checks and 15 cases in a JavaScript cooldown reference model passed; no X4 runtime or complete schema validation. Older unused fields in saves are not migrated or purged.
+
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
