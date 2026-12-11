@@ -137,7 +137,9 @@ Read the [version history and patch notes](CHANGELOG.md) for completed work. Cha
 
 Developed by **Askeladd** for X4: Foundations, a game by Egosoft.
 
-Thanks to the X4 modding community and the authors of the optional integrations.
+GalNet builds on [Event Driven News](https://github.com/mr-jonesandme/x4f_event_driven_news) by mr-jonesandme (MIT), with [DeadAir Dynamic Wars](https://github.com/DeadAirRT/deadairdynamicwars), [DeadAir Scripts](https://github.com/DeadAirRT/deadair_scripts) and [Chem O'Dun's modding documentation](https://chemodun.github.io/x4/modding-support/) as technical references.
+
+See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and licence information. Thanks to the X4 modding community and the authors of the optional integrations.
 
 ---
 
