@@ -24,7 +24,7 @@ The old freighter XPath matched zero nodes in md/factionlogic_economy.xml. The n
 
 ## Development acquisition design
 
-The shared state explicitly belongs to md.Event_driven_news.GNN_Init_Settings. GNN_Battle_Watch creates one persistent group. Initialisation and game lifecycle events refresh its membership from operational S/M/L/XL ships (docked and undocked) and stations. Both victim-side and killer-side listeners refer to that group. The killer-side probe only records comparisons. The engine removes destroyed objects automatically (common.xsd:20798–20808).
+The shared state explicitly belongs to md.Event_driven_news.GNN_Init_Settings. GNN_Battle_Watch creates one persistent group. The universe-generated event refreshes its membership from operational S/M/L/XL ships (docked and undocked) and stations. The installed common.xsd documents this event at game start and save load; other startup refresh paths were removed to avoid redundant enumeration. Both victim-side and killer-side listeners refer to that group. The killer-side probe only records comparisons. The engine removes destroyed objects automatically (common.xsd:20798–20808).
 
 Membership is maintained without a periodic galaxy-wide scan:
 
@@ -68,3 +68,9 @@ The raw destruction trace is recorded before classification. Parent destruction 
 A missing, ownerless or same-faction attacker/victim pair is rejected before trends, profile output or score updates. The method is not inferred from other object properties.
 
 SirNukes is optional for the core; the automatic detector does not require the Simple Menu API. The menu is useful for diagnostic settings. The synthetic self-test is a presentation check, not an acquisition test.
+
+## Performance review
+
+The group tracks native object references, not separate simulated ships. Neither its storage cost nor engine dispatch cost is known from the schema. Initial refresh has three existing searches (docked ships, undocked ships, stations) and a replace operation; it no longer has multiple refresh entry points. Membership updates do not enumerate the galaxy. The accepted destruction path formerly sorted and swept all B battle records for every loss. It now checks only the affected key for expiry; the existing 15-minute maintenance pulse sweeps B records once per tick with unsorted keys. Other per-event work and native group operations may still have costs. Preserve the 60-minute expiry predicate on the affected record. Periodic maintenance also applies it before decay; expiry of unrelated records is no longer tied to destruction frequency. This is a structural reduction in work, not a measured frame-time improvement. No artificial size cap or faction restriction introduced.
+
+For later profiling, compare the same save and game build with GalNet disabled/enabled, debug off, and representative idle, combat and SETA periods. Record frame-time distribution, startup/load duration, group cardinality, process memory, save size, and independently confirmed event coverage. Do not equate group membership count to CPU cost or claim zero overhead.
