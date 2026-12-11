@@ -1,54 +1,52 @@
 # Battle tracker — acquisition baseline
 
-Status: static contract corrected; in-game validation pending. Do not treat logbook output or the synthetic self-test as evidence of actual event coverage.
+**Status:** source contract and vanilla XPath comparison complete; bounded diagnostic build ready for in-game testing. Not a release or a galaxy-wide battle tracker.
 
-## Contract
-References: [X4 9.00 destroyed-event contract](https://x4wiki.com/en/pages/api-mdevent-event-object-destroyed-31ba2d1a) and [script command index](https://chemodun.github.io/x4/modding-support/scripting-md-libraries-map/script-commands/).
-Cross-check against the installed game's common.xsd / md.xsd before declaring version compatibility.
-- event.object: victim; its sector, class and ownership must be observed.
-- event.param: killer; ownership must be observed.
-- event.param2: kill method (not an object).
-- event.param3: parent-killed flag.
-Missing victim sector is a rejection, not inferred from the killer's sector. Record kill method and parent-killed flag without filtering them until their actual values and semantics are verified.
+## Evidence from installed X4 reference (11 December 2026)
 
-## Independent killer-side probe
+The supplied base-game reference archive contained 582 files; the original assets are not included in this repository. Installed executable build number and DLC catalogues were not supplied.
 
-The native `event_object_killed_object` event is documented with killer in event.object, victim in event.param and kill method in event.param2. The development build listens to it only for comparison in battle/full debug with Battle debug trace enabled. It writes one [BattleCompare] line per received event; it does not update scores or publish news. Global delivery and metadata availability remain unverified.
+| Source | Finding |
+|---|---|
+| libraries/common.xsd:7155–7165 | Object event source requires object if group is not supplied. |
+| libraries/common.xsd:1027–1035 | Existing groups can be empty, and members can be added/removed after registration. |
+| libraries/common.xsd:13910–13922 | Destroyed-event payload: victim, killer, kill method, parent-killed flag. |
+| libraries/common.xsd:14445–14457 | Killed-object payload: killer, killed object/component, kill method. |
+| libraries/common.xsd:26000–26040 | debug_to_file requires -scriptlogfiles and writes below the game logs directory. |
+| libraries/md.xsd:1052–1080 | Root cue default namespace is static; child cues inherit parent namespace by default. |
+| libraries/scriptproperties.xml:2194–2220 | .static means instantiating cue if applicable, otherwise null; it is not a shared global data store. |
 
-Correlate [BattleCompare] with TrackDestroyed.EntryRaw by game age and victim/killer identity. Classify matching events, destroyed-only events and killed-only events separately. A killer-side event is a candidate alternative source only if it yields reliable victim data and demonstrates coverage in the required scenarios.
+Across the extracted 221 MD and 178 AI XML scripts: 453 MD destroyed-event declarations (316 object, 137 group), 109 AI destroyed-event declarations (94 object, 15 group), and six MD killed-object declarations (all group). No unscoped declaration among these 568 occurrences.
+
+Vanilla examples include md/setup.xml:1042 and 1056 (killer-side group subscriptions) and md/rml_protect_object.xml:303 and 336 (victim-side group subscriptions). [Event Driven News](https://github.com/mr-jonesandme/x4f_event_driven_news), [DeadAir Dynamic Wars](https://github.com/DeadAirRT/deadairdynamicwars), and [DeadAir Scripts](https://github.com/DeadAirRT/deadair_scripts) also use explicit groups for their tracked objects. See [third-party notices](../THIRD_PARTY_NOTICES.md).
+
+The old freighter XPath matched zero nodes in md/factionlogic_economy.xml. The new selector matches the miner-role assignment at line 2081 once, within the valid JobZone branch. The other three economic selectors matched once (2944, 2277, 2293), as did the piracy selector (aiscripts/move.hack.station.storage.xml:191). This establishes anchor existence, not signal delivery or semantic correctness at runtime.
+
+## Development experiment
+
+The shared state now explicitly belongs to md.Event_driven_news.GNN_Init_Settings. No automatic global fleet scan. The new GNN_Battle_Watch creates one initially empty group. Register a fixed cohort of operational S/M/L/XL undocked ships and stations in your current sector using the settings action. Both victim-side and killer-side listeners refer to that group. The raw duplicate probe was removed; the existing victim-side tracker still processes scoped events and the killer-side listener only logs comparisons. Objects can leave the original sector; the group follows object identities, not geography. New arrivals, newly built objects and previously docked ships are not automatically registered. Registering again replaces the cohort. This deliberately incomplete battle coverage is for validation only.
 
 ## Test protocol
-1. Keep a backup of the save. Record exact X4 version, DLCs, active mods, save and test context. Use the same save/settings for comparison against main (dd9ed673).
-2. Start X4 with `-debug scripts -logfile debuglog.txt`. In GNN Settings enable master, Battle Tracker, Debug mode battle or full, Battle debug trace. The settings menu requires SirNukes Mod Support APIs.
-3. In a separate test save observe at least one independently confirmed destruction in each available scenario: player kills NPC in current sector; NPC kills NPC in current sector; NPC kills NPC in a remote sector (use an independent visible observation such as map/owned asset report, note its limitations); station destruction; noncombat removal; repeat after save/reload; SETA. Note game age, victim, killer if known, sector and source of independent observation. Do not count unobserved battles as missed events. Record unavailable scenarios as untested.
-4. Save gnnlog.log and debuglog.txt for each run. Keep each run separate; use the game age field to correlate event traces. Do not use the [SELFTEST] as proof.
-5. Turn debug off after testing.
 
-## Diagnose
-- No TrackDestroyed.EntryRaw for independently observed destruction: acquisition/cue subscription or engine coverage problem.
-- EntryRaw then Drop/NoSector, NoVictimFaction, DestroyedObjectNoData, UnsupportedClass or NoEnemyFaction: acquisition data or filter issue; review raw fields.
-- Accumulate then ScoreBelowThreshold: detected and aggregated, not a missing event.
-- Accumulate/Update but no Publish: inspect editorial filters and cooldown separately.
-- RawProbe is sampled (2 game minutes); use TrackDestroyed.EntryRaw for event-level counts.
-- Compare counts and correct attribution per scenario; report missed/incorrect and unknown separately. Never infer the attacker or victim sector from unrelated fields.
-- Gate: no new MD runtime errors, each independently observed supported kill has correct sector and victim/killer attribution or an explicitly documented limitation, noncombat removals and parent kills are checked for false positives, no new duplicate publications. Do not merge until the relevant test scenarios pass.
+1. Use a backed-up save. Install SirNukes Mod Support APIs to access Settings > GNN. Test the branch diagnostics/battle-event-contract in a separate game extension folder; disable any other GalNet copy.
+2. In Steam launch options set `-debug scripts -logfile debuglog.txt -scriptlogfiles`. All three flags matter for collecting the available logs.
+3. Enter a contested sector (for example Hatikvah's Choice I). Enable GNN, Battle tracker, Battle debug trace and Debug mode Battle only or Full.
+4. Select Diagnostics > Register current sector for battle test. Verify a [BattleWatch] Register line with a non-zero member count and roster in gnnlog.log. If absent, investigate initialisation/menu routing before assuming missed destruction events.
+5. Observe a known tracked ship loss locally. Record the victim ID, killer if known, sector, game age and evidence independently of GalNet. Leave the sector without re-registering, and observe a subsequent loss involving a registered object remotely. Use map observations where possible, noting the limits of independent observation.
+6. Compare TrackDestroyed.EntryRaw and BattleCompare. The victim must belong to the cohort to expect a victim-side event; the killer must belong to it to expect a killer-side event. Do not treat unregistered objects as missed events. The two sets of eligible events need not be identical.
+7. Test noncombat removal, station loss, SETA and save/reload where possible. Record unavailable cases as untested. Repeat registration after reload only if intentionally starting a new cohort; record it.
+8. Send gnnlog.log and debuglog.txt plus the exact X4 version/build and enabled DLC/mods. Search the X4 user-data logs directory for gnnlog.log; the file resides beneath logs/gnn, not the save directory. Turn debugging off afterwards.
 
-## Next decision
-If the event arrives but victim metadata is unavailable, inspect vanilla destruction-related scripts and documented pre-destruction events to identify a justified source. If the event never arrives remotely, investigate low-attention simulation separately. Do not add a polling or native bridge without evidence.
+## Interpretation and release gate
 
-## Localisation regression check
+- No raw trace for an independently observed registered loss: investigate subscription, cue lifecycle or engine coverage.
+- EntryRaw followed by NoSector, NoVictimFaction, DestroyedObjectNoData, UnsupportedClass or NoEnemyFaction: acquisition data or filter issue.
+- Accumulate with ScoreBelowThreshold: event received, editorial threshold not met.
+- Accumulate or Update without publication: investigate renderer, deduplication and cooldown.
+- The killer-side probe neither publishes nor modifies scores. Test whether metadata remains available and which event arrives in each attention regime.
+- Do not infer the victim sector from the attacker or treat kill method as an object.
+- Do not claim galaxy-wide coverage or merge until local and remote cohort tests, registration lifecycle and shared-state behaviour have been confirmed. Next assess how to maintain membership without unnecessary global scans.
+- Check settings propagation, duplicated publications and old saves. Saved cue-scoped variables may not migrate to the new shared owner; old Italian display-derived keys may remain. No migration guarantee.
+- Static checks and source comparisons passed. Full XSD compilation/validation and MD runtime execution have not passed yet; the local schema compilation attempt timed out. XML tag nesting is not equivalent to XSD or engine validation.
 
-Test an English game and an existing backed-up 1.10 save. Check the welcome text, all desks, menu, footer, sample output and market digests. Historic stories may remain Italian. The English pass translated display-derived keys and missing-data sentinel strings consistently in code; persistent buffers and deduplication keys from older saves may still contain Italian values. Do not claim migration compatibility until these are tested.
-
-## Upstream comparison — 11 December 2026
-
-- [Event Driven News](https://github.com/mr-jonesandme/x4f_event_driven_news/blob/master/event_driven_news/md/event_driven_news.xml) uses an explicit sector group for ownership changes and targeted economic/piracy signals. It does not establish a general battle detector. GalNet retains the original MD script name and economic/piracy hooks.
-- [DeadAir Dynamic Wars](https://github.com/DeadAirRT/deadairdynamicwars/blob/master/md/dynamicwarnews.xml#L6-L61) registers groups for major stations and sector ownership changes.
-- [DeadAir Scripts](https://github.com/DeadAirRT/deadair_scripts/blob/master/md/deadairdynamicuniverse.xml#L927-L976) tracks participating factions with explicit military, civilian and station groups and adds newly activated job ships. This is a credible alternative to the unscoped listener, not proof that the latter fails.
-- [Chem O'Dun](https://chemodun.github.io/x4/modding-support/scripting-md-libraries-map/script-commands/) documents the event payload; actual global delivery must be established on the installed build.
-
-Next experiment: after examining local XSD definitions and vanilla examples, compare the unscoped victim and killer traces with an explicitly registered, bounded group in a controlled sector. Record membership, independently observed destructions and data availability in high and low attention. Do not add a galaxy-wide persistent fleet registry until measurements justify it. Check membership updates for built/job-activated ships and stations. Do not publish from the experimental listener.
-
-## Local reference extraction
-
-Use the official Egosoft X Catalog Tool (Steam X Tools or [Egosoft download](https://www.egosoft.com/download/x4/bonus_en.php)). Extract base-game numbered catalogues in ascending order into a separate directory, filtering MD, AI scripts, XSDs and scriptproperties HTML. Keep DLC catalogues separate. Inspect the effective vanilla versions of factionlogic_economy.xml and move.hack.station.storage.xml and all relevant XSD includes. Verify the selectors against the effective XML; an XSD pass alone cannot establish that diff selectors match. Keep extracted game assets out of the public repository. Record the exact installed game build.
+The synthetic self-test is a presentation check, not an acquisition test.
