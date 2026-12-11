@@ -2117,6 +2117,15 @@
 				<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning?"/>
 			</conditions>
 			<actions>
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$X4NativeGnnBattleLogbookLastByKey? and md.Event_driven_news.GNN_Init_Settings.$X4NativeGnnBattleLogbookLastByKey.keys.count">
+					<set_value name="$ExpiredCooldownKeys" exact="md.Event_driven_news.GNN_Init_Settings.$X4NativeGnnBattleLogbookLastByKey.keys.list"/>
+					<do_all exact="$ExpiredCooldownKeys.count" counter="$CooldownIdx">
+						<set_value name="$CooldownKey" exact="$ExpiredCooldownKeys.{$CooldownIdx}"/>
+						<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$X4NativeGnnBattleLogbookLastByKey.{$CooldownKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$BattleLogbookDedupe">
+							<remove_value name="md.Event_driven_news.GNN_Init_Settings.$X4NativeGnnBattleLogbookLastByKey.{$CooldownKey}"/>
+						</do_if>
+					</do_all>
+				</do_if>
 				<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports? and md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.count">
 					<set_value name="$BattleDecayKeys" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.list"/>
 					<do_all exact="$BattleDecayKeys.count" counter="$i">
@@ -3070,6 +3079,63 @@
 		<cue name="GNN_Market_Digest_Pulse" instantiate="true" checktime="20min" checkinterval="15min">
 			<actions>
 				<run_actions ref="GNN_Ensure_Settings"/>
+				<!-- Expired keys cannot suppress a future report. Prune even when publishing is disabled. -->
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$MarketFooterByKey? and md.Event_driven_news.GNN_Init_Settings.$MarketFooterByKey.keys.count">
+					<set_value name="$ExpiredCooldownKeys" exact="md.Event_driven_news.GNN_Init_Settings.$MarketFooterByKey.keys.list"/>
+					<do_all exact="$ExpiredCooldownKeys.count" counter="$CooldownIdx">
+						<set_value name="$CooldownKey" exact="$ExpiredCooldownKeys.{$CooldownIdx}"/>
+						<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$MarketFooterByKey.{$CooldownKey} + 15min">
+							<remove_value name="md.Event_driven_news.GNN_Init_Settings.$MarketFooterByKey.{$CooldownKey}"/>
+						</do_if>
+					</do_all>
+				</do_if>
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$lastindustrialnews_by_source? and md.Event_driven_news.GNN_Init_Settings.$lastindustrialnews_by_source.keys.count">
+					<set_value name="$ExpiredCooldownKeys" exact="md.Event_driven_news.GNN_Init_Settings.$lastindustrialnews_by_source.keys.list"/>
+					<do_all exact="$ExpiredCooldownKeys.count" counter="$CooldownIdx">
+						<set_value name="$CooldownKey" exact="$ExpiredCooldownKeys.{$CooldownIdx}"/>
+						<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$lastindustrialnews_by_source.{$CooldownKey} + 10min">
+							<remove_value name="md.Event_driven_news.GNN_Init_Settings.$lastindustrialnews_by_source.{$CooldownKey}"/>
+						</do_if>
+					</do_all>
+				</do_if>
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$lastdefencenews_by_source? and md.Event_driven_news.GNN_Init_Settings.$lastdefencenews_by_source.keys.count">
+					<set_value name="$ExpiredCooldownKeys" exact="md.Event_driven_news.GNN_Init_Settings.$lastdefencenews_by_source.keys.list"/>
+					<do_all exact="$ExpiredCooldownKeys.count" counter="$CooldownIdx">
+						<set_value name="$CooldownKey" exact="$ExpiredCooldownKeys.{$CooldownIdx}"/>
+						<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$lastdefencenews_by_source.{$CooldownKey} + 15min">
+							<remove_value name="md.Event_driven_news.GNN_Init_Settings.$lastdefencenews_by_source.{$CooldownKey}"/>
+						</do_if>
+					</do_all>
+				</do_if>
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest?">
+					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastSectorDigest? and md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastSectorDigest.keys.count">
+						<set_value name="$ExpiredCooldownKeys" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastSectorDigest.keys.list"/>
+						<do_all exact="$ExpiredCooldownKeys.count" counter="$CooldownIdx">
+							<set_value name="$CooldownKey" exact="$ExpiredCooldownKeys.{$CooldownIdx}"/>
+							<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastSectorDigest.{$CooldownKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestCooldown">
+								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastSectorDigest.{$CooldownKey}"/>
+							</do_if>
+						</do_all>
+					</do_if>
+					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest? and md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest.keys.count">
+						<set_value name="$ExpiredCooldownKeys" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest.keys.list"/>
+						<do_all exact="$ExpiredCooldownKeys.count" counter="$CooldownIdx">
+							<set_value name="$CooldownKey" exact="$ExpiredCooldownKeys.{$CooldownIdx}"/>
+							<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest.{$CooldownKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestCooldown">
+								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest.{$CooldownKey}"/>
+							</do_if>
+						</do_all>
+					</do_if>
+					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest? and md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest.keys.count">
+						<set_value name="$ExpiredCooldownKeys" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest.keys.list"/>
+						<do_all exact="$ExpiredCooldownKeys.count" counter="$CooldownIdx">
+							<set_value name="$CooldownKey" exact="$ExpiredCooldownKeys.{$CooldownIdx}"/>
+							<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest.{$CooldownKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestCooldown">
+								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest.{$CooldownKey}"/>
+							</do_if>
+						</do_all>
+					</do_if>
+				</do_if>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MarketMode == 'off'">
 					<return/>
 				</do_if>
