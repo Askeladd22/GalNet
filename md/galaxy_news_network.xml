@@ -682,14 +682,8 @@
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest" exact="table[]"/>
 				</do_if>
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFlush?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFlush" exact="0"/>
-				</do_if>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First" exact="player.age"/>
-				</do_if>
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$SignalCount?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$SignalCount" exact="0"/>
 				</do_if>
 				<return value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest"/>
 			</actions>
@@ -701,9 +695,7 @@
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction" exact="table[]"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$SignalCount" exact="0"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First" exact="player.age"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFlush" exact="player.age"/>
 			</actions>
 		</library>
 		<library name="GNN_Market_FormatList3" purpose="run_actions">
@@ -809,14 +801,10 @@
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First" exact="player.age"/>
 				</do_if>
-				<append_to_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals" exact="table[$Ware = $SafeWare, $Sector = $SafeSector, $Faction = $SafeFaction, $Station = $SafeRequester, $Type = $SafeType, $Timestamp = player.age, $Priority = $SafePriority, $Score = $SignalScore]"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$SignalCount" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$SignalCount + 1"/>
 
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}" exact="table[$Sector = $SafeSector, $Count = 0, $DemandCount = 0, $SurplusCount = 0, $TotalScore = 0, $MaxScore = 0, $Wares = [], $Sectors = [], $Factions = [], $Stations = [], $Last = player.age]"/>
+					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}" exact="table[$Sector = $SafeSector, $DemandCount = 0, $SurplusCount = 0, $TotalScore = 0, $Wares = []]"/>
 				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Count" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Count + 1"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Last" exact="player.age"/>
 				<do_if value="$SafeType == 'surplus'">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$SurplusCount" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$SurplusCount + 1"/>
 				</do_if>
@@ -826,39 +814,24 @@
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Wares.indexof.{$SafeWare}">
 					<append_to_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Wares" exact="$SafeWare"/>
 				</do_if>
-				<do_if value="$SafeFaction != 'undisclosed faction' and not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Factions.indexof.{$SafeFaction}">
-					<append_to_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Factions" exact="$SafeFaction"/>
-				</do_if>
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Stations.indexof.{$SafeRequester}">
-					<append_to_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$Stations" exact="$SafeRequester"/>
-				</do_if>
 
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}" exact="table[$Ware = $SafeWare, $Count = 0, $DemandCount = 0, $SurplusCount = 0, $TotalScore = 0, $MaxScore = 0, $Wares = [], $Sectors = [], $Factions = [], $Stations = [], $Last = player.age]"/>
+					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}" exact="table[$Ware = $SafeWare, $DemandCount = 0, $SurplusCount = 0, $TotalScore = 0, $Sectors = []]"/>
 				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Count" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Count + 1"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Last" exact="player.age"/>
 				<do_if value="$SafeType == 'surplus'">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$SurplusCount" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$SurplusCount + 1"/>
 				</do_if>
 				<do_else>
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$DemandCount" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$DemandCount + 1"/>
 				</do_else>
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Wares.indexof.{$SafeWare}">
-					<append_to_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Wares" exact="$SafeWare"/>
-				</do_if>
 				<do_if value="$SafeSector != 'undisclosed sector' and not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Sectors.indexof.{$SafeSector}">
 					<append_to_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Sectors" exact="$SafeSector"/>
 				</do_if>
-				<do_if value="$SafeFaction != 'undisclosed faction' and not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Factions.indexof.{$SafeFaction}">
-					<append_to_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$Factions" exact="$SafeFaction"/>
-				</do_if>
 
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}" exact="table[$Faction = $SafeFaction, $Count = 0, $DemandCount = 0, $SurplusCount = 0, $TotalScore = 0, $MaxScore = 0, $Wares = [], $Sectors = [], $Factions = [], $Stations = [], $Last = player.age]"/>
+					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}" exact="table[$Faction = $SafeFaction, $Count = 0, $DemandCount = 0, $SurplusCount = 0, $TotalScore = 0, $Wares = [], $Sectors = []]"/>
 				</do_if>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$Count" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$Count + 1"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$Last" exact="player.age"/>
 				<do_if value="$SafeType == 'surplus'">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$SurplusCount" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$SurplusCount + 1"/>
 				</do_if>
@@ -889,19 +862,10 @@
 				<do_if value="$RoutineWareTag and $SameWareSectorCount eq 1 and $SameSectorWareCount eq 1 and $SameFactionSignalCount lt 3 and not $StrategicRequester and not $SectorStrategic">
 					<set_value name="$SignalScore" exact="$SignalScore - 2"/>
 				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.{md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count}.$Score" exact="$SignalScore"/>
+				<append_to_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals" exact="table[$Ware = $SafeWare, $Sector = $SafeSector, $Faction = $SafeFaction, $Type = $SafeType, $Score = $SignalScore]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$TotalScore" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$TotalScore + $SignalScore"/>
-				<do_if value="$SignalScore gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$MaxScore">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$MaxScore" exact="$SignalScore"/>
-				</do_if>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$TotalScore" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$TotalScore + $SignalScore"/>
-				<do_if value="$SignalScore gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$MaxScore">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$MaxScore" exact="$SignalScore"/>
-				</do_if>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$TotalScore" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$TotalScore + $SignalScore"/>
-				<do_if value="$SignalScore gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$MaxScore">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$MaxScore" exact="$SignalScore"/>
-				</do_if>
 				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count gt md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestBufferMax">
 					<remove_from_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.{1}" multiple="false"/>
 				</do_if>
