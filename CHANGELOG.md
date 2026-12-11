@@ -71,6 +71,13 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Removed four duplicate initialisers of the built-in desk-name registry and its unused fallback. The existing resolver remains the single source of names for all five built-in categories. Custom external mutation of the retired private registry is not supported or tested.
 - This pass removes 154 net MD lines. Existing cue names, battle event subscriptions and publication actions are unchanged. Static checks passed; no in-game or full-schema validation performed.
 
+### Market and optional-backend data reduction
+- Removed 21 unused field slots across market signal records, sector/ware/faction aggregates and digest state; preserved scoring, selection thresholds, relevant lists and buffer cap. Append each signal once after calculating its final score rather than writing its score twice.
+- Trimmed 12 unused fields from DeadAir strategic/history snapshots and removed the unused private bounty-mode mirror.
+- Both optional DeadAir periodic cues now require the backend table before instantiating actions. If the backend disappears, the last snapshot is retained rather than replaced by empty data; reappearance behaviour remains untested. When the backend exists, disabled editorial modes still maintain snapshots to preserve comparison semantics.
+- Removed 43 net MD lines in this pass. No new dependencies or change to battle subscriptions/publication actions.
+- Known limitation: the bounded individual-signal list does not bound the lifetime of aggregated market records; expiry/selection policy needs a separate fix. Old saves may retain unused fields until reset or replaced. No full schema or runtime validation.
+
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
