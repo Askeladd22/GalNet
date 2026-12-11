@@ -753,13 +753,6 @@
 				<do_elseif value="$Faction">
 					<set_value name="$SafeFaction" exact="$Faction"/>
 				</do_elseif>
-				<set_value name="$SafeRequester" exact="'undisclosed station'"/>
-				<do_if value="$Requester and $Requester.knownname">
-					<set_value name="$SafeRequester" exact="$Requester.knownname"/>
-				</do_if>
-				<do_elseif value="$Requester">
-					<set_value name="$SafeRequester" exact="$Requester"/>
-				</do_elseif>
 				<set_value name="$SafeType" exact="if $SignalType? then $SignalType else 'demand'"/>
 				<set_value name="$SafePriority" exact="if $Priority? then $Priority else 1"/>
 				<set_value name="$MarketDigestHasConcreteWare" exact="$SafeWare != 'unclassified ware' and $SafeWare != 'unknown ware' and $SafeWare != 'UNKNOWN WARE' and $SafeWare != 'industrial wares'"/>
@@ -796,6 +789,10 @@
 				</do_if>
 				<do_if value="$AdvancedProductionTag">
 					<set_value name="$SignalScore" exact="$SignalScore + 1"/>
+				</do_if>
+				<!-- All three aggregates and the signal list belong to the same bounded batch. -->
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count and (md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestBufferMax or player.age ge md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestAutoReset)">
+					<run_actions ref="GNN_Market_Digest_Reset"/>
 				</do_if>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First" exact="player.age"/>
@@ -865,9 +862,6 @@
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$TotalScore" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SafeSector}.$TotalScore + $SignalScore"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$TotalScore" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$SafeWare}.$TotalScore + $SignalScore"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$TotalScore" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$TotalScore + $SignalScore"/>
-				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count gt md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestBufferMax">
-					<remove_from_list name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.{1}" multiple="false"/>
-				</do_if>
 			</actions>
 		</library>
 		<library name="GNN_CanPublishBounty" purpose="run_actions">
@@ -3123,7 +3117,7 @@
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count">
 					<return/>
 				</do_if>
-				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First? and player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestAutoReset and md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count lt 2">
+				<do_if value="player.age ge md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestAutoReset">
 					<run_actions ref="GNN_Market_Digest_Reset"/>
 					<return/>
 				</do_if>
