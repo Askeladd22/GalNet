@@ -1,6 +1,6 @@
 # Battle tracker — acquisition baseline
 
-**Status:** source contract and vanilla XPath comparison complete; bounded diagnostic build ready for in-game testing. Not a release or a galaxy-wide battle tracker.
+**Status:** source contract and vanilla XPath comparison complete; automatic galaxy-wide registration implemented; runtime coverage and performance unverified. Not a stable release.
 
 ## Evidence from installed X4 reference (11 December 2026)
 
@@ -22,20 +22,32 @@ Vanilla examples include md/setup.xml:1042 and 1056 (killer-side group subscript
 
 The old freighter XPath matched zero nodes in md/factionlogic_economy.xml. The new selector matches the miner-role assignment at line 2081 once, within the valid JobZone branch. The other three economic selectors matched once (2944, 2277, 2293), as did the piracy selector (aiscripts/move.hack.station.storage.xml:191). This establishes anchor existence, not signal delivery or semantic correctness at runtime.
 
-## Development experiment
+## Development acquisition design
 
-The shared state now explicitly belongs to md.Event_driven_news.GNN_Init_Settings. No automatic global fleet scan. The new GNN_Battle_Watch creates one initially empty group. Register a fixed cohort of operational S/M/L/XL undocked ships and stations in your current sector using the settings action. Both victim-side and killer-side listeners refer to that group. The raw duplicate probe was removed; the existing victim-side tracker still processes scoped events and the killer-side listener only logs comparisons. Objects can leave the original sector; the group follows object identities, not geography. New arrivals, newly built objects and previously docked ships are not automatically registered. Registering again replaces the cohort. This deliberately incomplete battle coverage is for validation only.
+The shared state explicitly belongs to md.Event_driven_news.GNN_Init_Settings. GNN_Battle_Watch creates one persistent group. Initialisation and game lifecycle events refresh its membership from operational S/M/L/XL ships (docked and undocked) and stations. Both victim-side and killer-side listeners refer to that group. The killer-side probe only records comparisons. The engine removes destroyed objects automatically (common.xsd:20798–20808).
 
-## Test protocol
+Membership is maintained without a periodic galaxy-wide scan:
 
-1. Use a backed-up save. Install SirNukes Mod Support APIs to access Settings > GNN. Test the branch diagnostics/battle-event-contract in a separate game extension folder; disable any other GalNet copy.
-2. In Steam launch options set `-debug scripts -logfile debuglog.txt -scriptlogfiles`. All three flags matter for collecting the available logs.
-3. Enter a contested sector (for example Hatikvah's Choice I). Enable GNN, Battle tracker, Battle debug trace and Debug mode Battle only or Full.
-4. Select Diagnostics > Register current sector for battle test. Verify a [BattleWatch] Register line with a non-zero member count and roster in gnnlog.log. If absent, investigate initialisation/menu routing before assuming missed destruction events.
-5. Observe a known tracked ship loss locally. Record the victim ID, killer if known, sector, game age and evidence independently of GalNet. Leave the sector without re-registering, and observe a subsequent loss involving a registered object remotely. Use map observations where possible, noting the limits of independent observation.
-6. Compare TrackDestroyed.EntryRaw and BattleCompare. The victim must belong to the cohort to expect a victim-side event; the killer must belong to it to expect a killer-side event. Do not treat unregistered objects as missed events. The two sets of eligible events need not be identical.
-7. Test noncombat removal, station loss, SETA and save/reload where possible. Record unavailable cases as untested. Repeat registration after reload only if intentionally starting a new cohort; record it.
-8. Send gnnlog.log and debuglog.txt plus the exact X4 version/build and enabled DLC/mods. Search the X4 user-data logs directory for gnnlog.log; the file resides beneath logs/gnn, not the save directory. Turn debugging off afterwards.
+| Event | Payload | Reference |
+|---|---|---|
+| event_job_ship_activated | event.param = job ship | common.xsd:17291; md/encounters.xml:37 |
+| event_god_created_ship | event.param = ship | common.xsd:14815 |
+| event_object_built_ship | event.param = operational ship; event.object = builder | common.xsd:12428 |
+| event_object_signalled, 'init station' | event.param2 = station | md/inituniverse.xml:162–178; aiscripts/build.buildstorage.xml:36–43 |
+
+The construction listener subscribes to builders already in the group. God-created ships are admitted only when operational; job activation and construction cover additional cases. Direct script-created ships, non-operational objects becoming operational without these events, and unannounced stations may still be missed. Group delivery, initialisation ordering, memory and runtime cost are unverified.
+
+## Future runtime test protocol
+
+Deferred until requested by the maintainer. The development branch can be integrated without declaring a stable release.
+
+1. Use a backed-up save and enable only one GalNet copy. SirNukes is optional for core operation; use its settings menu to enable detailed diagnostics for the comparison.
+2. Launch with `-debug scripts -logfile debuglog.txt -scriptlogfiles`.
+3. With Debug mode Battle only or Full and Battle debug trace enabled, check for [BattleWatch] Refresh lines at initialisation/load, and non-zero membership. No sector-registration button is required.
+4. Observe independently confirmed local and remote losses, new job ships, newly built ships and stations, station destruction, non-combat removal, SETA and save/reload. Record victim ID, killer if known, sector, game age, game version and active DLC/mods. Note the limitations of independent observations.
+5. Compare TrackDestroyed.EntryRaw and BattleCompare. The victim must belong to the group for the victim-side event; the killer must belong for the killer-side event. If coverage is missing, distinguish absent membership from absent event delivery.
+6. Compare normal operation with and without SirNukes, record settings propagation and script errors, and measure group size, initialisation time, save size and frame-time impact in representative games.
+7. Save gnnlog.log and debuglog.txt separately for each run. GalNet logs are beneath the X4 user-data logs directory. Disable detailed debugging after the run.
 
 ## Interpretation and release gate
 
@@ -45,7 +57,7 @@ The shared state now explicitly belongs to md.Event_driven_news.GNN_Init_Setting
 - Accumulate or Update without publication: investigate renderer, deduplication and cooldown.
 - The killer-side probe neither publishes nor modifies scores. Test whether metadata remains available and which event arrives in each attention regime.
 - Do not infer the victim sector from the attacker or treat kill method as an object.
-- Do not claim galaxy-wide coverage or merge until local and remote cohort tests, registration lifecycle and shared-state behaviour have been confirmed. Next assess how to maintain membership without unnecessary global scans.
+- Do not claim validated galaxy-wide coverage or publish a stable release until local/remote event delivery, registration lifecycle, performance and shared-state behaviour have been confirmed. The development merge does not waive the release gate.
 - Check settings propagation, duplicated publications and old saves. Saved cue-scoped variables may not migrate to the new shared owner; old Italian display-derived keys may remain. No migration guarantee.
 - Static checks and source comparisons passed. Full XSD compilation/validation and MD runtime execution have not passed yet; the local schema compilation attempt timed out. XML tag nesting is not equivalent to XSD or engine validation.
 
@@ -55,4 +67,4 @@ The raw destruction trace is recorded before classification. Parent destruction 
 
 A missing, ownerless or same-faction attacker/victim pair is rejected before trends, profile output or score updates. The method is not inferred from other object properties.
 
-SirNukes is optional for the core, but the development build's manual registration button uses its Simple Menu API. No new UI dependency is needed for a future automatic detector. The synthetic self-test is a presentation check, not an acquisition test.
+SirNukes is optional for the core; the automatic detector does not require the Simple Menu API. The menu is useful for diagnostic settings. The synthetic self-test is a presentation check, not an acquisition test.
