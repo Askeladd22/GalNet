@@ -29,6 +29,8 @@
       <actions>
         <create_group groupname="$WatchGroup"/>
         <create_group groupname="$SectorGroup"/>
+        <set_value name="$TradeReport" exact="''"/>
+        <set_value name="$TradeSeen" exact="false"/>
         <set_value name="$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
       </actions>
       <cues>
@@ -37,6 +39,13 @@
             <event_universe_generated/>
           </conditions>
           <actions>
+            <!-- New scalar slots are initialised on load as well as on a new game. -->
+            <do_if value="not parent.$TradeReport?">
+              <set_value name="parent.$TradeReport" exact="''"/>
+            </do_if>
+            <do_if value="not parent.$TradeSeen?">
+              <set_value name="parent.$TradeSeen" exact="false"/>
+            </do_if>
             <do_if value="not parent.$Bulletin?">
               <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
             </do_if>
@@ -46,10 +55,10 @@
             <add_to_group groupname="parent.$WatchGroup" list="$Objects" replace="true" checkoperational="true"/>
             <find_sector name="$SectorList" space="player.galaxy" multiple="true"/>
             <add_to_group groupname="parent.$SectorGroup" list="$SectorList" replace="true"/>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=121 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
             <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
               <set_value name="parent.$Announced" exact="true"/>
-              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.20 RC5: news articles in Messages every ten game minutes.'"/>
+              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.21 RC6: news articles in Messages every ten game minutes.'"/>
               <show_notification text="'Galaxy News Network: uplink online'" timeout="5s"/>
             </do_if>
           </actions>
@@ -163,6 +172,37 @@
             </do_if>
           </actions>
         </cue>
+        <!-- Native completed trades are a separate source of economic facts, not a shortage detector. -->
+        <cue name="Market_Trade_Completed" instantiate="true" namespace="this">
+          <conditions>
+            <event_trade_completed space="player.galaxy"/>
+            <check_value value="parent.$TradeReport? and parent.$TradeSeen? and parent.$TradeReport == ''"/>
+          </conditions>
+          <actions>
+            <do_if value="not parent.$TradeSeen">
+              <set_value name="parent.$TradeSeen" exact="true"/>
+              <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketTradeProbe] Age=%1 IsOrder=%2 Ware=%3 Amount=%4'.[player.age, @event.param.isorder, @event.param.ware, @event.param.transferredamount]"/>
+            </do_if>
+            <do_if value="@event.param.isorder and not @event.param.iswareexchange and not @event.param.ismission and not @event.param.buyfree and not @event.param.sellfree and @event.param.transferredamount gt 0 and @event.param.unitprice gt 0Cr">
+              <set_value name="$Value" exact="event.param.transferredamount * event.param.unitprice"/>
+              <do_if value="$Value ge 100000Cr">
+                <set_value name="$Buyer" exact="@event.param.buyer"/>
+                <set_value name="$Seller" exact="@event.param.seller"/>
+                <set_value name="$Ware" exact="@event.param.ware"/>
+                <do_if value="$Buyer and $Seller and $Ware and not $Buyer.isplayerowned and not $Seller.isplayerowned and ($Buyer.isclass.station or $Seller.isclass.station)">
+                  <set_value name="$Station" exact="if $Buyer.isclass.station then $Buyer else $Seller"/>
+                  <set_value name="$BuyerFaction" exact="@$Buyer.trueowner"/>
+                  <set_value name="$SellerFaction" exact="@$Seller.trueowner"/>
+                  <do_if value="$BuyerFaction and $SellerFaction and $BuyerFaction != faction.ownerless and $SellerFaction != faction.ownerless and $BuyerFaction != $SellerFaction and @$BuyerFaction.knownname and @$SellerFaction.knownname and @$Station.sector.knownname and @$Ware.name">
+                    <set_value name="parent.$TradeReport" exact="'A commercial transaction involving %1 and %2 was completed at a station in %3. The trade transferred %4 units of %5 at a unit price of %6 credits.'.[$BuyerFaction.knownname, $SellerFaction.knownname, $Station.sector.knownname, event.param.transferredamount, $Ware.name, (event.param.unitprice / 1Cr)]"/>
+                    <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketTrade] Age=%1 Ware=%2 Amount=%3 UnitPrice=%4 Sector=%5 Buyer=%6 Seller=%7'.[player.age, $Ware, event.param.transferredamount, event.param.unitprice, $Station.sector, $BuyerFaction, $SellerFaction]"/>
+                  </do_if>
+                </do_if>
+              </do_if>
+            </do_if>
+          </actions>
+        </cue>
+
         <!-- Only this timer publishes news. Acquisition handlers merely update bounded state. -->
         <cue name="News_Bulletin" instantiate="true" namespace="this" checktime="player.age + 10min" checkinterval="10min">
           <conditions>
@@ -170,16 +210,26 @@
           </conditions>
           <actions>
             <set_value name="$Batch" exact="parent.$Bulletin"/>
+            <set_value name="$TradeText" exact="''"/>
+            <set_value name="$TradeWasSeen" exact="false"/>
+            <do_if value="parent.$TradeReport?">
+              <set_value name="$TradeText" exact="parent.$TradeReport"/>
+            </do_if>
+            <do_if value="parent.$TradeSeen?">
+              <set_value name="$TradeWasSeen" exact="parent.$TradeSeen"/>
+            </do_if>
+            <set_value name="parent.$TradeReport" exact="''"/>
+            <set_value name="parent.$TradeSeen" exact="false"/>
             <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
             <set_value name="$Published" exact="0"/>
             <do_if value="$Batch.$Ships or $Batch.$Stations">
               <write_incoming_message source="{30253,10051}" highpriority="false" title="'GalNet - Combat losses reported across monitored sectors'" text="'During the latest reporting period, GalNet recorded the destruction of %1 ships and %2 stations in attributed combat incidents.\n\n%3\n\nThese figures reflect recorded losses, not a complete assessment of the conflicts.\n\nMek Kharn\n- Security Correspondent, GalNet'.[$Batch.$Ships, $Batch.$Stations, $Batch.$Example]"/>
               <set_value name="$Published" exact="$Published + 1"/>
             </do_if>
-            <do_if value="$Batch.$Transport != '' or $Batch.$Factory != '' or $Batch.$Surplus != ''">
-              <set_value name="$MarketText" exact="''"/>
+            <do_if value="$TradeText != '' or $Batch.$Transport != '' or $Batch.$Factory != '' or $Batch.$Surplus != ''">
+              <set_value name="$MarketText" exact="$TradeText"/>
               <do_if value="$Batch.$Transport != ''">
-                <set_value name="$MarketText" exact="$Batch.$Transport"/>
+                <set_value name="$MarketText" exact="if $MarketText == '' then $Batch.$Transport else $MarketText + '\n\n' + $Batch.$Transport"/>
               </do_if>
               <do_if value="$Batch.$Factory != ''">
                 <set_value name="$MarketText" exact="if $MarketText == '' then $Batch.$Factory else $MarketText + '\n\n' + $Batch.$Factory"/>
@@ -188,7 +238,7 @@
                 <set_value name="$MarketText" exact="if $MarketText == '' then $Batch.$Surplus else $MarketText + '\n\n' + $Batch.$Surplus"/>
               </do_if>
               <do_if value="$MarketText != ''">
-                <write_incoming_message source="{30253,10051}" highpriority="false" title="'GalNet - Market briefing'" text="$MarketText + '\n\nThese reports concern specific economic requests or production decisions; they do not establish a galaxy-wide shortage or surplus.\n\nYoyunis Tertasobas Zusilas IV\n- Domestic Affairs Correspondent, GalNet'"/>
+                <write_incoming_message source="{30253,10051}" highpriority="false" title="'GalNet - Market briefing'" text="$MarketText + '\n\nThese reports concern individual transactions, economic requests or production decisions; they do not establish a galaxy-wide shortage or surplus.\n\nYoyunis Tertasobas Zusilas IV\n- Domestic Affairs Correspondent, GalNet'"/>
                 <set_value name="$Published" exact="$Published + 1"/>
               </do_if>
             </do_if>
@@ -204,7 +254,7 @@
               <write_incoming_message source="{30253,10051}" highpriority="false" title="'GalNet - Station security incident'" text="$Batch.$Piracy + '\n\nThe identity of the perpetrator has not been independently established by this report.\n\nMek Kharn\n- Security Correspondent, GalNet'"/>
               <set_value name="$Published" exact="$Published + 1"/>
             </do_if>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Bulletin] Age=%1 Ships=%2 Stations=%3 Published=%4 MarketTransport=%5 MarketFactory=%6 MarketPause=%7'.[player.age, $Batch.$Ships, $Batch.$Stations, $Published, $Batch.$Transport != '', $Batch.$Factory != '', $Batch.$Surplus != '']"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Bulletin] Age=%1 Ships=%2 Stations=%3 Published=%4 MarketTransport=%5 MarketFactory=%6 MarketPause=%7 TradeSeen=%8 TradeSelected=%9'.[player.age, $Batch.$Ships, $Batch.$Stations, $Published, $Batch.$Transport != '', $Batch.$Factory != '', $Batch.$Surplus != '', $TradeWasSeen, $TradeText != '']"/>
             <do_if value="$Published gt 0">
               <show_notification text="'Galaxy News Network: %1 new articles in Messages'.[$Published]" timeout="5s"/>
             </do_if>

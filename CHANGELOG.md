@@ -1,5 +1,13 @@
 # Changelog — Core branch
 
+## 1.21 RC6 — 2026-12-11
+
+- RC3 log showed no economic hook/receiver traces; the root cause of their absence remains unconfirmed. Keep existing planning hooks and add a documented native event_trade_completed subscription scoped to player.galaxy, independent of those hooks.
+- Use the completed trade order payload as in vanilla trade.station and rml_trade_wares. Require a positive paid transfer, no ware exchange or mission trade, NPC counterparties of distinct factions and at least one station. Sample the first qualifying transfer worth at least 100,000 credits per bulletin. No inference of shortages or failed trades.
+- Two fixed scalar slots for trade sample and first-event trace, initialised on new game and load if absent. Reset at the existing ten-minute bulletin. No new timer, periodic scan, AI hook, or additional article category. All existing event subscriptions and economy/piracy hooks retained.
+- Add MarketTradeProbe and MarketTrade markers, TradeSeen/TradeSelected to the bulletin, and Core=121 to Ready logs. Preserve military/editorial behaviour.
+- Source-level verification only: installed common.xsd:16765–16789 and scriptproperties.xml:1505–1550; vanilla trade.station.xml:186–200 and rml_trade_wares.xml:205–224. Galaxy-wide event delivery, payload validity, filter coverage, native message publication, old-save migration and performance require in-game testing. If no qualifying transfer appears, inspect the first-event marker before changing thresholds.
+
 ## 1.20 RC5 — 2026-12-11
 
 - Move the five existing bulletin categories to native incoming messages. Use the same localised sender text reference as vanilla Heretic's End mail (setup.xml, lines 943–945).
