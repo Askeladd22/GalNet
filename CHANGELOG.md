@@ -27,9 +27,16 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Compared explicit object-group subscriptions in Event Driven News and DeadAir against GalNet's unscoped battle listeners; runtime comparison remains pending.
 - Added upstream credits and the original Event Driven News MIT notice; recorded the need for a historical code provenance audit.
 
+### Installed-game contract corrections
+- Replaced 1,217 occurrences of cue-relative namespace.static state access with a single explicit shared cue owner; previous cue-scoped save state may not migrate.
+- Replaced unscoped battle subscriptions with a manually registered sector cohort. Removed the redundant raw probe; the killer-side probe is diagnostic only. Coverage is intentionally incomplete in this development build.
+- Corrected the freighter hook to match the installed vanilla miner-role assignment exactly once.
+- Documented the mandatory -scriptlogfiles launch option and corrected the mission-event cue namespace in the source comment.
+- Verified 568 vanilla destruction/killed-object event declarations and all five targeted diff selector matches after the freighter correction.
+
 ### Validation status
-- Static scope and placeholder checks completed; game XSD validation and in-game execution remain pending.
-- Global delivery and metadata availability for both destruction event streams remain unverified.
+- Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
+- Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
 - Existing saves may contain Italian display-derived keys, sentinel values and archived stories. Test a backed-up save before merging or releasing.
 
 ## 1.10 (manifest 110) — April 2026
