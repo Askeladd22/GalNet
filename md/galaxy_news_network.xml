@@ -2060,6 +2060,17 @@
 			</actions>
 		</cue>
 		<!-- Raw probe per event_object_destroyed: logbook visibile limitato a un evento ogni 2 minuti. -->
+		<!-- Diagnostic comparison only: killer-side native event. No editorial output or persistent state. -->
+		<cue name="GNN_Battle_KilledObject_Probe" instantiate="true">
+			<conditions>
+				<event_object_killed_object/>
+				<check_value value="namespace.static.$GNNSettings? and namespace.static.$GNNSettings.$Enabled and namespace.static.$GNNSettings.$BattleTrackerEnabled and namespace.static.$GNNSettings.$BattleTraceEnabled and (namespace.static.$GNNSettings.$DebugMode == 'battle' or namespace.static.$GNNSettings.$DebugMode == 'full')"/>
+			</conditions>
+			<actions>
+				<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleCompare] Age=\'%1\' Killer=\'%2\' Victim=\'%3\' VictimExists=\'%4\' VictimSector=\'%5\' VictimOwner=\'%6\' VictimClass=\'%7\' KillerOwner=\'%8\' KillMethod=\'%9\''.[player.age, @event.object, @event.param, @event.param.exists, @event.param.sector, @event.param.owner, @event.param.class, @event.object.owner, @event.param2]"/>
+			</actions>
+		</cue>
+
 		<cue name="GNN_Battle_ObjectDestroyed_RawProbe" instantiate="true">
 			<conditions>
 				<event_object_destroyed/>
