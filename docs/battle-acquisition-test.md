@@ -39,3 +39,16 @@ If the event arrives but victim metadata is unavailable, inspect vanilla destruc
 ## Localisation regression check
 
 Test an English game and an existing backed-up 1.10 save. Check the welcome text, all desks, menu, footer, sample output and market digests. Historic stories may remain Italian. The English pass translated display-derived keys and missing-data sentinel strings consistently in code; persistent buffers and deduplication keys from older saves may still contain Italian values. Do not claim migration compatibility until these are tested.
+
+## Upstream comparison — 11 December 2026
+
+- [Event Driven News](https://github.com/mr-jonesandme/x4f_event_driven_news/blob/master/event_driven_news/md/event_driven_news.xml) uses an explicit sector group for ownership changes and targeted economic/piracy signals. It does not establish a general battle detector. GalNet retains the original MD script name and economic/piracy hooks.
+- [DeadAir Dynamic Wars](https://github.com/DeadAirRT/deadairdynamicwars/blob/master/md/dynamicwarnews.xml#L6-L61) registers groups for major stations and sector ownership changes.
+- [DeadAir Scripts](https://github.com/DeadAirRT/deadair_scripts/blob/master/md/deadairdynamicuniverse.xml#L927-L976) tracks participating factions with explicit military, civilian and station groups and adds newly activated job ships. This is a credible alternative to the unscoped listener, not proof that the latter fails.
+- [Chem O'Dun](https://chemodun.github.io/x4/modding-support/scripting-md-libraries-map/script-commands/) documents the event payload; actual global delivery must be established on the installed build.
+
+Next experiment: after examining local XSD definitions and vanilla examples, compare the unscoped victim and killer traces with an explicitly registered, bounded group in a controlled sector. Record membership, independently observed destructions and data availability in high and low attention. Do not add a galaxy-wide persistent fleet registry until measurements justify it. Check membership updates for built/job-activated ships and stations. Do not publish from the experimental listener.
+
+## Local reference extraction
+
+Use the official Egosoft X Catalog Tool (Steam X Tools or [Egosoft download](https://www.egosoft.com/download/x4/bonus_en.php)). Extract base-game numbered catalogues in ascending order into a separate directory, filtering MD, AI scripts, XSDs and scriptproperties HTML. Keep DLC catalogues separate. Inspect the effective vanilla versions of factionlogic_economy.xml and move.hack.station.storage.xml and all relevant XSD includes. Verify the selectors against the effective XML; an XSD pass alone cannot establish that diff selectors match. Keep extracted game assets out of the public repository. Record the exact installed game build.
