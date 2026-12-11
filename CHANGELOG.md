@@ -1,0 +1,70 @@
+# Changelog
+
+All notable changes to GalNet are recorded here. Entries are ordered by development chronology, because historical manifest versions were not monotonic. Dates are Git commit dates unless otherwise stated. Unreleased changes are not a validated release.
+
+## Unreleased — December 2026
+
+**Target:** next version to be assigned after runtime validation. The historical manifest already used 115, so the next public release must use a higher integer (proposed 116 / 1.16). Current development manifest remains 110.
+
+### Added
+- A repeatable battle acquisition test protocol covering local and remote NPC engagements, station losses, non-combat removals, SETA and save/reload.
+- An opt-in killer-side diagnostic comparison using the native event_object_killed_object event. This writes BattleCompare records only; it does not feed scores or publish news.
+- A dedicated changelog, an English project README and documented limitations.
+
+### Changed
+- British English editorial and settings copy (348 distinct literals, 511 occurrences; positional placeholders preserved).
+- English extension metadata; no claim of support for other editorial languages.
+- Raw battle probes are throttled and limited to battle/full debugging.
+- Destruction traces now identify kill method, parent-killed flag and game age.
+- Self-test wording now describes sample output, rather than claiming that synthetic entries verify live event acquisition.
+
+### Fixed
+- Removed invalid object-property reads from event.param2 (kill method).
+- Removed attacker-sector inference when the victim sector is unavailable.
+- Clarified the missing-victim-faction rejection reason.
+
+### Validation status
+- Static scope and placeholder checks completed; game XSD validation and in-game execution remain pending.
+- Global delivery and metadata availability for both destruction event streams remain unverified.
+- Existing saves may contain Italian display-derived keys, sentinel values and archived stories. Test a backed-up save before merging or releasing.
+
+## 1.10 (manifest 110) — April 2026
+
+Manifest date: 14 April 2026. Recorded in Git by 29 April.
+
+- Removed native bridge in favour of Mission Director-only execution.
+- Centralised tuning and editorial desk resolution.
+- Added battle publication claim mechanism and combat quiet-mode visuals.
+- Added market digests, settings UI revisions and synthetic self-test.
+- Added a versioned welcome headline and reduced raw-probe logbook spam.
+- Added mission-feed and desk-voice work in the 30 April commit.
+- Removed local backup and agent files from Git.
+
+References: [29 April market/settings commit](https://github.com/Askeladd22/GalNet/commit/ba320cc7), [30 April feature commit](https://github.com/Askeladd22/GalNet/commit/c80a2ca8), [30 April cleanup](https://github.com/Askeladd22/GalNet/commit/dd9ed673).
+
+## 1.09 (manifest 109) — 12 April 2026
+
+Manifest date: 3 April 2026.
+
+- Repository reorganised: previous UI, text and script directories removed or replaced; updated Mission Director and AI-script implementation uploaded.
+- Manifest version decreased relative to the original March snapshot. No complete release notes were present in the inspected historical record.
+
+Reference: [April upload](https://github.com/Askeladd22/GalNet/commit/30c795a6).
+
+## 1.15 (manifest 115) — 25 March 2026
+
+Manifest date: 21 March 2026.
+
+- Initial repository snapshot and README.
+- Manifest described an editorial newscast covering military, economic, political and faction events, with throttled notifications and logbook integration.
+- This is a historical development snapshot; the manifest's advertised features are not independent proof of runtime functionality.
+
+Reference: [initial upload](https://github.com/Askeladd22/GalNet/commit/2e18cb14).
+
+## Versioning policy
+
+- Keep new work under Unreleased until validated.
+- On release, update content.xml version/date, the in-game welcome version and the README badge together.
+- Move the completed entries under the release version and date.
+- Record breaking changes, known limitations and save compatibility explicitly.
+- Never reuse or decrease an already used public version number.
