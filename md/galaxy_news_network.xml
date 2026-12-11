@@ -321,8 +321,6 @@
 		<library name="GNN_Trends_RecordKill" purpose="run_actions">
 			<params>
 				<param name="Sector"/>
-				<param name="VictimFaction"/>
-				<param name="KillerFaction"/>
 			</params>
 			<actions>
 				<do_if value="not $Sector? or not $Sector.knownname?">
@@ -333,7 +331,7 @@
 				</do_if>
 				<set_value name="$TrendsKey" exact="$Sector.knownname"/>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTrendsState.$Sectors.{$TrendsKey}?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTrendsState.$Sectors.{$TrendsKey}" exact="table[$Times = [], $Factions = table[], $SectorRef = $Sector]"/>
+					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTrendsState.$Sectors.{$TrendsKey}" exact="table[$Times = []]"/>
 				</do_if>
 				<set_value name="$TrendsEntry" exact="md.Event_driven_news.GNN_Init_Settings.$GNNTrendsState.$Sectors.{$TrendsKey}"/>
 				<append_to_list name="$TrendsEntry.$Times" exact="player.age"/>
@@ -346,14 +344,6 @@
 				<do_while value="$TrendsEntry.$Times.count gt md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$TrendsHistoryMax">
 					<remove_from_list name="$TrendsEntry.$Times" exact="$TrendsEntry.$Times.{1}"/>
 				</do_while>
-				<!-- Contatore per fazione vittima (per body narrativo) -->
-				<do_if value="$VictimFaction?">
-					<set_value name="$TrendsVictimKey" exact="$VictimFaction.knownname"/>
-					<do_if value="not $TrendsEntry.$Factions.{$TrendsVictimKey}?">
-						<set_value name="$TrendsEntry.$Factions.{$TrendsVictimKey}" exact="0"/>
-					</do_if>
-					<set_value name="$TrendsEntry.$Factions.{$TrendsVictimKey}" operation="add" exact="1"/>
-				</do_if>
 			</actions>
 		</library>
 		<!-- Cronache di guerra (NEW.2): registra/aggiorna una guerra tra coppia di fazioni e pubblica la cronaca di apertura (fase 1) la prima volta che la coppia viene vista. Le fasi 2 (escalation) e 3 (risoluzione) sono gestite da GNN_WarChronicle_Pulse. -->
@@ -1170,7 +1160,7 @@
 						<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTrendsState.$Sectors.{$TrendsKey}"/>
 					</do_if>
 					<do_else>
-						<append_to_list name="$TrendsRanking" exact="table[$Key = $TrendsKey, $Count = $TrendsEntry.$Times.count, $Entry = $TrendsEntry]"/>
+						<append_to_list name="$TrendsRanking" exact="table[$Key = $TrendsKey, $Count = $TrendsEntry.$Times.count]"/>
 					</do_else>
 				</do_all>
 				<!-- Selezione top-N per linear scan (max 3-5 elementi, pattern semplice e veloce) -->
@@ -2012,16 +2002,12 @@
 			<actions>
 				<run_actions ref="GNN_Ensure_Settings"/>
 				<create_group groupname="$WatchGroup"/>
-				<run_actions ref="GNN_Battle_Refresh_Group"/>
 			</actions>
 			<cues>
 				<cue name="GNN_Battle_Refresh_On_Load" instantiate="true" namespace="this">
 					<conditions>
-						<check_any>
-							<event_game_loaded/>
-							<event_game_started/>
-							<event_universe_generated/>
-						</check_any>
+						<!-- Emitted once the universe is populated, both on new games and save loads. -->
+						<event_universe_generated/>
 					</conditions>
 					<actions>
 						<run_actions ref="GNN_Battle_Refresh_Group"/>
@@ -2064,12 +2050,9 @@
 				<cue name="Battle_Track_Destroyed_Object" instantiate="true" namespace="this">
 					<conditions>
 						<event_object_destroyed group="parent.$WatchGroup"/>
+						<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning? and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTrackerEnabled"/>
 					</conditions>
 					<actions>
-						<!-- Registration initialises shared settings and tuning before adding any group members. -->
-						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings? or not md.Event_driven_news.GNN_Init_Settings.$GNNTuning? or not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled or not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTrackerEnabled">
-							<return/>
-						</do_if>
 						<set_value name="$BattleDestroyedTraceEnabled" exact="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"/>
 						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.EntryRaw Object=\'%1\' ObjectExists=\'%2\' Killer=\'%3\' KillMethod=\'%4\' ParentKilled=\'%5\' Age=\'%6\''.[@event.object, @event.object.exists, @event.param, @event.param2, @event.param3, player.age]"/></do_if>
 						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.ParamProbe Param=\'%1\' ParamOwner=\'%2\' ParamTrueOwner=\'%3\' ParamClass=\'%4\' ParamName=\'%5\' KillMethod=\'%6\' ParentKilled=\'%7\''.[@event.param, @event.param.owner, @event.param.trueowner, @event.param.class, @event.param.knownname, @event.param2, @event.param3]"/></do_if>
@@ -2144,7 +2127,7 @@
 						</do_if>
 						<!-- Trends settoriali: aggrega ogni kill nel rolling window 24h. Indipendente dalla soglia di score Battle. -->
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$TrendsMode != 'off'">
-							<run_actions ref="GNN_Trends_RecordKill"><param name="Sector" value="$BattleSector"/><param name="VictimFaction" value="$BattleVictimFaction"/><param name="KillerFaction" value="$BattleKillerFaction"/></run_actions>
+							<run_actions ref="GNN_Trends_RecordKill"><param name="Sector" value="$BattleSector"/></run_actions>
 						</do_if>
 						<!-- NEW.3 Profilo organizzazione: cap-ship kill da parte del giocatore (M/L/XL) -->
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$PlayerProfileMode != 'off' and $BattleKillerFaction == faction.player and (event.object.isclass.ship_m or event.object.isclass.ship_l or event.object.isclass.ship_xl)">
@@ -2164,17 +2147,7 @@
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$BattleReports?">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports" exact="table[]"/>
 						</do_if>
-						<!-- Pulizia verificata: rimuove i record di battaglia fermi da un'ora. -->
-						<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.count">
-							<set_value name="$BattleCleanupKeys" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.sorted"/>
-							<do_all exact="$BattleCleanupKeys.count" counter="$i">
-								<set_value name="$BattleCleanupKey" exact="$BattleCleanupKeys.{$i}"/>
-								<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleCleanupKey}? and player.age gt md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleCleanupKey}.$LastUpdate + 60min">
-									<remove_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleCleanupKey}"/>
-								</do_if>
-							</do_all>
-						</do_if>
-						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Factions Sector=' + $BattleSector + ' FactionA=' + $BattleVictimFaction + ' FactionB=' + $BattleKillerFaction + ' ObjectClass=' + event.object.class"/></do_if>
+						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Factions Sector=' + $BattleSector + ' FactionA=' + $BattleVictimFaction + ' FactionB=' + $BattleKillerFaction + ' ObjectClass=' + event.object.class"/></do_if>
 						<!-- Coppia canonica verificata: tabella a due voci, chiavi ordinate e nomi di fazione riusati. -->
 						<set_value name="$BattlePairTable" exact="table[$BattleVictimFaction.knownname = $BattleVictimFaction, $BattleKillerFaction.knownname = $BattleKillerFaction]"/>
 						<set_value name="$BattlePairKeys" exact="$BattlePairTable.keys.sorted"/>
@@ -2183,10 +2156,14 @@
 						<set_value name="$BattleFactionA" exact="$BattlePairTable.{$BattleFactionAKey}"/>
 						<set_value name="$BattleFactionB" exact="$BattlePairTable.{$BattleFactionBKey}"/>
 						<set_value name="$BattleKey" exact="'%1|%2|%3'.[$BattleSector.knownname, $BattleFactionAKey, $BattleFactionBKey]"/>
-						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.BattleKey BattleKey=' + $BattleKey"/></do_if>
+						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.BattleKey BattleKey=' + $BattleKey"/></do_if>
 						<do_if value="not $BattleKey">
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=NoBattleKey Sector=' + $BattleSector + ' FactionA=' + $BattleFactionA + ' FactionB=' + $BattleFactionB"/></do_if>
+							<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=NoBattleKey Sector=' + $BattleSector + ' FactionA=' + $BattleFactionA + ' FactionB=' + $BattleFactionB"/></do_if>
 							<return/>
+						</do_if>
+						<!-- Expire only the affected record here; the existing decay pulse handles the full table. -->
+						<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}? and player.age gt md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$LastUpdate + 60min">
+							<remove_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}"/>
 						</do_if>
 						<set_value name="$BattleReportWasNew" exact="not md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}?"/>
 						<set_value name="$BattleReportLastUpdate" exact="false"/>
@@ -2217,7 +2194,7 @@
 						<do_elseif value="event.object.isclass.defensible and not event.object.isrealclass.ship">
 							<set_value name="$LossScore" exact="8"/>
 						</do_elseif>
-						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Weight ObjectClass=' + event.object.class + ' Weight=' + $LossScore"/></do_if>
+						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Weight ObjectClass=' + event.object.class + ' Weight=' + $LossScore"/></do_if>
 						<!-- Assegnazione perdite: il punteggio va al lato canonico della fazione distrutta. -->
 						<do_if value="$BattleVictimFaction == $BattleFactionA">
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideAScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideAScore + $LossScore"/>
@@ -2230,12 +2207,12 @@
 						<set_value name="$BattleSideAScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideAScore"/>
 						<set_value name="$BattleSideBScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideBScore"/>
 						<set_value name="$BattleScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score"/>
-						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'TrackDestroyed.Accumulate\' BattleKey=\'%1\' Score=\'%2\' New=\'%3\''.[ $BattleKey, $BattleScore, $BattleReportWasNew ]"/></do_if>
+						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'TrackDestroyed.Accumulate\' BattleKey=\'%1\' Score=\'%2\' New=\'%3\''.[ $BattleKey, $BattleScore, $BattleReportWasNew ]"/></do_if>
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score ge md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleMinimumScore">
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'TrackDestroyed.Update\' BattleKey=\'%1\' Score=\'%2\' New=\'%3\''.[ $BattleKey, $BattleScore, $BattleReportWasNew ]"/></do_if>
+							<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'TrackDestroyed.Update\' BattleKey=\'%1\' Score=\'%2\' New=\'%3\''.[ $BattleKey, $BattleScore, $BattleReportWasNew ]"/></do_if>
 						</do_if>
 						<do_else>
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=ScoreBelowThreshold BattleKey=' + $BattleKey + ' Score=' + md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score + ' Weight=' + $LossScore"/></do_if>
+							<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=ScoreBelowThreshold BattleKey=' + $BattleKey + ' Score=' + md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score + ' Weight=' + $LossScore"/></do_if>
 						</do_else>
 						<do_if value="$BattleReportWasNew or not $BattleReportLastUpdate? or player.age gt $BattleReportLastUpdate + 20min">
 							<signal_cue_instantly cue="md.Event_driven_news.Battle_Sector_Under_Attack" param="$BattleKey"/>
@@ -2263,17 +2240,19 @@
 				</do_if>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleDecayLoopRunning" exact="true"/>
 				<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports? and md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.count">
-					<set_value name="$BattleDecayKeys" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.sorted"/>
+					<set_value name="$BattleDecayKeys" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.list"/>
 					<do_all exact="$BattleDecayKeys.count" counter="$i">
 						<set_value name="$BattleDecayKey" exact="$BattleDecayKeys.{$i}"/>
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}?">
-							<do_while value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score gt 0 and player.age gt md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate + 15min">
-								<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score - 1"/>
-								<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate + 15min"/>
-							</do_while>
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score le 0 and player.age gt md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate + 60min">
+							<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate + 60min">
 								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}"/>
 							</do_if>
+							<do_else>
+								<do_while value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score gt 0 and player.age gt md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate + 15min">
+									<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score - 1"/>
+									<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate + 15min"/>
+								</do_while>
+							</do_else>
 						</do_if>
 					</do_all>
 				</do_if>
