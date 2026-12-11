@@ -42,8 +42,8 @@ The project aims to make the sandbox more legible without taking control away fr
 - **Live footer:** configurable notifications for noteworthy developments.
 - **Editorial controls:** channel density, cooldowns and battle thresholds.
 - **Combat quiet mode:** suppresses selected visual notifications while under attack; audio suppression is not yet uniform.
-- **Optional rumour mill:** fictional, unverified flavour reports.
-- **Experimental mission feed:** currently infers some events from credit gains and may be inaccurate.
+- **Optional rumour mill:** fictional, unverified flavour reports; off for newly initialised settings.
+- **Mission feed:** accepts explicit mission-event signals; no inference from changes in player credits.
 
 ## Installation
 
@@ -66,11 +66,11 @@ X4 Foundations/
 | Component | Purpose |
 | :--- | :--- |
 | X4: Foundations | Required; exact supported build matrix is pending validation. |
-| SirNukes Mod Support APIs (`ws_2042901274`) | Optional settings menu. Without it, default settings are used. |
-| kuertee UI Extensions and HUD | Optional notification integration. |
+| SirNukes Mod Support APIs (`ws_2042901274`) | Optional settings menu. The core uses default settings without it; the manual sector-registration UI on this development branch requires it. |
+| kuertee UI Extensions and HUD | Optional UI enhancement; GalNet uses native logbook and notification actions. |
 | Tides of Avarice DLC | Relevant to tide-related reports. |
 
-The extension uses XML Mission Director and AI-script patches. No native DLL, external service, mandatory Lua bridge or additional executable is required. Dynamic War coverage depends on the availability of the relevant external simulation state; it is not guaranteed in a vanilla game.
+The extension uses XML Mission Director and AI-script patches. No native DLL, external service, mandatory Lua bridge or additional executable is required. Advanced Dynamic War and campaign history coverage depends on DeadAir's external simulation state. Native channels do not depend on it. GalNet does not require SirNukes for its simulation code; absence of the optional UI APIs still needs an in-game compatibility check.
 
 **Language:** British English is the editorial language of the development build. Game-provided faction, sector and ware names follow the game language. Existing saved news may retain its original language.
 
