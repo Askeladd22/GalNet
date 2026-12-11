@@ -1,26 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mdscript name="GalNet_Core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
   <cues>
-    <library name="Publish" purpose="run_actions">
-      <params>
-        <param name="Channel"/>
-        <param name="Title"/>
-        <param name="Body"/>
-        <param name="Cooldown"/>
-      </params>
-      <actions>
-        <do_if value="$Cooldown gt 0s and md.GalNet_Core.Core.$LastNews.{$Channel}? and player.age le md.GalNet_Core.Core.$LastNews.{$Channel} + $Cooldown">
-          <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Suppressed] %1 Age=%2'.[$Channel, player.age]"/>
-          <return/>
-        </do_if>
-        <do_if value="$Cooldown gt 0s">
-          <set_value name="md.GalNet_Core.Core.$LastNews.{$Channel}" exact="player.age"/>
-        </do_if>
-        <write_to_logbook category="tips" title="'GalNet | ' + $Title" text="$Body"/>
-        <show_notification text="'%s\n%s'.['Galaxy News Network', $Title]" timeout="5s"/>
-        <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Published] %1 Age=%2 Title=%3'.[$Channel, player.age, $Title]"/>
-      </actions>
-    </library>
     <library name="Market" purpose="run_actions">
       <params>
         <param name="Ware"/>
@@ -35,33 +15,21 @@
           <return/>
         </do_if>
         <do_if value="$Kind == 'transport'">
-          <set_value name="$Title" exact="'Transport requested in %1'.[$Sector.knownname]"/>
-          <set_value name="$Body" exact="'%1 has requested priority transport for %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
+          <set_value name="md.GalNet_Core.Core.$Bulletin.$Transport" exact="'%1 has requested priority transport for %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
         </do_if>
         <do_elseif value="$Kind == 'factory'">
-          <set_value name="$Title" exact="'Production capacity requested in %1'.[$Sector.knownname]"/>
-          <set_value name="$Body" exact="'%1 has requested new production capacity for %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
+          <set_value name="md.GalNet_Core.Core.$Bulletin.$Factory" exact="'%1 has requested new production capacity for %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
         </do_elseif>
         <do_elseif value="$Kind == 'surplus'">
-          <set_value name="$Title" exact="'Production paused in %1'.[$Sector.knownname]"/>
-          <set_value name="$Body" exact="'%1 has paused production of %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
+          <set_value name="md.GalNet_Core.Core.$Bulletin.$Surplus" exact="'%1 has paused production of %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
         </do_elseif>
-        <do_else>
-          <return/>
-        </do_else>
-        <run_actions ref="Publish">
-          <param name="Channel" value="$Kind"/>
-          <param name="Title" value="$Title"/>
-          <param name="Body" value="$Body"/>
-          <param name="Cooldown" value="10min"/>
-        </run_actions>
       </actions>
     </library>
     <cue name="Core">
       <actions>
         <create_group groupname="$WatchGroup"/>
         <create_group groupname="$SectorGroup"/>
-        <set_value name="$LastNews" exact="table[]"/>
+        <set_value name="$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
       </actions>
       <cues>
         <cue name="Universe_Ready" instantiate="true" namespace="this">
@@ -69,6 +37,9 @@
             <event_universe_generated/>
           </conditions>
           <actions>
+            <do_if value="not parent.$Bulletin?">
+              <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
+            </do_if>
             <find_ship name="$Objects" space="player.galaxy" class="[class.ship_s,class.ship_m,class.ship_l,class.ship_xl]" multiple="true" recursive="true" masstraffic="false" unit="false" checkoperational="true" docked="false"/>
             <find_ship name="$Objects" space="player.galaxy" class="[class.ship_s,class.ship_m,class.ship_l,class.ship_xl]" multiple="true" recursive="true" masstraffic="false" unit="false" checkoperational="true" docked="true" append="true"/>
             <find_station name="$Objects" space="player.galaxy" multiple="true" append="true" checkoperational="true"/>
@@ -76,7 +47,7 @@
             <find_sector name="$SectorList" space="player.galaxy" multiple="true"/>
             <add_to_group groupname="parent.$SectorGroup" list="$SectorList" replace="true"/>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
-            <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.16 RC1: native news monitoring initialised.'"/>
+            <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.17 RC2: news bulletins every ten game minutes.'"/>
             <show_notification text="'Galaxy News Network: uplink online'" timeout="5s"/>
           </actions>
         </cue>
@@ -105,6 +76,7 @@
         <cue name="Combat_Loss" instantiate="true" namespace="this">
           <conditions>
             <event_object_destroyed group="parent.$WatchGroup"/>
+            <check_value value="parent.$Bulletin?"/>
           </conditions>
           <actions>
             <do_if value="event.param3 or not [killmethod.hitbyareadamage,killmethod.hitbybomb,killmethod.hitbybullet,killmethod.hitbymine,killmethod.hitbymissile,killmethod.lowattentionattack].indexof.{event.param2}">
@@ -123,25 +95,28 @@
             </do_if>
             <do_if value="event.object.isrealclass.station and not event.object.isclass.buildstorage">
               <set_value name="$Kind" exact="'station'"/>
+              <set_value name="$Rank" exact="3"/>
+              <set_value name="parent.$Bulletin.$Stations" exact="parent.$Bulletin.$Stations + 1"/>
             </do_if>
             <do_elseif value="event.object.isrealclass.ship and not event.object.ismasstraffic and not event.object.isdeployable">
               <set_value name="$Kind" exact="'ship'"/>
+              <set_value name="$Rank" exact="if event.object.isclass.ship_xl or event.object.isclass.ship_l then 2 else if event.object.isclass.ship_m then 1 else 0"/>
+              <set_value name="parent.$Bulletin.$Ships" exact="parent.$Bulletin.$Ships + 1"/>
             </do_elseif>
             <do_else>
               <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] combat: unsupported class'"/>
               <return/>
             </do_else>
-            <run_actions ref="Publish">
-              <param name="Channel" value="$Kind"/>
-              <param name="Title" value="'%1 %2 destroyed in %3'.[$Victim.knownname, $Kind, $Sector.knownname]"/>
-              <param name="Body" value="'A %1 belonging to %2 was destroyed in %3 by forces belonging to %4.'.[$Kind, $Victim.knownname, $Sector.knownname, $Killer.knownname]"/>
-              <param name="Cooldown" value="3min"/>
-            </run_actions>
+            <do_if value="$Rank gt parent.$Bulletin.$Rank">
+              <set_value name="parent.$Bulletin.$Rank" exact="$Rank"/>
+              <set_value name="parent.$Bulletin.$Example" exact="'Among the recorded losses: a %1 belonging to %2 was destroyed in %3 by %4.'.[$Kind, $Victim.knownname, $Sector.knownname, $Killer.knownname]"/>
+            </do_if>
           </actions>
         </cue>
         <cue name="Territory_Changed" instantiate="true" namespace="this">
           <conditions>
             <event_object_changed_owner group="parent.$SectorGroup"/>
+            <check_value value="parent.$Bulletin?"/>
           </conditions>
           <actions>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Territory] Sector=%1 Old=%2 New=%3'.[@event.object, @event.param2, @event.param]"/>
@@ -153,17 +128,13 @@
             <do_if value="not $Old or not $New">
               <return/>
             </do_if>
-            <run_actions ref="Publish">
-              <param name="Channel" value="'territory'"/>
-              <param name="Title" value="'Control changes in %1'.[event.object.knownname]"/>
-              <param name="Body" value="'Control of %1 has changed from %2 to %3.'.[event.object.knownname, $Old, $New]"/>
-              <param name="Cooldown" value="0s"/>
-            </run_actions>
+            <set_value name="parent.$Bulletin.$Territory" exact="'Control of %1 has changed from %2 to %3.'.[event.object.knownname, $Old, $New]"/>
           </actions>
         </cue>
         <cue name="Station_Expanded" instantiate="true" namespace="this">
           <conditions>
             <event_object_signalled object="player.galaxy" param="'station expanded'"/>
+            <check_value value="parent.$Bulletin?"/>
           </conditions>
           <actions>
             <set_value name="$Station" exact="event.param2"/>
@@ -171,31 +142,67 @@
             <do_if value="not $Station or not @$Station.knownname or not @$Station.sector.knownname">
               <return/>
             </do_if>
-            <run_actions ref="Publish">
-              <param name="Channel" value="'industry'"/>
-              <param name="Title" value="'Station expansion in %1'.[$Station.sector.knownname]"/>
-              <param name="Body" value="'An expansion has been reported at %1 in %2.'.[$Station.knownname, $Station.sector.knownname]"/>
-              <param name="Cooldown" value="10min"/>
-            </run_actions>
+            <set_value name="parent.$Bulletin.$Industry" exact="'An expansion has been reported at %1 in %2.'.[$Station.knownname, $Station.sector.knownname]"/>
           </actions>
         </cue>
         <cue name="Pirate_Raid" instantiate="true" namespace="this">
           <conditions>
             <event_object_signalled object="player.galaxy" param="'GalNetCore_PirateRaid'"/>
+            <check_value value="parent.$Bulletin?"/>
           </conditions>
           <actions>
             <set_value name="$Target" exact="event.param2"/>
             <set_value name="$Pirate" exact="event.param3"/>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Piracy] Target=%1 Pirate=%2'.[@$Target, @$Pirate]"/>
-            <do_if value="not $Target or not $Pirate or not @$Target.knownname or not @$Target.sector.knownname or not @$Pirate.knownname">
+            <do_if value="not $Target or not @$Target.knownname or not @$Target.sector.knownname">
               <return/>
             </do_if>
-            <run_actions ref="Publish">
-              <param name="Channel" value="'piracy'"/>
-              <param name="Title" value="'Piracy incident in %1'.[$Target.sector.knownname]"/>
-              <param name="Body" value="'%1 has been hacked by %2 in %3.'.[$Target.knownname, $Pirate.knownname, $Target.sector.knownname]"/>
-              <param name="Cooldown" value="5min"/>
-            </run_actions>
+            <set_value name="parent.$Bulletin.$Piracy" exact="'A storage hack was recorded at %1 in %2.'.[$Target.knownname, $Target.sector.knownname]"/>
+          </actions>
+        </cue>
+        <!-- Only this timer publishes news. Acquisition handlers merely update bounded state. -->
+        <cue name="News_Bulletin" instantiate="true" namespace="this" checktime="player.age + 10min" checkinterval="10min">
+          <conditions>
+            <check_value value="parent.$Bulletin?"/>
+          </conditions>
+          <actions>
+            <set_value name="$Batch" exact="parent.$Bulletin"/>
+            <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
+            <set_value name="$Published" exact="0"/>
+            <do_if value="$Batch.$Ships or $Batch.$Stations">
+              <write_to_logbook category="tips" title="'GalNet | Military briefing: %1 ships, %2 stations destroyed'.[$Batch.$Ships, $Batch.$Stations]" text="'Recorded combat losses across the monitored galaxy during the last bulletin interval: %1 ships and %2 stations. %3'.[$Batch.$Ships, $Batch.$Stations, $Batch.$Example]"/>
+              <set_value name="$Published" exact="$Published + 1"/>
+            </do_if>
+            <do_if value="$Batch.$Transport or $Batch.$Factory or $Batch.$Surplus">
+              <set_value name="$MarketText" exact="''"/>
+              <do_if value="$Batch.$Transport != ''">
+                <set_value name="$MarketText" exact="$Batch.$Transport"/>
+              </do_if>
+              <do_if value="$Batch.$Factory != ''">
+                <set_value name="$MarketText" exact="'%1 %2'.[$MarketText, $Batch.$Factory]"/>
+              </do_if>
+              <do_if value="$Batch.$Surplus != ''">
+                <set_value name="$MarketText" exact="'%1 %2'.[$MarketText, $Batch.$Surplus]"/>
+              </do_if>
+              <write_to_logbook category="tips" title="'GalNet | Market briefing'" text="$MarketText"/>
+              <set_value name="$Published" exact="$Published + 1"/>
+            </do_if>
+            <do_if value="$Batch.$Territory != ''">
+              <write_to_logbook category="tips" title="'GalNet | Territorial update'" text="$Batch.$Territory"/>
+              <set_value name="$Published" exact="$Published + 1"/>
+            </do_if>
+            <do_if value="$Batch.$Industry != ''">
+              <write_to_logbook category="tips" title="'GalNet | Industrial briefing'" text="$Batch.$Industry"/>
+              <set_value name="$Published" exact="$Published + 1"/>
+            </do_if>
+            <do_if value="$Batch.$Piracy != ''">
+              <write_to_logbook category="tips" title="'GalNet | Security briefing'" text="$Batch.$Piracy"/>
+              <set_value name="$Published" exact="$Published + 1"/>
+            </do_if>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Bulletin] Age=%1 Ships=%2 Stations=%3 Published=%4'.[player.age, $Batch.$Ships, $Batch.$Stations, $Published]"/>
+            <do_if value="$Published gt 0">
+              <show_notification text="'Galaxy News Network: %1 new briefings in the logbook'.[$Published]" timeout="5s"/>
+            </do_if>
           </actions>
         </cue>
       </cues>
@@ -203,7 +210,7 @@
     <cue name="Market_Chatter_Freighter_Needed" instantiate="true" namespace="this">
       <conditions>
         <event_cue_signalled/>
-        <check_value value="md.GalNet_Core.Core.$LastNews?"/>
+        <check_value value="md.GalNet_Core.Core.$Bulletin?"/>
       </conditions>
       <actions>
         <run_actions ref="Market">
@@ -217,7 +224,7 @@
     <cue name="Market_Chatter_Factory_Needed" instantiate="true" namespace="this">
       <conditions>
         <event_cue_signalled/>
-        <check_value value="md.GalNet_Core.Core.$LastNews?"/>
+        <check_value value="md.GalNet_Core.Core.$Bulletin?"/>
       </conditions>
       <actions>
         <run_actions ref="Market">
@@ -231,7 +238,7 @@
     <cue name="Market_Chatter_Pause_Production" instantiate="true" namespace="this">
       <conditions>
         <event_cue_signalled/>
-        <check_value value="md.GalNet_Core.Core.$LastNews?"/>
+        <check_value value="md.GalNet_Core.Core.$Bulletin?"/>
       </conditions>
       <actions>
         <run_actions ref="Market">

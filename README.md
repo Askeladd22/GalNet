@@ -1,6 +1,6 @@
-# GALNET — Core 1.16 RC1
+# GALNET — Core 1.17 RC2
 
-A minimal British-English acquisition test build for X4: Foundations. This is a release candidate, not an engine-validated stable release. The previous full implementation remains on main.
+A minimal British-English acquisition test build for X4: Foundations. This is a release candidate, not an engine-validated stable release. The previous full implementation remains on main, and RC1 remains on its own branch.
 
 ## What it reports
 
@@ -10,19 +10,19 @@ A minimal British-English acquisition test build for X4: Foundations. This is a 
 - Industry: station expansion signals.
 - Security: station hacking reported by the existing piracy hook.
 
-Every published report uses the native logbook (tips) and notification. Fixed global cooldowns per channel: ships/stations 3 game minutes each, market request types and industry 10, piracy 5; territory unthrottled. Suppressed events are logged for diagnostic comparison, not queued. The first accepted event in a window wins; this is intentionally lossy.
+Every ten game minutes, one native timer publishes at most five briefings: military, market, territory, industry and security, with one combined notification. Combat counts accepted losses and includes one representative loss, preferring stations and large ships. The market keeps the latest valid example of each of its three request/action types; the other categories keep their latest example. No news is generated for empty categories. Raw acquisition logging remains separate. These are selected reports, not a complete account. The startup notice is separate.
 
-One native object group for existing operational S–XL ships and stations, refreshed at universe generation; lifecycle events add new objects. Separate sector group. No periodic galaxy scan, timer, digest, war chronicle, synthetic rumour, player profile, DeadAir, UI API or external dependency. Registry cost and event coverage are not yet measured. Script-created ships not covered by the registered lifecycle events may be missed.
+One native object group for existing operational S–XL ships and stations, refreshed at universe generation; lifecycle events add new objects. Separate sector group. No periodic galaxy scan, complex digest, war chronicle, synthetic rumour, player profile, DeadAir, UI API or external dependency. Registry cost and event coverage are not yet measured. Script-created ships not covered by the registered lifecycle events may be missed.
 
 ## Install
 
-Download the ZIP for this branch, extract it, and rename the extracted directory to `GalNetCore`. Place it in `X4 Foundations/extensions/GalNetCore` so content.xml is directly inside it. Disable the previous GalNet extension, do not enable both. Use a new game or a separate copy of a save; there is no migration from the old script/extension ID. Do not overwrite your main save.
+Download the ZIP for this branch, extract it, and rename the extracted directory to `GalNetCore`. Place it in `X4 Foundations/extensions/GalNetCore` so content.xml is directly inside it. Disable the previous GalNet extension, do not enable both. Replace the RC1 folder rather than installing a second Core copy. Prefer a new game for RC2 validation or a separate backed-up save. Migration from RC1 is not runtime validated; there is no migration from the old full script/extension ID. Do not overwrite your main save.
 
 Start with Steam launch options:
 
 `-debug scripts -logfile debuglog.txt -scriptlogfiles`
 
-Look for the uplink-online notification and logbook entry, then for `[Ready]` with nonzero object/sector counts in `logs/gnn/galnet-core.log` under the X4 user-data directory. Observe local and remote combat independently, market requests, ownership changes, industry and piracy. Compare `[Combat]`, `[Market]`, `[Territory]`, `[Industry]`, `[Piracy]`, `[Published]`, `[Suppressed]` and `[Rejected]`. No observation is not proof of a missed event. Record game build and DLC/mod list. Report galnet-core.log and debuglog.txt, plus observed events. Diagnostic logging may add overhead; disable the launch flag after the test.
+Look for the uplink-online notification and logbook entry, then for `[Ready]` with nonzero object/sector counts in `logs/gnn/galnet-core.log` under the X4 user-data directory. Observe local and remote combat independently, market requests, ownership changes, industry and piracy. Compare `[Combat]`, `[Market]`, `[Territory]`, `[Industry]`, `[Piracy]`, `[Bulletin]` and `[Rejected]`. No observation is not proof of a missed event. Record game build and DLC/mod list. Report galnet-core.log and debuglog.txt, plus observed events. Diagnostic logging may add overhead; disable the launch flag after the test.
 
 ## Scope and credit
 
