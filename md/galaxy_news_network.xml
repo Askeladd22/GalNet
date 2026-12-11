@@ -2050,6 +2050,15 @@
 						<set_value name="$BattleDestroyedTraceEnabled" exact="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"/>
 						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.EntryRaw Object=\'%1\' ObjectExists=\'%2\' Killer=\'%3\' KillMethod=\'%4\' ParentKilled=\'%5\' Age=\'%6\''.[@event.object, @event.object.exists, @event.param, @event.param2, @event.param3, player.age]"/></do_if>
 						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.ParamProbe Param=\'%1\' ParamOwner=\'%2\' ParamTrueOwner=\'%3\' ParamClass=\'%4\' ParamName=\'%5\' KillMethod=\'%6\' ParentKilled=\'%7\''.[@event.param, @event.param.owner, @event.param.trueowner, @event.param.class, @event.param.knownname, @event.param2, @event.param3]"/></do_if>
+						<!-- A destruction is not automatically a combat loss. Keep rejected events visible in the raw trace. -->
+						<do_if value="event.param3">
+							<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=ParentDestroyed Object=%1'.[@event.object]"/></do_if>
+							<return/>
+						</do_if>
+						<do_if value="not [killmethod.hitbyareadamage,killmethod.hitbybomb,killmethod.hitbybullet,killmethod.hitbymine,killmethod.hitbymissile,killmethod.lowattentionattack].indexof.{event.param2}">
+							<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=UnconfirmedCombatMethod Object=%1 Method=%2'.[@event.object, @event.param2]"/></do_if>
+							<return/>
+						</do_if>
 						<set_value name="$BattleSector" exact="false"/>
 						<do_if value="event.object.sector?">
 							<set_value name="$BattleSector" exact="event.object.sector"/>
@@ -2105,6 +2114,11 @@
 							<set_value name="$BattleKillerFaction" exact="event.param"/>
 						</do_elseif>
 						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.KillerResolved KillerObject=\'%1\' UsedCommander=\'%2\' KillerFaction=\'%3\' Killer=\'%4\' KillMethod=\'%5\''.[@$BattleKillerObject, $BattleUsedCommander, @$BattleKillerFaction, @event.param, @event.param2]"/></do_if>
+						<!-- Validate attribution before trends, profile publication or battle state changes. -->
+						<do_if value="not $BattleVictimFaction or $BattleVictimFaction == faction.ownerless or not $BattleKillerFaction or $BattleKillerFaction == faction.ownerless or $BattleVictimFaction == $BattleKillerFaction">
+							<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=InvalidFactionPair Object=%1 VictimFaction=%2 KillerFaction=%3'.[@event.object, @$BattleVictimFaction, @$BattleKillerFaction]"/></do_if>
+							<return/>
+						</do_if>
 						<!-- Trends settoriali: aggrega ogni kill nel rolling window 24h. Indipendente dalla soglia di score Battle. -->
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$TrendsMode != 'off'">
 							<run_actions ref="GNN_Trends_RecordKill"><param name="Sector" value="$BattleSector"/><param name="VictimFaction" value="$BattleVictimFaction"/><param name="KillerFaction" value="$BattleKillerFaction"/></run_actions>
@@ -2136,22 +2150,6 @@
 									<remove_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleCleanupKey}"/>
 								</do_if>
 							</do_all>
-						</do_if>
-						<do_if value="$BattleVictimFaction == faction.ownerless">
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=NoFaction Object=' + event.object + ' Sector=' + $BattleSector + ' Owner=' + $BattleVictimFaction + ' ObjectClass=' + event.object.class"/></do_if>
-							<return/>
-						</do_if>
-						<do_if value="not $BattleKillerFaction?">
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=NoEnemyFaction Object=' + event.object + ' Sector=' + $BattleSector + ' FactionA=' + $BattleVictimFaction + ' ObjectClass=' + event.object.class + ' EventParam=' + event.param"/></do_if>
-							<return/>
-						</do_if>
-						<do_if value="$BattleKillerFaction == faction.ownerless">
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=NoEnemyFaction Object=' + event.object + ' Sector=' + $BattleSector + ' FactionA=' + $BattleVictimFaction + ' ObjectClass=' + event.object.class + ' EventParam=' + event.param"/></do_if>
-							<return/>
-						</do_if>
-						<do_if value="$BattleVictimFaction == $BattleKillerFaction">
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=NoEnemyFaction Object=' + event.object + ' Sector=' + $BattleSector + ' FactionA=' + $BattleVictimFaction + ' FactionB=' + $BattleKillerFaction + ' ObjectClass=' + event.object.class"/></do_if>
-							<return/>
 						</do_if>
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Factions Sector=' + $BattleSector + ' FactionA=' + $BattleVictimFaction + ' FactionB=' + $BattleKillerFaction + ' ObjectClass=' + event.object.class"/></do_if>
 						<!-- Coppia canonica verificata: tabella a due voci, chiavi ordinate e nomi di fazione riusati. -->
