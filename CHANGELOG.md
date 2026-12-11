@@ -50,6 +50,54 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Removed the manual registration menu action and its dispatch. SirNukes remains optional for configuration.
 - Keep the existing victim-side publication path and a diagnostic-only killer-side listener. Non-job ships created outside these events and any missed station signals remain coverage risks until tested.
 
+### Battle tracker performance
+- Consolidated full group refresh to the documented universe-generated event (new game and save load); removed the separate initial, game-started and game-loaded refresh paths.
+- Removed sorting and sweeping the entire battle report table from every accepted destruction. Expire the affected record on access and move the full expiry check into the existing 15-minute decay pulse. Inactive records may now expire at the next maintenance tick rather than at an unrelated loss.
+- Use unsorted keys for maintenance; ordering does not affect per-record decay.
+- Check settings before instantiating the destruction-processing actions and reuse the per-event trace flag.
+- Removed unused victim-faction counters, sector references and ranking entry references from new trend records. Existing saved fields may remain until their records expire.
+- No change to group coverage, supported classes, scoring weights or editorial thresholds. No runtime FPS, memory or save-size measurement yet.
+
+### Dead code and duplicate state
+- Deleted 39 unused local variables, including unused ticker formatting, DeadAir loss breakdowns, strategic intermediates and unused player/Headhunter checks. Removed 99 assignment/cleanup actions and three now-empty conditions.
+- Removed the write-only Recent news table (LastByKey remains the deduplication owner), the unused duplicate Current war-history snapshot (Previous remains the comparison owner), and the unused per-side battle score counters (total score remains the publication input).
+- Total reduction for this pass: 142 MD lines. No new dependencies, no removed cue or library entrypoints, no changed event registrations or publication actions.
+- Old saved records may retain unused fields until replaced or expired. No migration of external consumers is claimed; direct third-party access to private cue variables is unverified.
+- Static reference and structural checks passed; no runtime validation performed.
+
+### Scheduler and editorial consolidation
+- Converted three fixed 15-minute self-signalling loops (battle decay, strategic wars, war history) into native Mission Director periodic cues using checkinterval. Removed the three associated running flags, manual startup signals, action delays and self-signals; first-run timing and saved-cue migration require runtime verification. Four variable-period loops remain unchanged because the installed schema requires constant checkinterval values.
+- Consolidated nine identical news-key pruning blocks into one private library; preserved the 30-minute cleanup gate and 60-minute expiry, and removed unnecessary key sorting.
+- Removed four duplicate initialisers of the built-in desk-name registry and its unused fallback. The existing resolver remains the single source of names for all five built-in categories. Custom external mutation of the retired private registry is not supported or tested.
+- This pass removes 154 net MD lines. Existing cue names, battle event subscriptions and publication actions are unchanged. Static checks passed; no in-game or full-schema validation performed.
+
+### Market and optional-backend data reduction
+- Removed 21 unused field slots across market signal records, sector/ware/faction aggregates and digest state; preserved scoring, selection thresholds, relevant lists and buffer cap. Append each signal once after calculating its final score rather than writing its score twice.
+- Trimmed 12 unused fields from DeadAir strategic/history snapshots and removed the unused private bounty-mode mirror.
+- Both optional DeadAir periodic cues now require the backend table before instantiating actions. If the backend disappears, the last snapshot is retained rather than replaced by empty data; reappearance behaviour remains untested. When the backend exists, disabled editorial modes still maintain snapshots to preserve comparison semantics.
+- Removed 43 net MD lines in this pass. No new dependencies or change to battle subscriptions/publication actions.
+- The aggregate lifetime problem identified here is addressed in the bounded market batches change below. Old saves may retain unused fields until reset or replaced. No full schema or runtime validation.
+
+### Bounded market batches
+- Fixed aggregate/list divergence: individual signals are no longer evicted independently of the sector, ware and faction totals. Reuse the existing 80-signal capacity and 90-minute lifetime defaults.
+- Expire the entire batch before accepting new signals or selecting a digest, even when publication is blocked by editorial cooldown. At capacity, retain the batch and ignore subsequent signals until publication or expiry. This deliberately sacrifices some coverage during bursts; it does not claim lossless ingestion. The publisher keeps its existing 15-minute cadence.
+- Reset the signal list and all three aggregates together; preserve publication cooldown maps.
+- Skip ware/faction and secondary sector selection passes after an earlier candidate has been selected; retain first-match priority and thresholds.
+- Removed dead requester-name calculation. Focused source checks and an executable JavaScript policy model passed (fill, saturation, expiry, reset); no MD runtime execution. Existing inconsistent saved batches may persist until reset or expiry. Disabled-mode batches are checked on reactivation; cooldown-map size and runtime coverage still require investigation.
+
+### Cooldown lifecycle and redundant claim removal
+- Removed the cross-channel claim library, its private state writes, tuning parameter and single caller. The only internal caller was the battle renderer, and same-channel claims were always accepted. Actual battle logbook deduplication remains unchanged. External access to undocumented private state is not verified; old saves may retain unused state.
+- Prune seven timestamp maps (three market digest cooldowns, market footer, industrial/defence source keys and battle logbook) in the two existing 15-minute maintenance cues. Expiry uses the same strict age comparison and duration as the original eligibility checks; no new periodic cue or galaxy scan. The market cleanup also runs while publishing is disabled, without initialising absent maps.
+- Removed 43 net MD lines in claim retirement; added 66 in explicit bounded-lifecycle maintenance (net +23 this pass). Other cooldown tables and battle-record timestamp semantics need separate review.
+- Static checks and 15 cases in a JavaScript cooldown reference model passed; no X4 runtime or complete schema validation. Older unused fields in saves are not migrated or purged.
+
+### Battle and chronicle lifetime corrections
+- Separate the last actual loss timestamp from the score-decay cursor. Reuse one decay routine on maintenance ticks and before adding a new loss; inactivity expiry remains 60 game minutes (strict greater-than boundary), independent of decay. No new timer.
+- Existing records without a decay cursor initialise it from their saved LastUpdate; older builds may have advanced that timestamp during decay, so historical loss times cannot be recovered exactly.
+- Start a fresh chronicle episode after resolution or the configured silence interval, resetting the count and publishing its opening. Prevent escalation after the silence threshold. Chronicle counts describe recorded battle reports, not a census of all independent engagements. Adjusted UK English text accordingly.
+- Check the existing chronicle history cleanup threshold before insertion using >=; it still only removes resolved records, so this is not a hard cap on concurrent active episodes. Remove the unused LastStageEmittedAt field.
+- Net +7 MD lines; 10 battle and 7 chronicle reference-model assertions passed, alongside focused source checks. These are not Mission Director runtime tests; table-parameter mutation, timer ordering and old-save behaviour require engine verification.
+
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.

@@ -118,7 +118,7 @@ flowchart TD
     D --> F[Live notifications]
 ```
 
-The current implementation is concentrated in `md/galaxy_news_network.xml`. An explicit object group is populated at initialisation and lifecycle events. Ship activation, creation and construction events and the vanilla station-initialisation signal maintain membership. There is no periodic galaxy-wide membership scan. The engine removes destroyed objects from the group. The two targeted vanilla script patches collect economic and piracy-related signals.
+The current implementation is concentrated in `md/galaxy_news_network.xml`. An explicit object group is populated when the universe has been generated at game start or save load. Ship activation, creation and construction events and the vanilla station-initialisation signal maintain membership. There is no periodic galaxy-wide membership scan. Expiry of inactive battle records is handled by the existing maintenance pulse and a check of the affected record, rather than a full-table sweep for every destruction. Actual performance remains to be measured. The engine removes destroyed objects from the group. The two targeted vanilla script patches collect economic and piracy-related signals.
 
 ### Current priorities
 
