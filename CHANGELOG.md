@@ -34,6 +34,15 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Documented the mandatory -scriptlogfiles launch option and corrected the mission-event cue namespace in the source comment.
 - Verified 568 vanilla destruction/killed-object event declarations and all five targeted diff selector matches after the freighter correction.
 
+### Event integrity and optional UI
+- Removed the credit-delta mission polling loop, its state and three tuning parameters. Mission reports now require an explicit signal containing non-empty headline and body strings.
+- Captured the desk-voice library return value explicitly at all four remaining call sites.
+- The scoped battle detector now rejects parent destruction, unconfirmed combat methods and invalid faction pairs before writing trend/profile records or changing battle scores. The documented low-attention attack method remains eligible.
+- Avoided redundant settings initialisation on each tracked destruction; registration initialises settings before populating the cohort.
+- Defaulted fictional rumours to off for newly initialised settings; existing choices are preserved.
+- Clarified that SirNukes provides optional configuration, not simulation events. The manual cohort registration menu currently requires that optional API.
+- No new dependencies or in-game tests performed.
+
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
