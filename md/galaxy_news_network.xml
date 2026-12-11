@@ -43,8 +43,8 @@
           <set_value name="$Body" exact="'%1 has requested new production capacity for %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
         </do_elseif>
         <do_elseif value="$Kind == 'surplus'">
-          <set_value name="$Title" exact="'Production pause requested in %1'.[$Sector.knownname]"/>
-          <set_value name="$Body" exact="'%1 has requested a pause in production of %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
+          <set_value name="$Title" exact="'Production paused in %1'.[$Sector.knownname]"/>
+          <set_value name="$Body" exact="'%1 has paused production of %2 in %3.'.[$Faction.knownname, $Ware.name, $Sector.knownname]"/>
         </do_elseif>
         <do_else>
           <return/>
