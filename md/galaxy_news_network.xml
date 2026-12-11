@@ -288,15 +288,6 @@
 					]"/>
 				</do_if>
 				<!-- Mission Feed (NEW.6): notizie su missioni/incarichi conclusi dal giocatore. Approccio proxy via delta player.money sopra soglia, piu' un signal pubblico per integrazioni esterne. -->
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionFeedPulsePeriod?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionFeedPulsePeriod" exact="5min"/>
-				</do_if>
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionRewardThreshold?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionRewardThreshold" exact="500000"/>
-				</do_if>
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionFeedCooldown?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionFeedCooldown" exact="30min"/>
-				</do_if>
 			</actions>
 		</library>
 		<!-- Cross-canale anti-doppione: registra una pubblicazione di una coppia di fazioni in un settore. Restituisce true se il claim viene accettato (nessun altro canale ha pubblicato di recente), false se la pubblicazione va saltata. -->
@@ -520,7 +511,7 @@
 		</library>
 		<!-- NEW.7 Voce per desk: rende un body con opener/closer pescati casualmente dal pool del desk.
 		     Se DeskVoiceMode == 'off' o desk sconosciuto, restituisce $BodyCore inalterato (back-compat).
-		     Uso: <set_value name="$Body" exact="..."/> + <run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$Body"/></run_actions> -> $RenderedBody. -->
+		     Uso: <set_value name="$Body" exact="..."/> + <run_actions ref="GNN_Desk_Voice_Render" result="$RenderedBody"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$Body"/></run_actions> -> $RenderedBody. -->
 		<library name="GNN_Desk_Voice_Render" purpose="run_actions">
 			<params>
 				<param name="DeskKey"/>
@@ -1054,7 +1045,7 @@
 				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$LookbackMode'"/><param name="Setting" value="'LookbackMode'"/><param name="Label" value="'Sector lookback'"/><param name="MouseOver" value="'On sector entry or save load: summarise recent news for that sector. Digest = logbook only, Full = also footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$RumorMillMode'"/><param name="Setting" value="'RumorMillMode'"/><param name="Label" value="'Rumour mill'"/><param name="MouseOver" value="'Unverified rumours and corridor talk for flavour. Full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$DeskVoiceMode'"/><param name="Setting" value="'DeskVoiceMode'"/><param name="Label" value="'Desk voice'"/><param name="MouseOver" value="'Adds distinctive opener/closer phrases per news desk for narrative variety. Off = uniform tone.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
-				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$MissionFeedMode'"/><param name="Setting" value="'MissionFeedMode'"/><param name="Label" value="'Mission feed'"/><param name="MouseOver" value="'News for completed missions or large credit gains (proxy via money delta). Full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
+				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$MissionFeedMode'"/><param name="Setting" value="'MissionFeedMode'"/><param name="Label" value="'Mission feed'"/><param name="MouseOver" value="'News from explicit mission-event signals only. Full also shows a notification.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Header"><param name="Title" value="'Battle Tracker'"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Toggle"><param name="Field" value="'$BattleTrackerEnabled'"/><param name="Setting" value="'BattleTrackerEnabled'"/><param name="Label" value="'Enable battle tracker'"/><param name="MouseOver" value="'Enables GNN battle news processing.'"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Toggle"><param name="Field" value="'$BattleTraceEnabled'"/><param name="Setting" value="'BattleTraceEnabled'"/><param name="Label" value="'Battle debug trace'"/><param name="MouseOver" value="'Allows BattleTrace debug lines when Debug mode permits it.'"/></run_actions>
@@ -1221,7 +1212,7 @@
 						</do_if>
 					</do_all>
 					<set_value name="$TrendsBody" exact="$TrendsBody + '. Updated at %1.'.[player.systemtime.{'%H:%M'}]"/>
-					<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$TrendsBody"/></run_actions>
+					<run_actions ref="GNN_Desk_Voice_Render" result="$RenderedBody"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$TrendsBody"/></run_actions>
 					<set_value name="$TrendsBody" exact="$RenderedBody"/>
 					<write_to_logbook category="tips" title="$TrendsHeadline" text="$TrendsBody"/>
 					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off' and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$TrendsMode == 'full'">
@@ -1407,7 +1398,7 @@
 					</do_if>
 				</do_all>
 				<set_value name="$LBBody" exact="$LBBody + '. We are monitoring developments.'"/>
-				<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Uplink'"/><param name="BodyCore" value="$LBBody"/></run_actions>
+				<run_actions ref="GNN_Desk_Voice_Render" result="$RenderedBody"><param name="DeskKey" value="'Uplink'"/><param name="BodyCore" value="$LBBody"/></run_actions>
 				<set_value name="$LBBody" exact="$RenderedBody"/>
 				<set_value name="$LBHeadline" exact="'%1: recent developments (%2 reports)'.[$LBSectorName, $LBShown]"/>
 				<set_value name="$LBEntry.$LastLookbackEmit" exact="player.age"/>
@@ -1454,7 +1445,7 @@
 								<set_value name="$RMRumorText" exact="md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$RumorMillStaticPool.random"/>
 							</do_else>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNRumorMillLastEmit" exact="player.age"/>
-							<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Uplink'"/><param name="BodyCore" value="$RMRumorText"/></run_actions>
+							<run_actions ref="GNN_Desk_Voice_Render" result="$RenderedBody"><param name="DeskKey" value="'Uplink'"/><param name="BodyCore" value="$RMRumorText"/></run_actions>
 							<write_to_logbook category="tips" title="'Rumour mill'" text="$RenderedBody"/>
 							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off' and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$RumorMillMode == 'full'">
 								<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
@@ -1473,76 +1464,28 @@
 				<signal_cue_instantly cue="GNN_Rumor_Mill_Pulse"/>
 			</actions>
 		</cue>
-		<!-- Mission Feed (NEW.6): pulse ogni $MissionFeedPulsePeriod che monitora delta player.money.
-		     Se l'incremento netto sopra-soglia avviene entro la finestra, emette una notizia tipo "operazione conclusa" con desk Mek Kharn.
-		     Cooldown anti-burst per le mission chain. Non distingue origine missione (plot vs guild) ma copre tutti i casi. -->
-		<cue name="GNN_Mission_Feed_Pulse" instantiate="true">
-			<conditions>
-				<event_cue_signalled/>
-			</conditions>
-			<actions>
-				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedPulseRunning">
-					<return/>
-				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedPulseRunning" exact="true"/>
-				<run_actions ref="GNN_Ensure_Settings"/>
-				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MissionFeedMode != 'off' and faction.player?">
-					<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState?">
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState" exact="table[$LastMoney = player.money, $LastEmit = 0s, $Bootstrapped = false]"/>
-					</do_if>
-					<set_value name="$MFNow" exact="player.money"/>
-					<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState.$Bootstrapped">
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState.$LastMoney" exact="$MFNow"/>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState.$Bootstrapped" exact="true"/>
-					</do_if>
-					<do_else>
-						<set_value name="$MFDelta" exact="$MFNow - md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState.$LastMoney"/>
-						<do_if value="$MFDelta ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionRewardThreshold and (md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState.$LastEmit == 0s or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState.$LastEmit + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionFeedCooldown)">
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState.$LastEmit" exact="player.age"/>
-							<set_value name="$MFOrgName" exact="faction.player.knownname"/>
-							<set_value name="$MFSectorName" exact="if player.sector? and player.sector.knownname? then player.sector.knownname else 'operational territory'"/>
-							<set_value name="$MFBody" exact="'Independent operators report a possible contract completion for %1 in %2, with an estimated payment of %3 Cr.'.[$MFOrgName, $MFSectorName, $MFDelta]"/>
-							<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$MFBody"/></run_actions>
-							<write_to_logbook category="tips" title="'%1: contract reportedly completed in %2'.[$MFOrgName, $MFSectorName]" text="$RenderedBody"/>
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off' and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MissionFeedMode == 'full'">
-								<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-									<show_notification text="'%s\n%s'.['Galaxy News Network | Operations', '%1: contract reportedly completed in %2'.[$MFOrgName, $MFSectorName]]" timeout="5s"/>
-								</do_if>
-								<play_sound object="player.entity" sound="'notification_generic'"/>
-							</do_if>
-							<!-- Lookback: registra anche nella cronologia del settore corrente -->
-							<do_if value="player.sector?">
-								<run_actions ref="GNN_SectorHistory_Append"><param name="Sector" value="player.sector"/><param name="Type" value="'mission'"/><param name="Headline" value="'%1: contract reportedly completed in %2'.[$MFOrgName, $MFSectorName]"/><param name="ShortBody" value="'estimated reward %1 Cr'.[$MFDelta]"/></run_actions>
-							</do_if>
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode != 'off'">
-								<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'%1 [MissionFeed] Emit Delta=%2 Money=%3 Sector=\'%4\''.[player.systemtime.{'%Y-%m-%d %H:%M:%S'}, $MFDelta, $MFNow, $MFSectorName]" output="false" append="true"/>
-							</do_if>
-						</do_if>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState.$LastMoney" exact="$MFNow"/>
-					</do_else>
-				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedPulseRunning" exact="false"/>
-				<delay exact="md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MissionFeedPulsePeriod"/>
-				<signal_cue_instantly cue="GNN_Mission_Feed_Pulse"/>
-			</actions>
-		</cue>
 		<!-- Signal pubblico (NEW.6): altre mod o cue possono triggerare questa cue per pubblicare una notizia mission con titolo/body custom.
 		     Esempio uso: <signal_cue_instantly cue="md.Event_driven_news.GNN_Public_Mission_Event" param="table[$Headline = '...', $Body = '...', $Sector = sector.argonprime]"/> -->
 		<cue name="GNN_Public_Mission_Event" instantiate="true">
 			<conditions>
 				<event_cue_signalled/>
-				<check_value value="event.param"/>
+				<check_value value="event.param and typeof event.param == datatype.table"/>
+				<check_value value="event.param.$Headline? and event.param.$Headline and event.param.$Body? and event.param.$Body"/>
 			</conditions>
 			<actions>
 				<run_actions ref="GNN_Ensure_Settings"/>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MissionFeedMode == 'off'">
 					<return/>
 				</do_if>
-				<set_value name="$PMEHeadline" exact="if event.param.$Headline? then event.param.$Headline else 'Operation completed'"/>
-				<set_value name="$PMEBody" exact="if event.param.$Body? then event.param.$Body else 'Independent operators report the completion of a significant contract.'"/>
+				<set_value name="$PMEHeadline" exact="event.param.$Headline"/>
+				<set_value name="$PMEBody" exact="event.param.$Body"/>
 				<set_value name="$PMESector" exact="if event.param.$Sector? then event.param.$Sector else null"/>
-				<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$PMEBody"/></run_actions>
+				<run_actions ref="GNN_Desk_Voice_Render" result="$RenderedBody"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$PMEBody"/></run_actions>
 				<write_to_logbook category="tips" title="$PMEHeadline" text="$RenderedBody"/>
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off' and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MissionFeedMode == 'full' and (not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0)">
+					<show_notification text="'%s\n%s'.['Galaxy News Network | Operations', $PMEHeadline]" timeout="5s"/>
+					<do_if value="player.entity?"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
+				</do_if>
 				<do_if value="$PMESector?">
 					<run_actions ref="GNN_SectorHistory_Append"><param name="Sector" value="$PMESector"/><param name="Type" value="'mission'"/><param name="Headline" value="$PMEHeadline"/><param name="ShortBody" value="'mission'"/></run_actions>
 				</do_if>
@@ -1633,12 +1576,6 @@
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNRumorMillPulseRunning" exact="false"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNRumorMillLastEmit" exact="0s"/>
 				<signal_cue_instantly cue="GNN_Rumor_Mill_Pulse"/>
-				<!-- Mission Feed (NEW.6): kickoff -->
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedPulseRunning" exact="false"/>
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMissionFeedState" exact="table[$LastMoney = player.money, $LastEmit = 0s, $Bootstrapped = true]"/>
-				</do_if>
-				<signal_cue_instantly cue="GNN_Mission_Feed_Pulse"/>
 				<!-- Footer live: prima riga = Categoria | Desk, seconda = Headline, terza = LiveBody -->
 				<set_value name="$Ticker" exact="'\033#cyan_weak_glow#Galaxy News Network\033X'"/>
 				<set_value name="$CategoryLabel" exact="'Galaxy News Network'"/>
