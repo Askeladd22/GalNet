@@ -65,6 +65,12 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Old saved records may retain unused fields until replaced or expired. No migration of external consumers is claimed; direct third-party access to private cue variables is unverified.
 - Static reference and structural checks passed; no runtime validation performed.
 
+### Scheduler and editorial consolidation
+- Converted three fixed 15-minute self-signalling loops (battle decay, strategic wars, war history) into native Mission Director periodic cues using checkinterval. Removed the three associated running flags, manual startup signals, action delays and self-signals; first-run timing and saved-cue migration require runtime verification. Four variable-period loops remain unchanged because the installed schema requires constant checkinterval values.
+- Consolidated nine identical news-key pruning blocks into one private library; preserved the 30-minute cleanup gate and 60-minute expiry, and removed unnecessary key sorting.
+- Removed four duplicate initialisers of the built-in desk-name registry and its unused fallback. The existing resolver remains the single source of names for all five built-in categories. Custom external mutation of the retired private registry is not supported or tested.
+- This pass removes 154 net MD lines. Existing cue names, battle event subscriptions and publication actions are unchanged. Static checks passed; no in-game or full-schema validation performed.
+
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
