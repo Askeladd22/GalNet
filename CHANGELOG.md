@@ -91,6 +91,13 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Removed 43 net MD lines in claim retirement; added 66 in explicit bounded-lifecycle maintenance (net +23 this pass). Other cooldown tables and battle-record timestamp semantics need separate review.
 - Static checks and 15 cases in a JavaScript cooldown reference model passed; no X4 runtime or complete schema validation. Older unused fields in saves are not migrated or purged.
 
+### Battle and chronicle lifetime corrections
+- Separate the last actual loss timestamp from the score-decay cursor. Reuse one decay routine on maintenance ticks and before adding a new loss; inactivity expiry remains 60 game minutes (strict greater-than boundary), independent of decay. No new timer.
+- Existing records without a decay cursor initialise it from their saved LastUpdate; older builds may have advanced that timestamp during decay, so historical loss times cannot be recovered exactly.
+- Start a fresh chronicle episode after resolution or the configured silence interval, resetting the count and publishing its opening. Prevent escalation after the silence threshold. Chronicle counts describe recorded battle reports, not a census of all independent engagements. Adjusted UK English text accordingly.
+- Check the existing chronicle history cleanup threshold before insertion using >=; it still only removes resolved records, so this is not a hard cap on concurrent active episodes. Remove the unused LastStageEmittedAt field.
+- Net +7 MD lines; 10 battle and 7 chronicle reference-model assertions passed, alongside focused source checks. These are not Mission Director runtime tests; table-parameter mutation, timer ordering and old-save behaviour require engine verification.
+
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
