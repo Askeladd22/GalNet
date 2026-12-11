@@ -732,6 +732,13 @@
 					<return/>
 				</do_if>
 				<run_actions ref="GNN_Ensure_Market_Digest"/>
+				<!-- Retain a full batch until publication or expiry; never roll its aggregates independently. -->
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count and player.age ge md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestAutoReset">
+					<run_actions ref="GNN_Market_Digest_Reset"/>
+				</do_if>
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestBufferMax">
+					<return/>
+				</do_if>
 				<set_value name="$SafeWare" exact="'unclassified ware'"/>
 				<do_if value="$WareName? and $WareName">
 					<set_value name="$SafeWare" exact="$WareName"/>
@@ -789,10 +796,6 @@
 				</do_if>
 				<do_if value="$AdvancedProductionTag">
 					<set_value name="$SignalScore" exact="$SignalScore + 1"/>
-				</do_if>
-				<!-- All three aggregates and the signal list belong to the same bounded batch. -->
-				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count and (md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestBufferMax or player.age ge md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestAutoReset)">
-					<run_actions ref="GNN_Market_Digest_Reset"/>
 				</do_if>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$Signals.count">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$First" exact="player.age"/>
@@ -3144,29 +3147,33 @@
 					</do_if>
 				</do_all>
 
-				<set_value name="$WareDigestKeys" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.keys.sorted"/>
-				<do_all exact="$WareDigestKeys.count" counter="$i">
-					<set_value name="$WareDigestKey" exact="$WareDigestKeys.{$i}"/>
-					<set_value name="$WareDigestEntry" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$WareDigestKey}"/>
-					<do_if value="$DigestKind == 'none' and $WareDigestEntry.$Ware != 'unclassified ware' and $WareDigestEntry.$Ware != 'unknown ware' and $WareDigestEntry.$Ware != 'UNKNOWN WARE' and $WareDigestEntry.$Ware != 'industrial wares' and $WareDigestEntry.$Sectors.count ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketWareMinSectors and not $WareDigestEntry.$Sectors.indexof.{'undisclosed sector'} and $WareDigestEntry.$TotalScore ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketWareMinScore and (not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest.{$WareDigestKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest.{$WareDigestKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestCooldown)">
-						<set_value name="$DigestKind" exact="'ware'"/>
-						<set_value name="$DigestKey" exact="$WareDigestKey"/>
-						<set_value name="$DigestEntry" exact="$WareDigestEntry"/>
-					</do_if>
-				</do_all>
+				<do_if value="$DigestKind == 'none'">
+					<set_value name="$WareDigestKeys" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.keys.sorted"/>
+					<do_all exact="$WareDigestKeys.count" counter="$i">
+						<set_value name="$WareDigestKey" exact="$WareDigestKeys.{$i}"/>
+						<set_value name="$WareDigestEntry" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByWare.{$WareDigestKey}"/>
+						<do_if value="$DigestKind == 'none' and $WareDigestEntry.$Ware != 'unclassified ware' and $WareDigestEntry.$Ware != 'unknown ware' and $WareDigestEntry.$Ware != 'UNKNOWN WARE' and $WareDigestEntry.$Ware != 'industrial wares' and $WareDigestEntry.$Sectors.count ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketWareMinSectors and not $WareDigestEntry.$Sectors.indexof.{'undisclosed sector'} and $WareDigestEntry.$TotalScore ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketWareMinScore and (not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest.{$WareDigestKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastWareDigest.{$WareDigestKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestCooldown)">
+							<set_value name="$DigestKind" exact="'ware'"/>
+							<set_value name="$DigestKey" exact="$WareDigestKey"/>
+							<set_value name="$DigestEntry" exact="$WareDigestEntry"/>
+						</do_if>
+					</do_all>
+				</do_if>
 
-				<set_value name="$FactionDigestKeys" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.keys.sorted"/>
-				<do_all exact="$FactionDigestKeys.count" counter="$i">
-					<set_value name="$FactionDigestKey" exact="$FactionDigestKeys.{$i}"/>
-					<set_value name="$FactionDigestEntry" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$FactionDigestKey}"/>
-					<do_if value="$DigestKind == 'none' and $FactionDigestEntry.$Faction != 'undisclosed faction' and $FactionDigestEntry.$Wares.count ge 1 and not $FactionDigestEntry.$Wares.indexof.{'unclassified ware'} and not $FactionDigestEntry.$Wares.indexof.{'unknown ware'} and not $FactionDigestEntry.$Wares.indexof.{'UNKNOWN WARE'} and not $FactionDigestEntry.$Wares.indexof.{'industrial wares'} and $FactionDigestEntry.$Count ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketFactionMinSignals and $FactionDigestEntry.$TotalScore ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketFactionMinScore and (not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest.{$FactionDigestKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest.{$FactionDigestKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestCooldown)">
-						<set_value name="$DigestKind" exact="'faction'"/>
-						<set_value name="$DigestKey" exact="$FactionDigestKey"/>
-						<set_value name="$DigestEntry" exact="$FactionDigestEntry"/>
-					</do_if>
-				</do_all>
+				<do_if value="$DigestKind == 'none'">
+					<set_value name="$FactionDigestKeys" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.keys.sorted"/>
+					<do_all exact="$FactionDigestKeys.count" counter="$i">
+						<set_value name="$FactionDigestKey" exact="$FactionDigestKeys.{$i}"/>
+						<set_value name="$FactionDigestEntry" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$ByFaction.{$FactionDigestKey}"/>
+						<do_if value="$DigestKind == 'none' and $FactionDigestEntry.$Faction != 'undisclosed faction' and $FactionDigestEntry.$Wares.count ge 1 and not $FactionDigestEntry.$Wares.indexof.{'unclassified ware'} and not $FactionDigestEntry.$Wares.indexof.{'unknown ware'} and not $FactionDigestEntry.$Wares.indexof.{'UNKNOWN WARE'} and not $FactionDigestEntry.$Wares.indexof.{'industrial wares'} and $FactionDigestEntry.$Count ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketFactionMinSignals and $FactionDigestEntry.$TotalScore ge md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketFactionMinScore and (not md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest.{$FactionDigestKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$LastFactionDigest.{$FactionDigestKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$MarketDigestCooldown)">
+							<set_value name="$DigestKind" exact="'faction'"/>
+							<set_value name="$DigestKey" exact="$FactionDigestKey"/>
+							<set_value name="$DigestEntry" exact="$FactionDigestEntry"/>
+						</do_if>
+					</do_all>
+				</do_if>
 
-<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MarketMode != 'digest'">
+<do_if value="$DigestKind == 'none' and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MarketMode != 'digest'">
 				<do_all exact="$SectorDigestKeys.count" counter="$i">
 					<set_value name="$SectorDigestKey" exact="$SectorDigestKeys.{$i}"/>
 					<set_value name="$SectorDigestEntry" exact="md.Event_driven_news.GNN_Init_Settings.$GNNMarketDigest.$BySector.{$SectorDigestKey}"/>
