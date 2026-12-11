@@ -2066,10 +2066,9 @@
 			</conditions>
 			<actions>
 				<run_actions ref="GNN_Ensure_Settings"/>
-				<do_if value="not namespace.static.$GNNSettings.$Enabled or not namespace.static.$GNNSettings.$BattleTrackerEnabled or namespace.static.$GNNSettings.$DebugMode == 'off'">
+				<do_if value="not namespace.static.$GNNSettings.$Enabled or not namespace.static.$GNNSettings.$BattleTrackerEnabled or (namespace.static.$GNNSettings.$DebugMode != 'battle' and namespace.static.$GNNSettings.$DebugMode != 'full')">
 					<return/>
 				</do_if>
-				<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=Entry Object=\'%1\' ObjectExists=\'%2\' Param=\'%3\' Param2=\'%4\' Param3=\'%5\''.[@event.object, @event.object.exists, @event.param, @event.param2, @event.param3]"/>
 				<do_if value="not namespace.static.$GNNBattleDestroyedRawProbe?">
 					<set_value name="namespace.static.$GNNBattleDestroyedRawProbe" exact="table[]"/>
 				</do_if>
@@ -2078,6 +2077,7 @@
 					<return/>
 				</do_if>
 				<set_value name="namespace.static.$GNNBattleDestroyedRawProbe.{$BattleRawProbeKey}" exact="player.age"/>
+				<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=Entry Object=\'%1\' ObjectExists=\'%2\' Killer=\'%3\' KillMethod=\'%4\' ParentKilled=\'%5\' Age=\'%6\''.[@event.object, @event.object.exists, @event.param, @event.param2, @event.param3, player.age]"/>
 				<do_if value="event.object?">
 					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=ObjectProbe Object=\'%1\' ObjectExists=\'%2\' Owner=\'%3\' TrueOwner=\'%4\' Sector=\'%5\' Class=\'%6\' KnownName=\'%7\''.[@event.object, @event.object.exists, @event.object.owner, @event.object.trueowner, @event.object.sector, @event.object.class, @event.object.knownname]"/>
 				</do_if>
@@ -2085,10 +2085,10 @@
 					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=ObjectProbe Object=\'%1\' ObjectExists=\'%2\''.[@event.object, @event.object.exists]"/>
 				</do_else>
 				<do_if value="event.param">
-					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=ParamProbe Param=\'%1\' Owner=\'%2\' TrueOwner=\'%3\' Class=\'%4\' KnownName=\'%5\' Param2=\'%6\' Param2Owner=\'%7\' Param2TrueOwner=\'%8\' Param3=\'%9\''.[@event.param, @event.param.owner, @event.param.trueowner, @event.param.class, @event.param.knownname, @event.param2, @event.param2.owner, @event.param2.trueowner, @event.param3]"/>
+					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=ParamProbe Param=\'%1\' Owner=\'%2\' TrueOwner=\'%3\' Class=\'%4\' KnownName=\'%5\' KillMethod=\'%6\' ParentKilled=\'%7\''.[@event.param, @event.param.owner, @event.param.trueowner, @event.param.class, @event.param.knownname, @event.param2, @event.param3]"/>
 				</do_if>
 				<do_else>
-					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=ParamProbe Param=null Param2=\'%1\' Param3=\'%2\''.[@event.param2, @event.param3]"/>
+					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=ParamProbe Killer=null KillMethod=\'%1\' ParentKilled=\'%2\''.[@event.param2, @event.param3]"/>
 				</do_else>
 				<set_value name="$BattleRawProbeVictimFaction" exact="false"/>
 				<do_if value="event.object.trueowner? and event.object.trueowner != faction.ownerless">
@@ -2107,15 +2107,6 @@
 				<do_elseif value="event.param? and (typeof event.param == datatype.faction)">
 					<set_value name="$BattleRawProbeKillerFaction" exact="event.param"/>
 				</do_elseif>
-				<do_elseif value="event.param2.trueowner? and event.param2.trueowner != faction.ownerless">
-					<set_value name="$BattleRawProbeKillerFaction" exact="event.param2.trueowner"/>
-				</do_elseif>
-				<do_elseif value="event.param2.owner?">
-					<set_value name="$BattleRawProbeKillerFaction" exact="event.param2.owner"/>
-				</do_elseif>
-				<do_elseif value="event.param2? and (typeof event.param2 == datatype.faction)">
-					<set_value name="$BattleRawProbeKillerFaction" exact="event.param2"/>
-				</do_elseif>
 				<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleRawProbe] Stage=ResolvedCandidate VictimFaction=\'%1\' KillerFaction=\'%2\''.[@$BattleRawProbeVictimFaction, @$BattleRawProbeKillerFaction]"/>
 				<!-- La probe e' puramente diagnostica: NON scrive piu' nel logbook del giocatore. Per ispezionare gli eventi raw usare DebugMode='battle' o 'full' e leggere gnnlog.log. -->
 			</actions>
@@ -2132,18 +2123,12 @@
 					<return/>
 				</do_if>
 				<set_value name="$BattleDestroyedTraceEnabled" exact="namespace.static.$GNNSettings.$BattleTraceEnabled and (namespace.static.$GNNSettings.$DebugMode == 'battle' or namespace.static.$GNNSettings.$DebugMode == 'full')"/>
-				<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.EntryRaw Object=\'%1\' ObjectExists=\'%2\' Param=\'%3\' Param2=\'%4\' Param3=\'%5\''.[@event.object, @event.object.exists, @event.param, @event.param2, @event.param3]"/></do_if>
-				<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.ParamProbe Param=\'%1\' ParamOwner=\'%2\' ParamTrueOwner=\'%3\' ParamClass=\'%4\' ParamName=\'%5\' Param2=\'%6\' Param2Owner=\'%7\' Param2TrueOwner=\'%8\' Param3=\'%9\''.[@event.param, @event.param.owner, @event.param.trueowner, @event.param.class, @event.param.knownname, @event.param2, @event.param2.owner, @event.param2.trueowner, @event.param3]"/></do_if>
+				<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.EntryRaw Object=\'%1\' ObjectExists=\'%2\' Killer=\'%3\' KillMethod=\'%4\' ParentKilled=\'%5\' Age=\'%6\''.[@event.object, @event.object.exists, @event.param, @event.param2, @event.param3, player.age]"/></do_if>
+				<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.ParamProbe Param=\'%1\' ParamOwner=\'%2\' ParamTrueOwner=\'%3\' ParamClass=\'%4\' ParamName=\'%5\' KillMethod=\'%6\' ParentKilled=\'%7\''.[@event.param, @event.param.owner, @event.param.trueowner, @event.param.class, @event.param.knownname, @event.param2, @event.param3]"/></do_if>
 				<set_value name="$BattleSector" exact="false"/>
 				<do_if value="event.object.sector?">
 					<set_value name="$BattleSector" exact="event.object.sector"/>
 				</do_if>
-				<do_elseif value="event.param.sector?">
-					<set_value name="$BattleSector" exact="event.param.sector"/>
-				</do_elseif>
-				<do_elseif value="event.param2.sector?">
-					<set_value name="$BattleSector" exact="event.param2.sector"/>
-				</do_elseif>
 				<set_value name="$BattleVictimFaction" exact="false"/>
 				<do_if value="event.object.trueowner? and event.object.trueowner != faction.ownerless">
 					<set_value name="$BattleVictimFaction" exact="event.object.trueowner"/>
@@ -2161,7 +2146,7 @@
 					<return/>
 				</do_if>
 				<do_if value="not $BattleVictimFaction">
-					<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=DestroyedObjectNoData Object=\'%1\' ObjectName=\'%2\' Sector=\'%3\' Class=\'%4\''.[@event.object, @event.object.knownname, @$BattleSector, @event.object.class]"/></do_if>
+					<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Drop Reason=NoVictimFaction Object=\'%1\' ObjectName=\'%2\' Sector=\'%3\' Class=\'%4\''.[@event.object, @event.object.knownname, @$BattleSector, @event.object.class]"/></do_if>
 					<return/>
 				</do_if>
 				<set_value name="$BattleVictimSupported" exact="false"/>
@@ -2194,16 +2179,7 @@
 				<do_elseif value="event.param? and (typeof event.param == datatype.faction)">
 					<set_value name="$BattleKillerFaction" exact="event.param"/>
 				</do_elseif>
-				<do_elseif value="event.param2.trueowner? and event.param2.trueowner != faction.ownerless">
-					<set_value name="$BattleKillerFaction" exact="event.param2.trueowner"/>
-				</do_elseif>
-				<do_elseif value="event.param2.owner?">
-					<set_value name="$BattleKillerFaction" exact="event.param2.owner"/>
-				</do_elseif>
-				<do_elseif value="event.param2? and (typeof event.param2 == datatype.faction)">
-					<set_value name="$BattleKillerFaction" exact="event.param2"/>
-				</do_elseif>
-				<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.KillerResolved KillerObject=\'%1\' UsedCommander=\'%2\' KillerFaction=\'%3\' Param=\'%4\' Param2=\'%5\''.[@$BattleKillerObject, $BattleUsedCommander, @$BattleKillerFaction, @event.param, @event.param2]"/></do_if>
+				<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.KillerResolved KillerObject=\'%1\' UsedCommander=\'%2\' KillerFaction=\'%3\' Killer=\'%4\' KillMethod=\'%5\''.[@$BattleKillerObject, $BattleUsedCommander, @$BattleKillerFaction, @event.param, @event.param2]"/></do_if>
 				<!-- Trends settoriali: aggrega ogni kill nel rolling window 24h. Indipendente dalla soglia di score Battle. -->
 				<do_if value="namespace.static.$GNNSettings.$TrendsMode != 'off'">
 					<run_actions ref="GNN_Trends_RecordKill"><param name="Sector" value="$BattleSector"/><param name="VictimFaction" value="$BattleVictimFaction"/><param name="KillerFaction" value="$BattleKillerFaction"/></run_actions>
