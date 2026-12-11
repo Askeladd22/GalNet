@@ -1,5 +1,12 @@
 # Changelog — Core branch
 
+## 1.19 RC4 — 2026-12-11
+
+- RC3 screenshot confirms two military and security briefings exactly ten game minutes apart (234 ships / 4 stations, then 279 ships / 2 stations). Both market headlines lacked a body.
+- Replace implicit string truth checks with explicit non-empty comparisons in the market publisher, matching the other textual categories. Require a non-empty assembled body before writing the article or incrementing the publication count.
+- Include three market-slot presence indicators in the existing bulletin log. No acquisition, hook, timing or combat aggregation changes.
+- Static structure and eight reference-model combinations of market slot presence checked. No new runtime logs received with the screenshot: economic acquisition, script errors and RC4 publication remain unverified.
+
 ## 1.18 RC3 — 2026-12-11
 
 - Runtime evidence from X4 9.00 (634655), RC1: 11,192 objects and 152 sectors registered; 766 combat traces (760 low-attention attacks), 183 piracy signals, 954 published reports, no market/industry traces. The old publisher generated 949 failed writes to dynamic table keys (ship/station/piracy), and seven illegal return actions in cue contexts. RC2 replaced the dynamic-key publisher but retained those invalid cue returns.

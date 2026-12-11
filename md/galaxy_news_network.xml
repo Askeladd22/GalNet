@@ -49,7 +49,7 @@
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
             <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
               <set_value name="parent.$Announced" exact="true"/>
-              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.18 RC3: news bulletins every ten game minutes.'"/>
+              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.19 RC4: news bulletins every ten game minutes.'"/>
               <show_notification text="'Galaxy News Network: uplink online'" timeout="5s"/>
             </do_if>
           </actions>
@@ -176,7 +176,7 @@
               <write_to_logbook category="tips" title="'GalNet | Military briefing: %1 ships, %2 stations destroyed'.[$Batch.$Ships, $Batch.$Stations]" text="'Recorded combat losses across the monitored galaxy during the last bulletin interval: %1 ships and %2 stations. %3'.[$Batch.$Ships, $Batch.$Stations, $Batch.$Example]"/>
               <set_value name="$Published" exact="$Published + 1"/>
             </do_if>
-            <do_if value="$Batch.$Transport or $Batch.$Factory or $Batch.$Surplus">
+            <do_if value="$Batch.$Transport != '' or $Batch.$Factory != '' or $Batch.$Surplus != ''">
               <set_value name="$MarketText" exact="''"/>
               <do_if value="$Batch.$Transport != ''">
                 <set_value name="$MarketText" exact="$Batch.$Transport"/>
@@ -187,8 +187,10 @@
               <do_if value="$Batch.$Surplus != ''">
                 <set_value name="$MarketText" exact="'%1 %2'.[$MarketText, $Batch.$Surplus]"/>
               </do_if>
-              <write_to_logbook category="tips" title="'GalNet | Market briefing'" text="$MarketText"/>
-              <set_value name="$Published" exact="$Published + 1"/>
+              <do_if value="$MarketText != ''">
+                <write_to_logbook category="tips" title="'GalNet | Market briefing'" text="$MarketText"/>
+                <set_value name="$Published" exact="$Published + 1"/>
+              </do_if>
             </do_if>
             <do_if value="$Batch.$Territory != ''">
               <write_to_logbook category="tips" title="'GalNet | Territorial update'" text="$Batch.$Territory"/>
@@ -202,7 +204,7 @@
               <write_to_logbook category="tips" title="'GalNet | Security briefing'" text="$Batch.$Piracy"/>
               <set_value name="$Published" exact="$Published + 1"/>
             </do_if>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Bulletin] Age=%1 Ships=%2 Stations=%3 Published=%4'.[player.age, $Batch.$Ships, $Batch.$Stations, $Published]"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Bulletin] Age=%1 Ships=%2 Stations=%3 Published=%4 MarketTransport=%5 MarketFactory=%6 MarketPause=%7'.[player.age, $Batch.$Ships, $Batch.$Stations, $Published, $Batch.$Transport != '', $Batch.$Factory != '', $Batch.$Surplus != '']"/>
             <do_if value="$Published gt 0">
               <show_notification text="'Galaxy News Network: %1 new briefings in the logbook'.[$Published]" timeout="5s"/>
             </do_if>

@@ -1,6 +1,6 @@
-# GALNET — Core 1.18 RC3
+# GALNET — Core 1.19 RC4
 
-A minimal British-English acquisition test build for X4: Foundations. This is a release candidate, not an engine-validated stable release. The previous full implementation remains on main, and RC1/RC2 remain on their own branches.
+A minimal British-English acquisition test build for X4: Foundations. This is a release candidate, not an engine-validated stable release. The previous full implementation remains on main, and RC1–RC3 remain on their own branches.
 
 ## What it reports
 
@@ -10,13 +10,13 @@ A minimal British-English acquisition test build for X4: Foundations. This is a 
 - Industry: station expansion signals.
 - Security: station hacking reported by the existing piracy hook.
 
-Every ten game minutes, one native timer publishes at most five briefings: military, market, territory, industry and security, with one combined notification. Combat counts accepted losses and includes one representative loss, preferring stations and large ships. The market keeps the latest valid example of each of its three request/action types; the other categories keep their latest example. No news is generated for empty categories. Raw acquisition logging remains separate. These are selected reports, not a complete account. The startup notice is separate.
+Every ten game minutes, one native timer publishes at most five briefings: military, market, territory, industry and security, with one combined notification. Combat counts accepted losses and includes one representative loss, preferring stations and large ships. The market keeps the latest valid example of each of its three request/action types; the other categories keep their latest example. Empty market categories are checked using explicit non-empty string comparisons; a market article requires a non-empty assembled body. The bulletin log reports which economic slots are populated. Raw acquisition logging remains separate. These are selected reports, not a complete account. The startup notice is separate.
 
 One native object group for existing operational S–XL ships and stations, refreshed at universe generation; lifecycle events add new objects. Separate sector group. No periodic galaxy scan, complex digest, war chronicle, synthetic rumour, player profile, DeadAir, UI API or external dependency. Registry cost and event coverage are not yet measured. Script-created ships not covered by the registered lifecycle events may be missed.
 
 ## Install
 
-Download the ZIP for this branch, extract it, and rename the extracted directory to `GalNetCore`. Place it in `X4 Foundations/extensions/GalNetCore` so content.xml is directly inside it. Disable the previous GalNet extension, do not enable both. Replace the previous Core folder rather than installing a second Core copy. Prefer a new game for RC3 validation or a separate backed-up save. Migration from RC1 is not runtime validated; there is no migration from the old full script/extension ID. Do not overwrite your main save.
+Download the ZIP for this branch, extract it, and rename the extracted directory to `GalNetCore`. Place it in `X4 Foundations/extensions/GalNetCore` so content.xml is directly inside it. Disable the previous GalNet extension, do not enable both. Replace the previous Core folder rather than installing a second Core copy. Prefer a new game for RC4 validation or a separate backed-up save. Migration from RC1 is not runtime validated; there is no migration from the old full script/extension ID. Do not overwrite your main save.
 
 Start with Steam launch options:
 
