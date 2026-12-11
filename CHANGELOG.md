@@ -1,5 +1,13 @@
 # Changelog — Core branch
 
+## 1.24 RC9 — 2026-12-11
+
+- Correlate large combat-purpose NPC ship losses, itemised strategic launches and shipyard shortages by exact faction and the same bulletin window. Retain up to 32 loss factions and eight launch factions. Publish the strongest correlated yard report, suppress duplicate station/ware alerts, and add independent launch/loss context. No causal inference.
+- Observe native event_build_added at NPC shipbuilding stations; retain up to 24 distinct yards per bulletin, log one trace per yard, and mention a new construction task only when the shortage refers to that exact station. Task type/status and material-induced ship-order blockage are not established.
+- Preserve ten-minute cadence, five article categories, bounded market scan and previous loss/launch filters. Add WarIndustry, WarLaunch and ShipyardBuildAdded diagnostics. Core=124 identifies the candidate.
+- Static checks and reference cases only. X4 schema and in-game delivery remain pending.
+
+
 ## 1.23 RC8 — 2026-12-11
 
 - Extend the existing bounded sector sampler with one shipbuilding-station search per sector. Deduplicate identical station results and share one offer-acquisition library.

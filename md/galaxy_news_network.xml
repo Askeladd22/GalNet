@@ -57,12 +57,29 @@
         <do_if value="$Value lt 10000Cr">
           <return/>
         </do_if>
-        <do_if value="$IsYard and $IsBuy and $Stock * 5 le $Target and $Offer.unitprice gt $Ware.averageprice and $Value gt $Scan.$YardValue">
-          <set_value name="$Scan.$YardValue" exact="$Value"/>
-          <set_value name="$Scan.$YardStation" exact="$Station"/>
-          <set_value name="$Scan.$YardWare" exact="$Ware"/>
-          <set_value name="$Scan.$Yard" exact="'Shipbuilding supply alert: %1 at %2 in %3. Stocks stand at %4 of a target of %5 units. The shipbuilding station is offering to buy %6 units at %7 credits each. The status of individual ship orders is not established.'.[$Ware.name, $Station.knownname, $Station.sector.knownname, $Stock, $Target, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
-          <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipyardShortage] Ware=%1 Station=%2 Sector=%3 Stock=%4 Target=%5 Amount=%6 Price=%7'.[$Ware, $Station, $Station.sector, $Stock, $Target, $Offer.amount, $Offer.unitprice]"/>
+        <do_if value="$IsYard and $IsBuy and $Stock * 5 le $Target and $Offer.unitprice gt $Ware.averageprice">
+          <set_value name="$Owner" exact="@$Station.trueowner"/>
+          <set_value name="$YardLine" exact="'Shipbuilding supply alert: %1 at %2 in %3. Stocks stand at %4 of a target of %5 units. The shipbuilding station is offering to buy %6 units at %7 credits each. The status of individual ship orders is not established.'.[$Ware.name, $Station.knownname, $Station.sector.knownname, $Stock, $Target, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
+          <do_if value="$Scan.$BuildYards.indexof.{$Station}">
+            <set_value name="$YardLine" exact="$YardLine + ' A new construction task was also recorded at this station during the reporting period; its type and status are not established.'"/>
+          </do_if>
+          <do_if value="$Owner and @$Owner.knownname and $Scan.$LossFactions.indexof.{$Owner} and $Value gt $Scan.$WarYardValue">
+            <set_value name="$Scan.$WarYardValue" exact="$Value"/>
+            <set_value name="$Scan.$WarYardStation" exact="$Station"/>
+            <set_value name="$Scan.$WarYardWare" exact="$Ware"/>
+            <set_value name="$Scan.$WarYard" exact="$YardLine + ' GalNet also recorded the loss of at least one large combat ship belonging to %1 during this reporting period.'.[$Owner.knownname]"/>
+            <do_if value="$Scan.$LaunchFactions.indexof.{$Owner}">
+              <set_value name="$Scan.$WarYard" exact="$Scan.$WarYard + ' A strategic ship completion for the same faction was also recorded.'"/>
+            </do_if>
+            <set_value name="$Scan.$WarYard" exact="$Scan.$WarYard + ' These observations do not establish that the losses caused the shortage or that the new ship replaces a lost one.'"/>
+          </do_if>
+          <do_if value="$Value gt $Scan.$YardValue">
+            <set_value name="$Scan.$YardValue" exact="$Value"/>
+            <set_value name="$Scan.$YardStation" exact="$Station"/>
+            <set_value name="$Scan.$YardWare" exact="$Ware"/>
+            <set_value name="$Scan.$Yard" exact="$YardLine"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipyardShortage] Ware=%1 Station=%2 Sector=%3 Stock=%4 Target=%5 Amount=%6 Price=%7'.[$Ware, $Station, $Station.sector, $Stock, $Target, $Offer.amount, $Offer.unitprice]"/>
+          </do_if>
         </do_if>
         <do_if value="$IsBuy and $Stock * 5 le $Target and $Offer.unitprice gt $Ware.averageprice and $Value gt $Scan.$ShortageValue">
           <set_value name="$Scan.$ShortageValue" exact="$Value"/>
@@ -123,7 +140,7 @@
         <set_value name="$LaunchSeen" exact="[]"/>
         <set_value name="$LaunchReport" exact="''"/>
         <set_value name="$LaunchOverflow" exact="false"/>
-        <set_value name="$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
+        <set_value name="$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '', $LossFactions = [], $LaunchFactions = [], $BuildYards = []]"/>
       </actions>
       <cues>
         <cue name="Universe_Ready" instantiate="true" namespace="this">
@@ -139,7 +156,16 @@
               <set_value name="parent.$TradeSeen" exact="false"/>
             </do_if>
             <do_if value="not parent.$Bulletin?">
-              <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
+              <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '', $LossFactions = [], $LaunchFactions = [], $BuildYards = []]"/>
+            </do_if>
+            <do_if value="not parent.$Bulletin.$LossFactions?">
+              <set_value name="parent.$Bulletin.$LossFactions" exact="[]"/>
+            </do_if>
+            <do_if value="not parent.$Bulletin.$LaunchFactions?">
+              <set_value name="parent.$Bulletin.$LaunchFactions" exact="[]"/>
+            </do_if>
+            <do_if value="not parent.$Bulletin.$BuildYards?">
+              <set_value name="parent.$Bulletin.$BuildYards" exact="[]"/>
             </do_if>
             <do_if value="not parent.$LaunchSeen? or not parent.$LaunchReport? or not parent.$LaunchOverflow?">
               <set_value name="parent.$LaunchSeen" exact="[]"/>
@@ -154,10 +180,10 @@
             <add_to_group groupname="parent.$SectorGroup" list="$SectorList" replace="true"/>
             <set_value name="parent.$MarketSectors" exact="$SectorList"/>
             <set_value name="parent.$MarketCursor" exact="1"/>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=123 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=124 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
             <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
               <set_value name="parent.$Announced" exact="true"/>
-              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.23 RC8: news articles in Messages every ten game minutes.'"/>
+              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.24 RC9: news articles in Messages every ten game minutes.'"/>
               <show_notification text="'Galaxy News Network: uplink online'" timeout="5s"/>
             </do_if>
           </actions>
@@ -193,6 +219,9 @@
               <do_if value="$Faction and $Faction != faction.ownerless and @$Faction.knownname and $Model and $Sector and @$Sector.knownname and @event.object.knownname and not parent.$LaunchSeen.indexof.{$Ship}">
                 <do_if value="parent.$LaunchSeen.count lt 8">
                   <append_to_list name="parent.$LaunchSeen" exact="$Ship"/>
+                  <do_if value="parent.$Bulletin.$LaunchFactions? and not parent.$Bulletin.$LaunchFactions.indexof.{$Faction}">
+                    <append_to_list name="parent.$Bulletin.$LaunchFactions" exact="$Faction"/>
+                  </do_if>
                   <set_value name="$Role" exact="if $Type == shiptype.battleship then 'battleship' else 'carrier'"/>
                   <set_value name="$Line" exact="'%1 has completed a new %2, the %3, at %4 in %5.'.[$Faction.knownname, $Role, $Model, event.object.knownname, $Sector.knownname]"/>
                   <set_value name="parent.$LaunchReport" exact="if parent.$LaunchReport == '' then $Line else parent.$LaunchReport + '\n\n' + $Line"/>
@@ -202,6 +231,20 @@
                   <set_value name="parent.$LaunchOverflow" exact="true"/>
                 </do_else>
               </do_if>
+            </do_if>
+          </actions>
+        </cue>
+        <!-- Native build-order evidence; station tasks are not automatically ship orders. -->
+        <cue name="Shipyard_Build_Added" instantiate="true" namespace="this">
+          <conditions>
+            <event_build_added group="parent.$WatchGroup"/>
+            <check_value value="parent.$Bulletin.$BuildYards?"/>
+            <check_value value="event.object.isclass.station and not event.object.isplayerowned and @event.object.canbuildships and event.param?"/>
+          </conditions>
+          <actions>
+            <do_if value="parent.$Bulletin.$BuildYards.count lt 24 and not parent.$Bulletin.$BuildYards.indexof.{event.object}">
+              <append_to_list name="parent.$Bulletin.$BuildYards" exact="event.object"/>
+              <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipyardBuildAdded] Age=%1 Yard=%2 Task=%3'.[player.age, event.object, event.param]"/>
             </do_if>
           </actions>
         </cue>
@@ -243,6 +286,12 @@
                   <set_value name="$Kind" exact="'ship'"/>
                   <set_value name="$Rank" exact="if event.object.isclass.ship_xl or event.object.isclass.ship_l then 2 else if event.object.isclass.ship_m then 1 else 0"/>
                   <set_value name="parent.$Bulletin.$Ships" exact="parent.$Bulletin.$Ships + 1"/>
+                  <!-- Use actual combat-purpose large ship losses, not the global destruction total. -->
+                  <do_if value="$Rank == 2 and @event.object.primarypurpose == purpose.fight and $Victim != faction.player and parent.$Bulletin.$LossFactions?">
+                    <do_if value="parent.$Bulletin.$LossFactions.count lt 32 and not parent.$Bulletin.$LossFactions.indexof.{$Victim}">
+                      <append_to_list name="parent.$Bulletin.$LossFactions" exact="$Victim"/>
+                    </do_if>
+                  </do_if>
                 </do_elseif>
                 <do_else>
                   <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] combat: unsupported class'"/>
@@ -349,9 +398,21 @@
             </do_if>
             <set_value name="parent.$TradeReport" exact="''"/>
             <set_value name="parent.$TradeSeen" exact="false"/>
-            <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
+            <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '', $LossFactions = [], $LaunchFactions = [], $BuildYards = []]"/>
+            <set_value name="$LossFactions" exact="[]"/>
+            <set_value name="$LaunchFactions" exact="[]"/>
+            <set_value name="$BuildYards" exact="[]"/>
+            <do_if value="$Batch.$LossFactions?">
+              <set_value name="$LossFactions" exact="$Batch.$LossFactions"/>
+            </do_if>
+            <do_if value="$Batch.$LaunchFactions?">
+              <set_value name="$LaunchFactions" exact="$Batch.$LaunchFactions"/>
+            </do_if>
+            <do_if value="$Batch.$BuildYards?">
+              <set_value name="$BuildYards" exact="$Batch.$BuildYards"/>
+            </do_if>
             <!-- Reuse the same 12-sector rotation; query at most one general station and one shipbuilding station per sector. -->
-            <set_value name="$Scan" exact="table[$ShortageValue = 0Cr, $SurplusValue = 0Cr, $YardValue = 0Cr, $RouteProfit = 0Cr, $Shortage = '', $Surplus = '', $Yard = '', $ShortageStation = null, $ShortageWare = null, $YardStation = null, $YardWare = null, $Route = '', $Buys = [], $Sells = [], $Sampled = 0, $Yards = 0]"/>
+            <set_value name="$Scan" exact="table[$ShortageValue = 0Cr, $SurplusValue = 0Cr, $YardValue = 0Cr, $RouteProfit = 0Cr, $Shortage = '', $Surplus = '', $Yard = '', $ShortageStation = null, $ShortageWare = null, $YardStation = null, $YardWare = null, $Route = '', $Buys = [], $Sells = [], $Sampled = 0, $Yards = 0, $LossFactions = $LossFactions, $LaunchFactions = $LaunchFactions, $BuildYards = $BuildYards, $WarYardValue = 0Cr, $WarYard = '', $WarYardStation = null, $WarYardWare = null]"/>
             <do_if value="parent.$MarketSectors? and parent.$MarketCursor? and parent.$MarketSectors.count gt 0">
               <do_all exact="[12, parent.$MarketSectors.count].min">
                 <set_value name="$Sector" exact="parent.$MarketSectors.{parent.$MarketCursor}"/>
@@ -390,6 +451,9 @@
             <do_if value="$Scan.$Route != ''">
               <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketRoute] Gross=%1 Lead=%2'.[$Scan.$RouteProfit, $Scan.$Route]"/>
             </do_if>
+            <do_if value="$Scan.$WarYard != ''">
+              <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[WarIndustry] Age=%1 Station=%2 Ware=%3'.[player.age, $Scan.$WarYardStation, $Scan.$WarYardWare]"/>
+            </do_if>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketScan] Age=%1 Stations=%2 Shortage=%3 Surplus=%4 Yards=%5 YardShortage=%6 Route=%7 Buys=%8 Sells=%9'.[player.age, $Scan.$Sampled, $Scan.$Shortage != '', $Scan.$Surplus != '', $Scan.$Yards, $Scan.$Yard != '', $Scan.$Route != '', $Scan.$Buys.count, $Scan.$Sells.count]"/>
             <set_value name="$LaunchText" exact="''"/>
             <do_if value="parent.$LaunchReport?">
@@ -401,6 +465,15 @@
               <set_value name="parent.$LaunchReport" exact="''"/>
               <set_value name="parent.$LaunchOverflow" exact="false"/>
             </do_if>
+            <do_if value="$LaunchText != ''">
+              <do_for_each name="$Faction" in="$LaunchFactions">
+                <do_if value="$LossFactions.indexof.{$Faction}">
+                  <set_value name="$LaunchText" exact="$LaunchText + '\n\nGalNet also recorded the loss of at least one large combat ship belonging to %1 during this reporting period. A replacement relationship has not been established.'.[$Faction.knownname]"/>
+                  <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[WarLaunch] Age=%1 Faction=%2'.[player.age, $Faction]"/>
+                  <break/>
+                </do_if>
+              </do_for_each>
+            </do_if>
             <set_value name="$Published" exact="0"/>
             <do_if value="$Batch.$Ships or $Batch.$Stations">
               <write_incoming_message source="{30253,10051}" highpriority="false" title="'GalNet - Combat losses reported across monitored sectors'" text="'During the latest reporting period, GalNet recorded the destruction of %1 ships and %2 stations in attributed combat incidents.\n\n%3\n\nThese figures reflect recorded losses, not a complete assessment of the conflicts.\n\nMek Kharn\n- Security Correspondent, GalNet'.[$Batch.$Ships, $Batch.$Stations, $Batch.$Example]"/>
@@ -408,10 +481,13 @@
             </do_if>
             <do_if value="$Scan.$Route != '' or $Scan.$Yard != '' or $Scan.$Shortage != '' or $Scan.$Surplus != '' or $TradeText != '' or $Batch.$Transport != '' or $Batch.$Factory != '' or $Batch.$Surplus != ''">
               <set_value name="$MarketText" exact="$Scan.$Route"/>
-              <do_if value="$Scan.$Yard != ''">
+              <do_if value="$Scan.$WarYard != ''">
+                <set_value name="$MarketText" exact="if $MarketText == '' then $Scan.$WarYard else $MarketText + '\n\n' + $Scan.$WarYard"/>
+              </do_if>
+              <do_if value="$Scan.$Yard != '' and ($Scan.$YardStation != $Scan.$WarYardStation or $Scan.$YardWare != $Scan.$WarYardWare)">
                 <set_value name="$MarketText" exact="if $MarketText == '' then $Scan.$Yard else $MarketText + '\n\n' + $Scan.$Yard"/>
               </do_if>
-              <do_if value="$Scan.$Shortage != '' and ($Scan.$ShortageStation != $Scan.$YardStation or $Scan.$ShortageWare != $Scan.$YardWare)">
+              <do_if value="$Scan.$Shortage != '' and ($Scan.$ShortageStation != $Scan.$YardStation or $Scan.$ShortageWare != $Scan.$YardWare) and ($Scan.$ShortageStation != $Scan.$WarYardStation or $Scan.$ShortageWare != $Scan.$WarYardWare)">
                 <set_value name="$MarketText" exact="if $MarketText == '' then $Scan.$Shortage else $MarketText + '\n\n' + $Scan.$Shortage"/>
               </do_if>
               <do_if value="$Scan.$Surplus != ''">
