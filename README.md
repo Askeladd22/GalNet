@@ -24,7 +24,7 @@ While fleets clash beyond your radar, trade networks shift and factions compete 
 
 The project aims to make the sandbox more legible without taking control away from the player or changing the economy and combat simulation.
 
-> **Development status:** the current development branch is focused on event acquisition and validation. Battle tracking on this branch is restricted to a manually registered test cohort, not the entire galaxy. Remote-sector combat coverage has not yet been established in-game. Some existing narrative reports infer developments from indirect signals; they should not be treated as verified intelligence. The development branch is not a stable release.
+> **Development status:** the current development build is focused on event acquisition and validation. Battle tracking now registers operational ships and stations automatically across the galaxy. Actual coverage, performance and remote-sector delivery have not yet been established in-game. Some existing narrative reports infer developments from indirect signals; they should not be treated as verified intelligence. The development build is not a stable release.
 
 ## Features
 
@@ -66,7 +66,7 @@ X4 Foundations/
 | Component | Purpose |
 | :--- | :--- |
 | X4: Foundations | Required; exact supported build matrix is pending validation. |
-| SirNukes Mod Support APIs (`ws_2042901274`) | Optional settings menu. The core uses default settings without it; the manual sector-registration UI on this development branch requires it. |
+| SirNukes Mod Support APIs (`ws_2042901274`) | Optional settings menu. The automatic battle registration and core use default settings without it. |
 | kuertee UI Extensions and HUD | Optional UI enhancement; GalNet uses native logbook and notification actions. |
 | Tides of Avarice DLC | Relevant to tide-related reports. |
 
@@ -85,7 +85,7 @@ With SirNukes installed, open **Settings → GNN**.
 | Battle Tracker | Configure minimum and escalation scores and detailed tracing. |
 | Market | Adjust digest frequency and suppress routine ware chatter. |
 | Bounty | Set warrant feed density and notification cooldowns. |
-| Diagnostics | Generate synthetic output samples or register the current sector for a controlled battle acquisition test. The synthetic self-test is not a live-event acquisition test. |
+| Diagnostics | Generate synthetic output samples. The synthetic self-test is not a live-event acquisition test. |
 
 For a quieter experience, use **Important only** for live notifications and **Digest** for market reports.
 
@@ -118,7 +118,7 @@ flowchart TD
     D --> F[Live notifications]
 ```
 
-The current implementation is concentrated in `md/galaxy_news_network.xml`. The two targeted vanilla script patches collect economic and piracy-related signals.
+The current implementation is concentrated in `md/galaxy_news_network.xml`. An explicit object group is populated at initialisation and lifecycle events. Ship activation, creation and construction events and the vanilla station-initialisation signal maintain membership. There is no periodic galaxy-wide membership scan. The engine removes destroyed objects from the group. The two targeted vanilla script patches collect economic and piracy-related signals.
 
 ### Current priorities
 
@@ -131,7 +131,7 @@ The current implementation is concentrated in `md/galaxy_news_network.xml`. The 
 | 4 | Measure performance, persistent state and compatibility. |
 | 5 | Refine the narrative and prepare a validated release. |
 
-Read the [version history and patch notes](CHANGELOG.md) for completed work. Changes are developed separately from the baseline until they have been tested.
+Read the [version history and patch notes](CHANGELOG.md) for completed work. The main branch is the development baseline; Unreleased entries are not a stable release. Runtime validation is required before publishing a release.
 
 ## Credits
 
