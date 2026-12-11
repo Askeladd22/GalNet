@@ -49,4 +49,10 @@ The shared state now explicitly belongs to md.Event_driven_news.GNN_Init_Setting
 - Check settings propagation, duplicated publications and old saves. Saved cue-scoped variables may not migrate to the new shared owner; old Italian display-derived keys may remain. No migration guarantee.
 - Static checks and source comparisons passed. Full XSD compilation/validation and MD runtime execution have not passed yet; the local schema compilation attempt timed out. XML tag nesting is not equivalent to XSD or engine validation.
 
-The synthetic self-test is a presentation check, not an acquisition test.
+## Event classification policy
+
+The raw destruction trace is recorded before classification. Parent destruction is rejected. Combat methods provisionally accepted from the installed common.xsd enumeration are hitbyareadamage, hitbybomb, hitbybullet, hitbymine, hitbymissile and lowattentionattack. The last is explicitly documented as an attack in low attention. Unknown, collided, contextkilled, removed, selfdestructed and other methods are not automatically treated as hostile losses. This is a conservative classification policy, not proof of the actual payloads received in every scenario. Compare rejected traces and revise only with observed evidence.
+
+A missing, ownerless or same-faction attacker/victim pair is rejected before trends, profile output or score updates. The method is not inferred from other object properties.
+
+SirNukes is optional for the core, but the development build's manual registration button uses its Simple Menu API. No new UI dependency is needed for a future automatic detector. The synthetic self-test is a presentation check, not an acquisition test.
