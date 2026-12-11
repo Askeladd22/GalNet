@@ -1,5 +1,13 @@
 # Changelog — Core branch
 
+## 1.23 RC8 — 2026-12-11
+
+- Extend the existing bounded sector sampler with one shipbuilding-station search per sector. Deduplicate identical station results and share one offer-acquisition library.
+- Report the strongest evidenced shipyard/wharf supply shortage separately (stock, target, demand, unit price); suppress identical general shortage duplicates. No unverified assertion about blocked ship orders.
+- Match at most 48 buy and 48 sell snapshots from the same bulletin across distinct sectors, identical ware, at least 10% price spread and at least 10,000 credits gross spread. Quantity is the smaller offer amount. No claim of guaranteed access or net profit.
+- Retain the five-category, ten-minute publication cadence and prior acquisition cues. New diagnostics: MarketRoute, ShipyardShortage, extended MarketScan, Core=123. Engine and performance validation remain pending.
+
+
 ## 1.22 RC7 — 2026-12-11
 
 - Add bounded live market sampling to the existing ten-minute bulletin: up to 12 sectors, one station per sector, reservation-aware offers, ware-specific stock target, price against ware average and a 10,000-credit offer-value floor. Publish the strongest shortage and surplus with actual quantities and price. Keep prior economy hooks and completed trades distinct from stock evidence.

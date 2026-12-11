@@ -31,12 +31,22 @@
         <param name="Station"/>
         <param name="Offer"/>
         <param name="IsBuy"/>
+        <param name="IsYard"/>
         <param name="Scan"/>
       </params>
       <actions>
         <set_value name="$Ware" exact="@$Offer.ware"/>
         <do_if value="not $Ware or not @$Ware.name or not @$Offer.amount or not @$Offer.unitprice or not @$Ware.averageprice">
           <return/>
+        </do_if>
+        <!-- Compare actual offers independently of the storage target, which is not required for arbitrage. -->
+        <do_if value="$Offer.amount gt 0 and $Offer.unitprice gt 0Cr and $Offer.amount * $Offer.unitprice ge 10000Cr">
+          <do_if value="$IsBuy and $Offer.unitprice gt $Ware.averageprice and $Scan.$Buys.count lt 48">
+            <append_to_list name="$Scan.$Buys" exact="table[$Ware = $Ware, $Station = $Station, $Sector = $Station.sector, $Amount = $Offer.amount, $Price = $Offer.unitprice]"/>
+          </do_if>
+          <do_elseif value="not $IsBuy and $Offer.unitprice lt $Ware.averageprice and $Scan.$Sells.count lt 48">
+            <append_to_list name="$Scan.$Sells" exact="table[$Ware = $Ware, $Station = $Station, $Sector = $Station.sector, $Amount = $Offer.amount, $Price = $Offer.unitprice]"/>
+          </do_elseif>
         </do_if>
         <set_value name="$Target" exact="@$Station.cargo.{$Ware}.target"/>
         <set_value name="$Stock" exact="@$Station.cargo.{$Ware}.count"/>
@@ -47,8 +57,17 @@
         <do_if value="$Value lt 10000Cr">
           <return/>
         </do_if>
+        <do_if value="$IsYard and $IsBuy and $Stock * 5 le $Target and $Offer.unitprice gt $Ware.averageprice and $Value gt $Scan.$YardValue">
+          <set_value name="$Scan.$YardValue" exact="$Value"/>
+          <set_value name="$Scan.$YardStation" exact="$Station"/>
+          <set_value name="$Scan.$YardWare" exact="$Ware"/>
+          <set_value name="$Scan.$Yard" exact="'Shipbuilding supply alert: %1 at %2 in %3. Stocks stand at %4 of a target of %5 units. The shipbuilding station is offering to buy %6 units at %7 credits each. The status of individual ship orders is not established.'.[$Ware.name, $Station.knownname, $Station.sector.knownname, $Stock, $Target, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
+          <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipyardShortage] Ware=%1 Station=%2 Sector=%3 Stock=%4 Target=%5 Amount=%6 Price=%7'.[$Ware, $Station, $Station.sector, $Stock, $Target, $Offer.amount, $Offer.unitprice]"/>
+        </do_if>
         <do_if value="$IsBuy and $Stock * 5 le $Target and $Offer.unitprice gt $Ware.averageprice and $Value gt $Scan.$ShortageValue">
           <set_value name="$Scan.$ShortageValue" exact="$Value"/>
+          <set_value name="$Scan.$ShortageStation" exact="$Station"/>
+          <set_value name="$Scan.$ShortageWare" exact="$Ware"/>
           <set_value name="$Scan.$Shortage" exact="'Shortage: %1 at %2 in %3. Stocks stand at %4 of a target of %5 units. The station is offering to buy %6 units at %7 credits each.'.[$Ware.name, $Station.knownname, $Station.sector.knownname, $Stock, $Target, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
           <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketShortage] Ware=%1 Station=%2 Sector=%3 Stock=%4 Target=%5 Amount=%6 Price=%7'.[$Ware, $Station, $Station.sector, $Stock, $Target, $Offer.amount, $Offer.unitprice]"/>
         </do_if>
@@ -57,6 +76,42 @@
           <set_value name="$Scan.$Surplus" exact="'Surplus: %1 at %2 in %3. Stocks stand at %4 of a target of %5 units. The station is offering to sell %6 units at %7 credits each.'.[$Ware.name, $Station.knownname, $Station.sector.knownname, $Stock, $Target, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
           <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketSurplus] Ware=%1 Station=%2 Sector=%3 Stock=%4 Target=%5 Amount=%6 Price=%7'.[$Ware, $Station, $Station.sector, $Stock, $Target, $Offer.amount, $Offer.unitprice]"/>
         </do_elseif>
+      </actions>
+    </library>
+    <library name="Market_Station" purpose="run_actions">
+      <params>
+        <param name="Station"/>
+        <param name="IsYard"/>
+        <param name="Scan"/>
+      </params>
+      <actions>
+        <do_if value="not $Station or $Station.isplayerowned or not @$Station.knownname or not @$Station.sector.knownname">
+          <return/>
+        </do_if>
+        <set_value name="$Scan.$Sampled" exact="$Scan.$Sampled + 1"/>
+        <do_if value="$IsYard">
+          <set_value name="$Scan.$Yards" exact="$Scan.$Yards + 1"/>
+        </do_if>
+        <find_buy_offer buyer="$Station" result="$Buys" multiple="true" usereservations="true" excludeempty="true"/>
+        <do_for_each name="$Offer" in="$Buys">
+          <run_actions ref="Market_Offer">
+            <param name="Station" value="$Station"/>
+            <param name="Offer" value="$Offer"/>
+            <param name="IsBuy" value="true"/>
+            <param name="IsYard" value="$IsYard"/>
+            <param name="Scan" value="$Scan"/>
+          </run_actions>
+        </do_for_each>
+        <find_sell_offer seller="$Station" result="$Sells" multiple="true" usereservations="true" excludeempty="true"/>
+        <do_for_each name="$Offer" in="$Sells">
+          <run_actions ref="Market_Offer">
+            <param name="Station" value="$Station"/>
+            <param name="Offer" value="$Offer"/>
+            <param name="IsBuy" value="false"/>
+            <param name="IsYard" value="$IsYard"/>
+            <param name="Scan" value="$Scan"/>
+          </run_actions>
+        </do_for_each>
       </actions>
     </library>
     <cue name="Core">
@@ -99,10 +154,10 @@
             <add_to_group groupname="parent.$SectorGroup" list="$SectorList" replace="true"/>
             <set_value name="parent.$MarketSectors" exact="$SectorList"/>
             <set_value name="parent.$MarketCursor" exact="1"/>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=122 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=123 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
             <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
               <set_value name="parent.$Announced" exact="true"/>
-              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.22 RC7: news articles in Messages every ten game minutes.'"/>
+              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.23 RC8: news articles in Messages every ten game minutes.'"/>
               <show_notification text="'Galaxy News Network: uplink online'" timeout="5s"/>
             </do_if>
           </actions>
@@ -295,38 +350,47 @@
             <set_value name="parent.$TradeReport" exact="''"/>
             <set_value name="parent.$TradeSeen" exact="false"/>
             <set_value name="parent.$Bulletin" exact="table[$Ships = 0, $Stations = 0, $Rank = -1, $Example = '', $Transport = '', $Factory = '', $Surplus = '', $Territory = '', $Industry = '', $Piracy = '']"/>
-            <!-- One station in each of at most twelve sectors; no galaxy-wide search at publication. -->
-            <set_value name="$Scan" exact="table[$ShortageValue = 0Cr, $SurplusValue = 0Cr, $Shortage = '', $Surplus = '']"/>
-            <set_value name="$Sampled" exact="0"/>
+            <!-- Reuse the same 12-sector rotation; query at most one general station and one shipbuilding station per sector. -->
+            <set_value name="$Scan" exact="table[$ShortageValue = 0Cr, $SurplusValue = 0Cr, $YardValue = 0Cr, $RouteProfit = 0Cr, $Shortage = '', $Surplus = '', $Yard = '', $ShortageStation = null, $ShortageWare = null, $YardStation = null, $YardWare = null, $Route = '', $Buys = [], $Sells = [], $Sampled = 0, $Yards = 0]"/>
             <do_if value="parent.$MarketSectors? and parent.$MarketCursor? and parent.$MarketSectors.count gt 0">
               <do_all exact="[12, parent.$MarketSectors.count].min">
                 <set_value name="$Sector" exact="parent.$MarketSectors.{parent.$MarketCursor}"/>
                 <set_value name="parent.$MarketCursor" exact="if parent.$MarketCursor ge parent.$MarketSectors.count then 1 else parent.$MarketCursor + 1"/>
                 <find_station name="$Station" space="$Sector" checkoperational="true" hastradeoffer="true"/>
-                <do_if value="$Station and not $Station.isplayerowned and @$Station.knownname and @$Station.sector.knownname">
-                  <set_value name="$Sampled" exact="$Sampled + 1"/>
-                  <find_buy_offer buyer="$Station" result="$Buys" multiple="true" usereservations="true" excludeempty="true"/>
-                  <do_for_each name="$Offer" in="$Buys">
-                    <run_actions ref="Market_Offer">
-                      <param name="Station" value="$Station"/>
-                      <param name="Offer" value="$Offer"/>
-                      <param name="IsBuy" value="true"/>
-                      <param name="Scan" value="$Scan"/>
-                    </run_actions>
-                  </do_for_each>
-                  <find_sell_offer seller="$Station" result="$Sells" multiple="true" usereservations="true" excludeempty="true"/>
-                  <do_for_each name="$Offer" in="$Sells">
-                    <run_actions ref="Market_Offer">
-                      <param name="Station" value="$Station"/>
-                      <param name="Offer" value="$Offer"/>
-                      <param name="IsBuy" value="false"/>
-                      <param name="Scan" value="$Scan"/>
-                    </run_actions>
-                  </do_for_each>
+                <find_station name="$Yard" space="$Sector" checkoperational="true" canbuildships="true" hastradeoffer="true"/>
+                <do_if value="$Yard">
+                  <run_actions ref="Market_Station">
+                    <param name="Station" value="$Yard"/>
+                    <param name="IsYard" value="true"/>
+                    <param name="Scan" value="$Scan"/>
+                  </run_actions>
+                </do_if>
+                <do_if value="$Station and $Station != $Yard">
+                  <run_actions ref="Market_Station">
+                    <param name="Station" value="$Station"/>
+                    <param name="IsYard" value="false"/>
+                    <param name="Scan" value="$Scan"/>
+                  </run_actions>
                 </do_if>
               </do_all>
             </do_if>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketScan] Age=%1 Stations=%2 Shortage=%3 Surplus=%4'.[player.age, $Sampled, $Scan.$Shortage != '', $Scan.$Surplus != '']"/>
+            <!-- Same-window snapshots only; bounded 48 x 48 comparisons, no dynamic table keys. -->
+            <do_for_each name="$Buy" in="$Scan.$Buys">
+              <do_for_each name="$Sell" in="$Scan.$Sells">
+                <do_if value="$Buy.$Ware == $Sell.$Ware and $Buy.$Station != $Sell.$Station and $Buy.$Sector != $Sell.$Sector and $Buy.$Price * 10 ge $Sell.$Price * 11">
+                  <set_value name="$Quantity" exact="[$Buy.$Amount, $Sell.$Amount].min"/>
+                  <set_value name="$Profit" exact="$Quantity * ($Buy.$Price - $Sell.$Price)"/>
+                  <do_if value="$Profit ge 10000Cr and $Profit gt $Scan.$RouteProfit">
+                    <set_value name="$Scan.$RouteProfit" exact="$Profit"/>
+                    <set_value name="$Scan.$Route" exact="'Trade lead: %1. Buy up to %2 units at %3 in %4 for %5 credits each; sell to %6 in %7 for %8 credits each. Indicative gross spread: %9 credits for the matched quantity, before transport costs. Check access, route safety and current offers before departure.'.[$Buy.$Ware.name, $Quantity, $Sell.$Station.knownname, $Sell.$Sector.knownname, ($Sell.$Price / 1Cr), $Buy.$Station.knownname, $Buy.$Sector.knownname, ($Buy.$Price / 1Cr), ($Profit / 1Cr)]"/>
+                  </do_if>
+                </do_if>
+              </do_for_each>
+            </do_for_each>
+            <do_if value="$Scan.$Route != ''">
+              <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketRoute] Gross=%1 Lead=%2'.[$Scan.$RouteProfit, $Scan.$Route]"/>
+            </do_if>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketScan] Age=%1 Stations=%2 Shortage=%3 Surplus=%4 Yards=%5 YardShortage=%6 Route=%7 Buys=%8 Sells=%9'.[player.age, $Scan.$Sampled, $Scan.$Shortage != '', $Scan.$Surplus != '', $Scan.$Yards, $Scan.$Yard != '', $Scan.$Route != '', $Scan.$Buys.count, $Scan.$Sells.count]"/>
             <set_value name="$LaunchText" exact="''"/>
             <do_if value="parent.$LaunchReport?">
               <set_value name="$LaunchText" exact="parent.$LaunchReport"/>
@@ -342,8 +406,14 @@
               <write_incoming_message source="{30253,10051}" highpriority="false" title="'GalNet - Combat losses reported across monitored sectors'" text="'During the latest reporting period, GalNet recorded the destruction of %1 ships and %2 stations in attributed combat incidents.\n\n%3\n\nThese figures reflect recorded losses, not a complete assessment of the conflicts.\n\nMek Kharn\n- Security Correspondent, GalNet'.[$Batch.$Ships, $Batch.$Stations, $Batch.$Example]"/>
               <set_value name="$Published" exact="$Published + 1"/>
             </do_if>
-            <do_if value="$Scan.$Shortage != '' or $Scan.$Surplus != '' or $TradeText != '' or $Batch.$Transport != '' or $Batch.$Factory != '' or $Batch.$Surplus != ''">
-              <set_value name="$MarketText" exact="$Scan.$Shortage"/>
+            <do_if value="$Scan.$Route != '' or $Scan.$Yard != '' or $Scan.$Shortage != '' or $Scan.$Surplus != '' or $TradeText != '' or $Batch.$Transport != '' or $Batch.$Factory != '' or $Batch.$Surplus != ''">
+              <set_value name="$MarketText" exact="$Scan.$Route"/>
+              <do_if value="$Scan.$Yard != ''">
+                <set_value name="$MarketText" exact="if $MarketText == '' then $Scan.$Yard else $MarketText + '\n\n' + $Scan.$Yard"/>
+              </do_if>
+              <do_if value="$Scan.$Shortage != '' and ($Scan.$ShortageStation != $Scan.$YardStation or $Scan.$ShortageWare != $Scan.$YardWare)">
+                <set_value name="$MarketText" exact="if $MarketText == '' then $Scan.$Shortage else $MarketText + '\n\n' + $Scan.$Shortage"/>
+              </do_if>
               <do_if value="$Scan.$Surplus != ''">
                 <set_value name="$MarketText" exact="if $MarketText == '' then $Scan.$Surplus else $MarketText + '\n\n' + $Scan.$Surplus"/>
               </do_if>
@@ -360,7 +430,7 @@
                 <set_value name="$MarketText" exact="if $MarketText == '' then $Batch.$Surplus else $MarketText + '\n\n' + $Batch.$Surplus"/>
               </do_if>
               <do_if value="$MarketText != ''">
-                <write_incoming_message source="{30253,10051}" highpriority="false" title="if $Scan.$Shortage != '' or $Scan.$Surplus != '' then 'GalNet - Market opportunities' else 'GalNet - Market briefing'" text="$MarketText + '\n\nStock and offer reports concern individual stations at the time of publication. Prices, quantities and trade restrictions may change. Transactions and economic requests do not establish a galaxy-wide shortage or surplus.\n\nYoyunis Tertasobas Zusilas IV\n- Domestic Affairs Correspondent, GalNet'"/>
+                <write_incoming_message source="{30253,10051}" highpriority="false" title="if $Scan.$Route != '' or $Scan.$Yard != '' or $Scan.$Shortage != '' or $Scan.$Surplus != '' then 'GalNet - Market opportunities' else 'GalNet - Market briefing'" text="$MarketText + '\n\nStock and offer reports concern individual stations at the time of publication. Prices, quantities and trade restrictions may change. Transactions and economic requests do not establish a galaxy-wide shortage or surplus.\n\nYoyunis Tertasobas Zusilas IV\n- Domestic Affairs Correspondent, GalNet'"/>
                 <set_value name="$Published" exact="$Published + 1"/>
               </do_if>
             </do_if>
