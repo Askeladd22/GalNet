@@ -1,5 +1,12 @@
 # Changelog — Core branch
 
+## 1.22 RC7 — 2026-12-11
+
+- Add bounded live market sampling to the existing ten-minute bulletin: up to 12 sectors, one station per sector, reservation-aware offers, ware-specific stock target, price against ware average and a 10,000-credit offer-value floor. Publish the strongest shortage and surplus with actual quantities and price. Keep prior economy hooks and completed trades distinct from stock evidence.
+- Capture NPC battleship and carrier launches only on completed ship construction. Include actual owner, model, builder and sector; eight distinct ships maximum per industry report and an overflow notice. GOD/job spawns do not generate launch news.
+- Preserve the existing five-category publisher, original correspondents, military acquisition and optional-only external integrations. New fields initialise on universe generation/load. Add MarketScan, MarketShortage, MarketSurplus, ShipBuild and ShipLaunch diagnostics. Core=122 identifies this test build.
+- Runtime and schema verification against the installed X4 build are pending; no claim of exhaustive market coverage, guaranteed player trade access or confirmed low-attention ship-build delivery.
+
 ## 1.21 RC6 — 2026-12-11
 
 - RC3 log showed no economic hook/receiver traces; the root cause of their absence remains unconfirmed. Keep existing planning hooks and add a documented native event_trade_completed subscription scoped to player.galaxy, independent of those hooks.
