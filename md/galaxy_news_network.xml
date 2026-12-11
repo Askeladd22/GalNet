@@ -125,7 +125,6 @@
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MissionFeedMode?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MissionFeedMode" exact="'normal'"/>
 				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNBountyFeedMode" exact="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BountyMode"/>
 				<run_actions ref="GNN_Defaults_Tuning"/>
 				<return value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings"/>
 			</actions>
@@ -1066,9 +1065,6 @@
 					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode != 'off'">
 						<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[GNNSettings] State Enabled=%1 MarketMode=%2 BountyMode=%3 DynamicWarMode=%4 WarHistoryMode=%5 LiveFooterMode=%6 LogbookMode=%7'.[md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled, md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$MarketMode, md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BountyMode, md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DynamicWarMode, md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$WarHistoryMode, md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode, md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LogbookMode]" output="false" append="true"/>
 					</do_if>
-					<do_if value="$SettingName == 'BountyMode'">
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNBountyFeedMode" exact="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BountyMode"/>
-					</do_if>
 				</do_if>
 				<do_else>
 					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[GNNSettings] Set null=%1'.[@$SettingValue]" output="false" append="true"/>
@@ -1486,7 +1482,6 @@
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskVoice.{'Mek Kharn'}" exact="table[$Openers = ['Security alert:', 'Military sources report:', 'Tactical bulletin:', 'Command briefing:'], $Closers = ['Patrols remain on alert.', 'Civilians are advised to exercise caution.', 'We will continue to monitor developments.', 'The emergency status remains in effect.']]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskVoice.{'Grim Reaper'}" exact="table[$Openers = ['Tide advisory:', 'Atmospheric sensors:', 'Alert from Avarice:', 'Anomalous readings:'], $Closers = ['Keep your distance.', 'Safe corridors are limited.', 'Monitor your sensors.', 'Risk charts are being reviewed.']]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskVoice.{'Uplink'}" exact="table[$Openers = ['GalNet reports:', 'From the satellite feed:', 'Live dispatch:', 'Editorial briefing:'], $Closers = ['Stay tuned.', 'We continue to follow developments.', 'More updates shortly.', 'The newsroom remains on standby.']]"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNBountyFeedMode" exact="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BountyMode"/>
 				<!-- Dynamic War: snapshot backend strategico, senza menu UI -->
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevWarMap" exact="table[]"/>
@@ -2395,7 +2390,7 @@
 				<!-- Dynamic War strategico: macro-state poll, separato dal battle tracker tattico -->
 				<cue name="DW_Strategic_Pulse" instantiate="true" checkinterval="15min">
 					<conditions>
-						<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning?"/>
+						<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning? and md.$DADynamicVarTable?"/>
 					</conditions>
 					<actions>
 						<set_value name="$GameAge" exact="player.age"/>
@@ -2437,7 +2432,7 @@
 												<set_value name="$DWSeenWarPairs.{$DWWarPairKey}" exact="true"/>
 												<set_value name="$DWWarEntry" exact="md.$DynamicWarTable.{$DWWarFactionA}.{$DWWarFactionB}"/>
 												<do_if value="$DWWarEntry?">
-													<set_value name="$DWCurrentWarMap.{$DWWarPairKey}" exact="table[$FactionA = $DWWarPairTable.{$DWWarPairKeys.{1}}, $FactionB = $DWWarPairTable.{$DWWarPairKeys.{2}}, $Score = $DWWarEntry.{5}, $OldRel = $DWWarEntry.{2}, $NewRel = $DWWarEntry.{3}, $EndNow = $DWWarEntry.{6}, $SilentQuit = $DWWarEntry.{7}]"/>
+													<set_value name="$DWCurrentWarMap.{$DWWarPairKey}" exact="table[$Score = $DWWarEntry.{5}]"/>
 													<set_value name="$DWPreviousScore" exact="0"/>
 													<do_if value="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevWarMap.{$DWWarPairKey}?">
 														<set_value name="$DWPreviousScore" exact="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevWarMap.{$DWWarPairKey}.$Score"/>
@@ -2669,7 +2664,7 @@
 				<!-- Dynamic War History: macro-stato del conflitto dal backend statistico, separato dal battle tracker tattico. -->
 				<cue name="DW_WarHistory_Pulse" instantiate="true" checkinterval="15min">
 					<conditions>
-						<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning?"/>
+						<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning? and md.$DADynamicVarTable?"/>
 					</conditions>
 					<actions>
 						<run_actions ref="GNN_Ensure_Settings"/>
@@ -2965,7 +2960,7 @@
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|stage|%1|%2|1'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
-													<set_value name="$DWHistoryCurrent.{$DWHistoryPairKey}" exact="table[$WarStartTime = $DWHistoryWarStartTime, $StageRank = $DWHistoryStageRank, $ScoreOne = $DWHistoryLocWarScore.{1}, $ScoreTwo = $DWHistoryLocWarScore.{2}, $ScoreGap = $DWHistoryScoreGap, $ScoreLeaderSide = $DWHistoryScoreLeaderSide, $FatigueOne = $DWHistoryLocFatigue.{1}, $FatigueTwo = $DWHistoryLocFatigue.{2}, $FatigueMax = $DWHistoryFatigueMax, $TotalMilKills = $DWHistoryTotalMilKills, $TotalCivKills = $DWHistoryTotalCivKills, $TotalStationKills = $DWHistoryTotalStationKills, $TotalKills = $DWHistoryTotalKills, $TimeEnded = $DWHistoryLocTimeEnded]"/>
+													<set_value name="$DWHistoryCurrent.{$DWHistoryPairKey}" exact="table[$WarStartTime = $DWHistoryWarStartTime, $StageRank = $DWHistoryStageRank, $ScoreGap = $DWHistoryScoreGap, $FatigueMax = $DWHistoryFatigueMax, $TotalMilKills = $DWHistoryTotalMilKills, $TotalCivKills = $DWHistoryTotalCivKills, $TotalStationKills = $DWHistoryTotalStationKills, $TimeEnded = $DWHistoryLocTimeEnded]"/>
 													<do_if value="$DWHistoryPairStorySelected">
 														<do_if value="$DWHistoryPairPriority gt $DWHistoryBestPriority or ($DWHistoryPairPriority == $DWHistoryBestPriority and $DWHistoryTotalKills gt $DWHistoryBestTotalKills)">
 															<set_value name="$DWHistoryBestPriority" exact="$DWHistoryPairPriority"/>
@@ -3633,9 +3628,7 @@
 				<set_value name="$Target" exact="event.param2"/>
 				<set_value name="$Pirate" exact="event.param3"/>
 				<set_value name="$GNNBountyMode" exact="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BountyMode"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNBountyFeedMode" exact="$GNNBountyMode"/>
 				<do_if value="$GNNBountyMode != 'off' and $GNNBountyMode != 'digest' and $GNNBountyMode != 'important' and $GNNBountyMode != 'full'">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNBountyFeedMode" exact="'digest'"/>
 					<set_value name="$GNNBountyMode" exact="'digest'"/>
 				</do_if>
 				<set_value name="$BountyFullMode" exact="$GNNBountyMode == 'full'"/>
