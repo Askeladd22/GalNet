@@ -23,6 +23,10 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Removed attacker-sector inference when the victim sector is unavailable.
 - Clarified the missing-victim-faction rejection reason.
 
+### Research and attribution
+- Compared explicit object-group subscriptions in Event Driven News and DeadAir against GalNet's unscoped battle listeners; runtime comparison remains pending.
+- Added upstream credits and the original Event Driven News MIT notice; recorded the need for a historical code provenance audit.
+
 ### Validation status
 - Static scope and placeholder checks completed; game XSD validation and in-game execution remain pending.
 - Global delivery and metadata availability for both destruction event streams remain unverified.
