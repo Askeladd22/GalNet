@@ -6,7 +6,7 @@ A minimal British-English acquisition test build for X4: Foundations. This is a 
 
 - Combat: attributed ship and station losses, including the documented low-attention attack method. No inferred attacker, fictional battle or casualty score.
 - Territorial control changes.
-- Market: priority transport, factory and production-pause requests from the vanilla economy scripts. These are requests, not proof of market-wide shortage or surplus.
+- Market: priority transport, factory requests and actual production pauses from the vanilla economy scripts. These are economic actions or requests, not proof of market-wide shortage or surplus.
 - Industry: station expansion signals.
 - Security: station hacking reported by the existing piracy hook.
 
