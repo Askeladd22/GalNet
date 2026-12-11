@@ -1491,7 +1491,6 @@
 			<actions>
 				<run_actions ref="GNN_Ensure_Settings"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState" exact="table[]"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastCleanup" exact="player.age"/>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$MarketFooterByKey?">
@@ -1529,7 +1528,6 @@
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$Bootstrapped" exact="false"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicPulseRunning" exact="false"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState" exact="table[]"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Current" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Bootstrapped" exact="false"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryPulseRunning" exact="false"/>
@@ -1808,7 +1806,6 @@
 								<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 								<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 									<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-									<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 								</do_if>
 							</do_all>
 						</do_if>
@@ -1826,7 +1823,6 @@
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$lastindustrialnews_by_source.{$IndustrialNewsKey}" exact="player.age"/>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'industrial|%1'.[$IndustrialNewsKey]}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'industrial|%1'.[$IndustrialNewsKey]} + 10min">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'industrial|%1'.[$IndustrialNewsKey]}" exact="player.age"/>
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{'industrial|%1'.[$IndustrialNewsKey]}" exact="player.age"/>
 							<do_if value="not md.Event_driven_news.GNN_Init_Settings.$X4NativeIndustryDefenceGate?">
 								<set_value name="md.Event_driven_news.GNN_Init_Settings.$X4NativeIndustryDefenceGate" exact="table[]"/>
 							</do_if>
@@ -1916,7 +1912,6 @@
 								<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 								<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 									<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-									<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 								</do_if>
 							</do_all>
 						</do_if>
@@ -1934,7 +1929,6 @@
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$lastdefencenews_by_source.{$DefenceNewsKey}" exact="player.age"/>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'defence|%1'.[$DefenceNewsKey]}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'defence|%1'.[$DefenceNewsKey]} + 15min">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'defence|%1'.[$DefenceNewsKey]}" exact="player.age"/>
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{'defence|%1'.[$DefenceNewsKey]}" exact="player.age"/>
 							<do_if value="not md.Event_driven_news.GNN_Init_Settings.$X4NativeIndustryDefenceGate?">
 								<set_value name="md.Event_driven_news.GNN_Init_Settings.$X4NativeIndustryDefenceGate" exact="table[]"/>
 							</do_if>
@@ -2164,7 +2158,7 @@
 							<set_value name="$BattleReportLastUpdate" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$LastUpdate"/>
 						</do_if>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}?">
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}" exact="table[$Sector = $BattleSector, $FactionA = $BattleFactionA, $FactionB = $BattleFactionB, $SideAScore = 0, $SideBScore = 0, $Score = 0, $LastUpdate = player.age]"/>
+							<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}" exact="table[$Sector = $BattleSector, $FactionA = $BattleFactionA, $FactionB = $BattleFactionB, $Score = 0, $LastUpdate = player.age]"/>
 						</do_if>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Sector" exact="$BattleSector"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$FactionA" exact="$BattleFactionA"/>
@@ -2188,13 +2182,6 @@
 							<set_value name="$LossScore" exact="8"/>
 						</do_elseif>
 						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleTrace] Stage=TrackDestroyed.Weight ObjectClass=' + event.object.class + ' Weight=' + $LossScore"/></do_if>
-						<!-- Assegnazione perdite: il punteggio va al lato canonico della fazione distrutta. -->
-						<do_if value="$BattleVictimFaction == $BattleFactionA">
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideAScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideAScore + $LossScore"/>
-						</do_if>
-						<do_elseif value="$BattleVictimFaction == $BattleFactionB">
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideBScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideBScore + $LossScore"/>
-						</do_elseif>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score + $LossScore"/>
 						<set_value name="$GameAge" exact="player.age"/>
 						<set_value name="$BattleScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score"/>
@@ -2313,7 +2300,6 @@
 							<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 							<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 							</do_if>
 						</do_all>
 					</do_if>
@@ -2323,7 +2309,6 @@
 				<set_value name="$EmitNews" exact="false"/>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsKey} + 20min">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsKey}" exact="player.age"/>
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsKey}" exact="player.age"/>
 					<set_value name="$EmitNews" exact="true"/>
 				</do_if>
 				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'OpenHeadline.EmitGate\' BattleKey=\'%1\' Score=\'%2\' EmitNews=\'%3\' StoryType=\'%4\''.[ $BattleKey, $BattleScore, $EmitNews, $BattleStoryType ]"/></do_if>
@@ -2386,7 +2371,6 @@
 							<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 							<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 							</do_if>
 						</do_all>
 					</do_if>
@@ -2396,7 +2380,6 @@
 				<set_value name="$EmitNews" exact="false"/>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsKey} + 30min">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsKey}" exact="player.age"/>
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsKey}" exact="player.age"/>
 					<set_value name="$EmitNews" exact="true"/>
 				</do_if>
 				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'EscalationHeadline.EmitGate\' BattleKey=\'%1\' Score=\'%2\' EmitNews=\'%3\''.[ $BattleKey, $BattleScore, $EmitNews ]"/></do_if>
@@ -2445,7 +2428,6 @@
 						<set_value name="$DWNewRel" exact="event.param.{5}"/>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState?">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState" exact="table[]"/>
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent" exact="table[]"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey" exact="table[]"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastCleanup" exact="player.age"/>
 						</do_if>
@@ -2503,7 +2485,6 @@
 									<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 									<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 										<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-										<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 									</do_if>
 								</do_all>
 							</do_if>
@@ -2511,7 +2492,6 @@
 						</do_if>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWStoryKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWStoryKey} + 60min">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWStoryKey}" exact="player.age"/>
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$DWStoryKey}" exact="player.age"/>
 							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNEditorialLastHighPriority" exact="player.age"/>
 							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $DWRelationFooterHeadline]" timeout="5s"/></do_if></do_if>
@@ -2536,7 +2516,6 @@
 						</do_if>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState?">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState" exact="table[]"/>
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent" exact="table[]"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey" exact="table[]"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastCleanup" exact="player.age"/>
 						</do_if>
@@ -2559,7 +2538,6 @@
 									<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 									<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 										<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-										<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 									</do_if>
 								</do_all>
 							</do_if>
@@ -2810,7 +2788,6 @@
 						<do_if value="$DWStorySelected and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DynamicWarMode != 'off'">
 							<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWStoryKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWStoryKey} + 60min">
 								<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWStoryKey}" exact="player.age"/>
-								<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$DWStoryKey}" exact="player.age"/>
 								<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 								<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNEditorialLastHighPriority" exact="player.age"/>
 								<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $DWStrategicFooterHeadline]" timeout="5s"/></do_if></do_if>
@@ -2842,9 +2819,6 @@
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$DWHistoryState?">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState" exact="table[]"/>
 						</do_if>
-						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Current?">
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Current" exact="table[]"/>
-						</do_if>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous?">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous" exact="table[]"/>
 						</do_if>
@@ -2853,7 +2827,6 @@
 						</do_if>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState?">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState" exact="table[]"/>
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent" exact="table[]"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey" exact="table[]"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastCleanup" exact="player.age"/>
 						</do_if>
@@ -2876,7 +2849,6 @@
 									<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 									<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 										<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-										<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 									</do_if>
 								</do_all>
 							</do_if>
@@ -3187,7 +3159,6 @@
 							</do_all>
 						</do_if>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Bootstrapped">
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Current" exact="$DWHistoryCurrent.clone"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous" exact="$DWHistoryCurrent.clone"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Bootstrapped" exact="true"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryPulseRunning" exact="false"/>
@@ -3195,13 +3166,11 @@
 							<signal_cue_instantly cue="DW_WarHistory_Pulse"/>
 							<return/>
 						</do_if>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Current" exact="$DWHistoryCurrent.clone"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous" exact="$DWHistoryCurrent.clone"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Bootstrapped" exact="true"/>
 						<do_if value="$DWHistoryBestPriority ge 0 and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$WarHistoryMode != 'off'">
 							<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWHistoryBestStoryKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWHistoryBestStoryKey} + 60min">
 								<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$DWHistoryBestStoryKey}" exact="player.age"/>
-								<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$DWHistoryBestStoryKey}" exact="player.age"/>
 								<write_to_logbook category="tips" title="$DWHistoryBestHeadline" text="'Eron Alba, politics and diplomacy. ' + $DWHistoryBestBody"/>
 								<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNEditorialLastHighPriority" exact="player.age"/>
 								<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $DWHistoryBestFooterHeadline]" timeout="5s"/></do_if></do_if>
@@ -3736,7 +3705,6 @@
 							<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 							<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 							</do_if>
 						</do_all>
 					</do_if>
@@ -3750,7 +3718,6 @@
 					<set_value name="$EmitNews" exact="false"/>
 					<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'tide|warning|%1'.[$TidePhaseStart]}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'tide|warning|%1'.[$TidePhaseStart]} + 60min">
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'tide|warning|%1'.[$TidePhaseStart]}" exact="player.age"/>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{'tide|warning|%1'.[$TidePhaseStart]}" exact="player.age"/>
 						<set_value name="$EmitNews" exact="true"/>
 					</do_if>
 					<do_if value="$EmitNews">
@@ -3799,7 +3766,6 @@
 							<set_value name="$GNNNewsCleanupKey" exact="$GNNNewsCleanupKeys.{$i}"/>
 							<do_if value="player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey} + 60min">
 								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{$GNNNewsCleanupKey}"/>
-								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{$GNNNewsCleanupKey}"/>
 							</do_if>
 						</do_all>
 					</do_if>
@@ -3813,7 +3779,6 @@
 					<set_value name="$EmitNews" exact="false"/>
 					<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'tide|wave|%1'.[$TidePhaseStart]}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'tide|wave|%1'.[$TidePhaseStart]} + 60min">
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'tide|wave|%1'.[$TidePhaseStart]}" exact="player.age"/>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{'tide|wave|%1'.[$TidePhaseStart]}" exact="player.age"/>
 						<set_value name="$EmitNews" exact="true"/>
 					</do_if>
 					<do_if value="$EmitNews">
@@ -4004,7 +3969,6 @@
 				</do_elseif>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState" exact="table[]"/>
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent" exact="table[]"/>
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey" exact="table[]"/>
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastCleanup" exact="player.age"/>
 				</do_if>
@@ -4062,7 +4026,6 @@
 				<set_value name="$EmitSecurityNews" exact="false"/>
 				<do_if value="$CanPublishBounty and (not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'security|%1'.[$SecurityNewsKey]}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'security|%1'.[$SecurityNewsKey]} + 20min) and (not md.Event_driven_news.GNN_Init_Settings.$X4NativeIndustryDefenceGate.$SecurityLastEmit? or player.age gt md.Event_driven_news.GNN_Init_Settings.$X4NativeIndustryDefenceGate.$SecurityLastEmit + md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BountyLiveCooldown) and (not md.Event_driven_news.GNN_Init_Settings.$PirateLogbookByKey.{$PirateLogbookKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$PirateLogbookByKey.{$PirateLogbookKey} + md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BountyLogbookCooldown)">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastByKey.{'security|%1'.[$SecurityNewsKey]}" exact="player.age"/>
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$Recent.{'security|%1'.[$SecurityNewsKey]}" exact="player.age"/>
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$X4NativeIndustryDefenceGate.$SecurityLastEmit" exact="player.age"/>
 					<set_value name="$EmitSecurityNews" exact="true"/>
 				</do_if>
