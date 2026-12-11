@@ -1187,7 +1187,6 @@
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTrendsState.$LastDigest" exact="player.age"/>
 					<!-- Headline: settore #1 -->
 					<set_value name="$TrendsHeadlineSector" exact="$TrendsTop.{1}.$Key"/>
-					<set_value name="$TrendsHeadlineCount" exact="$TrendsTop.{1}.$Count"/>
 					<set_value name="$TrendsHeadline" exact="'24-hour trends: %1 leads the front'.[$TrendsHeadlineSector]"/>
 					<!-- Body: classifica completa -->
 					<set_value name="$TrendsBody" exact="'Mek Kharn, security. Military activity over the past 24 hours: '"/>
@@ -1563,7 +1562,6 @@
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNRumorMillLastEmit" exact="0s"/>
 				<signal_cue_instantly cue="GNN_Rumor_Mill_Pulse"/>
 				<!-- Footer live: prima riga = Categoria | Desk, seconda = Headline, terza = LiveBody -->
-				<set_value name="$Ticker" exact="'\033#cyan_weak_glow#Galaxy News Network\033X'"/>
 				<set_value name="$CategoryLabel" exact="'Galaxy News Network'"/>
 				<set_value name="$Headline" exact="'GalNet uplink online'"/>
 				<set_value name="$ShortBody" exact="'sector signals and data feeds connected'"/>
@@ -1605,7 +1603,6 @@
 						</do_if>
 						<set_value name="$GameAge" exact="player.age"/>
 						<set_value name="$Body" exact="null"/>
-						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'" />
 						<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 						<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 						<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
@@ -1752,7 +1749,6 @@
 				<set_value name="$SafeSector" exact="$Sector"/>
 				<set_value name="$Body" exact="'Reports indicate that the headquarters of %1 has relocated for reasons not yet known. Sources say %2 will assume command and resume operations from station %3 in %4. The fate of the previous leader remains unclear.'.[$SafeFaction, $Rep, $HQ, $SafeSector]"/>
 				<set_value name="$ShortBody" exact="'new headquarters at %1'.[$SafeSector]"/>
-				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'" />
 				<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 				<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 				<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
@@ -1766,7 +1762,6 @@
 				<remove_value name="$Faction" />
 				<remove_value name="$Rep" />
 				<remove_value name="$Body" />
-				<remove_value name="$Ticker" />
 				<remove_value name="$Headline" />
 			</actions>
 		</cue>
@@ -1794,7 +1789,6 @@
 						<param name="Sector" value="$Station.sector"/>
 						<param name="Faction" value="$Faction"/>
 					</run_actions>
-					<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Domestic Affairs\033X'" />
 					<set_value name="$CategoryLabel" exact="'Domestic Affairs'"/>
 					<set_value name="$Body" exact="null"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
@@ -1897,7 +1891,6 @@
 						<param name="Sector" value="$Station.sector"/>
 						<param name="Faction" value="$Faction"/>
 					</run_actions>
-					<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Domestic Affairs\033X'" />
 					<set_value name="$CategoryLabel" exact="'Domestic Affairs'"/>
 					<set_value name="$Body" exact="null"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
@@ -2204,8 +2197,6 @@
 						</do_elseif>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score + $LossScore"/>
 						<set_value name="$GameAge" exact="player.age"/>
-						<set_value name="$BattleSideAScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideAScore"/>
-						<set_value name="$BattleSideBScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideBScore"/>
 						<set_value name="$BattleScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score"/>
 						<do_if value="$BattleDestroyedTraceEnabled"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'TrackDestroyed.Accumulate\' BattleKey=\'%1\' Score=\'%2\' New=\'%3\''.[ $BattleKey, $BattleScore, $BattleReportWasNew ]"/></do_if>
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score ge md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleMinimumScore">
@@ -2302,12 +2293,9 @@
 				<set_value name="$BattleFactionA" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$FactionA"/>
 				<set_value name="$BattleFactionB" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$FactionB"/>
 				<set_value name="$BattleScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score"/>
-				<set_value name="$BattleSideAScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideAScore"/>
-				<set_value name="$BattleSideBScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideBScore"/>
 				<set_value name="$BattleSectorUpper" exact="$BattleSector.knownname"/>
 				<set_value name="$BattleFactionAUpper" exact="$BattleFactionA.knownname"/>
 				<set_value name="$BattleFactionBUpper" exact="$BattleFactionB.knownname"/>
-				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'" />
 				<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 				<set_value name="$Body" exact="'Update in progress.'"/>
 				<set_value name="$EmitNews" exact="false"/>
@@ -2386,12 +2374,9 @@
 				<set_value name="$BattleFactionA" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$FactionA"/>
 				<set_value name="$BattleFactionB" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$FactionB"/>
 				<set_value name="$BattleScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Score"/>
-				<set_value name="$BattleSideAScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideAScore"/>
-				<set_value name="$BattleSideBScore" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$SideBScore"/>
 				<set_value name="$BattleSectorUpper" exact="$BattleSector.knownname"/>
 				<set_value name="$BattleFactionAUpper" exact="$BattleFactionA.knownname"/>
 				<set_value name="$BattleFactionBUpper" exact="$BattleFactionB.knownname"/>
-				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'" />
 				<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 				<set_value name="$Body" exact="'Update in progress.'"/>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastCleanup? or player.age gt md.Event_driven_news.GNN_Init_Settings.$GNNNewsState.$LastCleanup + 30min">
@@ -2454,7 +2439,6 @@
 							<return/>
 						</do_if>
 						<set_value name="$GameAge" exact="player.age"/>
-						<set_value name="$DWEventType" exact="event.param.{1}"/>
 						<set_value name="$DWFactionOne" exact="event.param.{2}"/>
 						<set_value name="$DWFactionTwo" exact="event.param.{3}"/>
 						<set_value name="$DWOldRel" exact="event.param.{4}"/>
@@ -2477,7 +2461,6 @@
 						<do_if value="not $DWFactionOne? or not $DWFactionTwo? or not $DWFactionOne.knownname or not $DWFactionTwo.knownname or $DWNewRel == $DWOldRel">
 							<return/>
 						</do_if>
-						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'"/>
 						<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 						<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 						<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
@@ -2566,7 +2549,6 @@
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskByCategory.{'Tide Alerts'}" exact="'Grim Reaper'"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskByCategory.{'Galaxy News Network'}" exact="'Uplink'"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskFallback" exact="null"/>
-						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'"/>
 						<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 						<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 						<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
@@ -2611,8 +2593,6 @@
 												<do_if value="$DWWarEntry?">
 													<set_value name="$DWCurrentWarMap.{$DWWarPairKey}" exact="table[$FactionA = $DWWarPairTable.{$DWWarPairKeys.{1}}, $FactionB = $DWWarPairTable.{$DWWarPairKeys.{2}}, $Score = $DWWarEntry.{5}, $OldRel = $DWWarEntry.{2}, $NewRel = $DWWarEntry.{3}, $EndNow = $DWWarEntry.{6}, $SilentQuit = $DWWarEntry.{7}]"/>
 													<set_value name="$DWPreviousScore" exact="0"/>
-													<set_value name="$SafeDWWarFactionA" exact="$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname"/>
-													<set_value name="$SafeDWWarFactionB" exact="$DWWarPairTable.{$DWWarPairKeys.{2}}.knownname"/>
 													<do_if value="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevWarMap.{$DWWarPairKey}?">
 														<set_value name="$DWPreviousScore" exact="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevWarMap.{$DWWarPairKey}.$Score"/>
 													</do_if>
@@ -2683,7 +2663,6 @@
 												<set_value name="$DWContestedIsUnstable" exact="true"/>
 											</do_if>
 										</do_for_each>
-										<set_value name="$SafeDWContestedSector" exact="$DWContestedSector.knownname"/>
 												<do_if value="not $DWStorySelected">
 													<do_if value="$DWContestedIsUnstable">
 														<set_value name="$DWStoryType" exact="'frontline_instable'"/>
@@ -2750,10 +2729,6 @@
 								<set_value name="$DWBestLossDelta" exact="0"/>
 								<set_value name="$DWBestGainFaction" exact="null"/>
 								<set_value name="$DWBestLossFaction" exact="null"/>
-								<set_value name="$DWBestGainCurrentScore" exact="0"/>
-								<set_value name="$DWBestLossCurrentScore" exact="0"/>
-								<set_value name="$DWBestGainPrevScore" exact="0"/>
-								<set_value name="$DWBestLossPrevScore" exact="0"/>
 								<do_for_each name="$DWFactionName" in="$DWCurrentFactionNames">
 									<set_value name="$DWCurrentScore" exact="0"/>
 									<set_value name="$DWCurrentFaction" exact="null"/>
@@ -2786,22 +2761,16 @@
 									<do_if value="$DWFootprintDelta gt $DWBestGainDelta">
 										<set_value name="$DWBestGainDelta" exact="$DWFootprintDelta"/>
 										<set_value name="$DWBestGainFaction" exact="$DWFactionName"/>
-										<set_value name="$DWBestGainCurrentScore" exact="$DWCurrentScore"/>
-										<set_value name="$DWBestGainPrevScore" exact="$DWPrevScore"/>
 									</do_if>
 									<do_if value="$DWFootprintDelta lt $DWBestLossDelta">
 										<set_value name="$DWBestLossDelta" exact="$DWFootprintDelta"/>
 										<set_value name="$DWBestLossFaction" exact="$DWFactionName"/>
-										<set_value name="$DWBestLossCurrentScore" exact="$DWCurrentScore"/>
-										<set_value name="$DWBestLossPrevScore" exact="$DWPrevScore"/>
 									</do_if>
 								</do_for_each>
 								<do_if value="not $DWStorySelected">
 									<do_if value="$DWBestGainDelta ge 2 and $DWBestLossDelta le -2 and $DWBestGainFaction and $DWBestLossFaction">
 										<set_value name="$DWStoryType" exact="'balance_shift'"/>
 										<set_value name="$DWStoryKey" exact="'dw|balance|%1|%2'.[$DWBestGainFaction, $DWBestLossFaction]"/>
-										<set_value name="$SafeDWBestGainFaction" exact="$DWBestGainFaction"/>
-										<set_value name="$SafeDWBestLossFaction" exact="$DWBestLossFaction"/>
 										<set_value name="$Headline" exact="'Strategic balance shifts between %1 and %2'.[$DWBestGainFaction, $DWBestLossFaction]"/>
 										<set_value name="$DWStrategicFooterHeadline" exact="'Strategic balance shifts between %1 and %2'.[$DWBestGainFaction, $DWBestLossFaction]"/>
 										<set_value name="$ShortBody" exact="'strategic balance shifting'"/>
@@ -2811,7 +2780,6 @@
 									<do_elseif value="$DWBestGainDelta ge 2 and $DWBestGainFaction">
 										<set_value name="$DWStoryType" exact="'balance_gain'"/>
 										<set_value name="$DWStoryKey" exact="'dw|balancegain|%1'.[$DWBestGainFaction]"/>
-										<set_value name="$SafeDWBestGainFaction" exact="$DWBestGainFaction"/>
 										<set_value name="$Headline" exact="'%1 strengthens its strategic position'.[$DWBestGainFaction]"/>
 										<set_value name="$DWStrategicFooterHeadline" exact="'%1 strengthens its strategic position'.[$DWBestGainFaction]"/>
 										<set_value name="$ShortBody" exact="'strategic position strengthened'"/>
@@ -2821,7 +2789,6 @@
 									<do_elseif value="$DWBestLossDelta le -2 and $DWBestLossFaction">
 										<set_value name="$DWStoryType" exact="'balance_loss'"/>
 										<set_value name="$DWStoryKey" exact="'dw|balanceloss|%1'.[$DWBestLossFaction]"/>
-										<set_value name="$SafeDWBestLossFaction" exact="$DWBestLossFaction"/>
 										<set_value name="$Headline" exact="'%1 loses strategic depth'.[$DWBestLossFaction]"/>
 										<set_value name="$DWStrategicFooterHeadline" exact="'%1 loses strategic depth'.[$DWBestLossFaction]"/>
 										<set_value name="$ShortBody" exact="'strategic position weakened'"/>
@@ -2899,7 +2866,6 @@
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskByCategory.{'Tide Alerts'}" exact="'Grim Reaper'"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskByCategory.{'Galaxy News Network'}" exact="'Uplink'"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskFallback" exact="null"/>
-						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'"/>
 						<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 						<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 						<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
@@ -2922,7 +2888,6 @@
 						<set_value name="$DWHistoryBestStoryKey" exact="null"/>
 						<set_value name="$DWHistoryBestStoryType" exact="null"/>
 						<set_value name="$DWHistoryBestHeadline" exact="null"/>
-						<set_value name="$DWHistoryBestShortBody" exact="null"/>
 						<set_value name="$DWHistoryBestBody" exact="null"/>
 						<set_value name="$DWHistoryBestFooterHeadline" exact="null"/>
 						<do_if value="md.$DADynamicVarTable? and md.$DADynamicVarTable.$DADynamicWarEnable and md.$DADynamicVarTable.$DADynamicWarStatTracking and md.$DADynamicVarTable.$DADynamicWarResultsTable? and md.$DADynamicVarTable.$DADynamicWarResultsTable.keys.count">
@@ -2944,14 +2909,6 @@
 													<set_value name="$DWHistoryLocMilKills" exact="[$DWHistoryTableShortcut.{1}.{3},$DWHistoryTableShortcut.{2}.{3}]"/>
 													<set_value name="$DWHistoryLocCivKills" exact="[$DWHistoryTableShortcut.{1}.{4},$DWHistoryTableShortcut.{2}.{4}]"/>
 													<set_value name="$DWHistoryLocStationKills" exact="[$DWHistoryTableShortcut.{1}.{5},$DWHistoryTableShortcut.{2}.{5}]"/>
-													<set_value name="$DWHistoryLocMilXLKills" exact="[$DWHistoryTableShortcut.{1}.{6},$DWHistoryTableShortcut.{2}.{6}]"/>
-													<set_value name="$DWHistoryLocMilLKills" exact="[$DWHistoryTableShortcut.{1}.{7},$DWHistoryTableShortcut.{2}.{7}]"/>
-													<set_value name="$DWHistoryLocMilMKills" exact="[$DWHistoryTableShortcut.{1}.{8},$DWHistoryTableShortcut.{2}.{8}]"/>
-													<set_value name="$DWHistoryLocMilSKills" exact="[$DWHistoryTableShortcut.{1}.{9},$DWHistoryTableShortcut.{2}.{9}]"/>
-													<set_value name="$DWHistoryLocCivXLKills" exact="[$DWHistoryTableShortcut.{1}.{10},$DWHistoryTableShortcut.{2}.{10}]"/>
-													<set_value name="$DWHistoryLocCivLKills" exact="[$DWHistoryTableShortcut.{1}.{11},$DWHistoryTableShortcut.{2}.{11}]"/>
-													<set_value name="$DWHistoryLocCivMKills" exact="[$DWHistoryTableShortcut.{1}.{12},$DWHistoryTableShortcut.{2}.{12}]"/>
-													<set_value name="$DWHistoryLocCivSKills" exact="[$DWHistoryTableShortcut.{1}.{13},$DWHistoryTableShortcut.{2}.{13}]"/>
 													<set_value name="$DWHistoryLocTimeEnded" exact="$DWHistoryTableShortcut.{1}.{14}"/>
 													<do_if value="(typeof $DWHistoryTableShortcut.{1}.{13} == datatype.time) and ($DWHistoryTableShortcut.{1}.{14} == null)">
 														<set_value name="$DWHistoryLocTimeEnded" exact="$DWHistoryTableShortcut.{1}.{13}"/>
@@ -2991,16 +2948,9 @@
 														<set_value name="$DWHistoryScoreTrailerName" exact="$DWHistoryFacOne.knownname"/>
 													</do_if>
 													<set_value name="$DWHistoryFatigueMax" exact="$DWHistoryLocFatigue.{1}"/>
-													<set_value name="$DWHistoryFatigueMin" exact="$DWHistoryLocFatigue.{2}"/>
 													<do_if value="$DWHistoryLocFatigue.{2} gt $DWHistoryFatigueMax">
 														<set_value name="$DWHistoryFatigueMax" exact="$DWHistoryLocFatigue.{2}"/>
-														<set_value name="$DWHistoryFatigueMin" exact="$DWHistoryLocFatigue.{1}"/>
 													</do_if>
-													<set_value name="$DWHistoryCivilianShare" exact="0"/>
-													<do_if value="$DWHistoryTotalKills gt 0">
-														<set_value name="$DWHistoryCivilianShare" exact="((($DWHistoryTotalCivKills)f / ($DWHistoryTotalKills)f) * 100.0)i"/>
-													</do_if>
-													<set_value name="$DWHistoryMilBigKills" exact="$DWHistoryLocMilXLKills.{1} + $DWHistoryLocMilLKills.{1} + $DWHistoryLocMilXLKills.{2} + $DWHistoryLocMilLKills.{2}"/>
 													<set_value name="$DWHistoryPairKey" exact="'%1|%2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 													<set_value name="$DWHistoryPrevSummary" exact="null"/>
 													<do_if value="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous.{$DWHistoryPairKey}?">
@@ -3009,54 +2959,40 @@
 													<set_value name="$DWHistorySameWar" exact="false"/>
 													<set_value name="$DWHistoryPrevStageRank" exact="-1"/>
 													<set_value name="$DWHistoryPrevScoreGap" exact="0"/>
-													<set_value name="$DWHistoryPrevScoreLeaderSide" exact="0"/>
 													<set_value name="$DWHistoryPrevFatigueMax" exact="0"/>
 													<set_value name="$DWHistoryPrevTotalMilKills" exact="0"/>
 													<set_value name="$DWHistoryPrevTotalCivKills" exact="0"/>
 													<set_value name="$DWHistoryPrevTotalStationKills" exact="0"/>
-													<set_value name="$DWHistoryPrevTotalKills" exact="0"/>
 													<set_value name="$DWHistoryPrevTimeEnded" exact="null"/>
 													<do_if value="$DWHistoryPrevSummary? and $DWHistoryPrevSummary.$WarStartTime == $DWHistoryWarStartTime">
 														<set_value name="$DWHistorySameWar" exact="true"/>
 														<set_value name="$DWHistoryPrevStageRank" exact="$DWHistoryPrevSummary.$StageRank"/>
 														<set_value name="$DWHistoryPrevScoreGap" exact="$DWHistoryPrevSummary.$ScoreGap"/>
-														<set_value name="$DWHistoryPrevScoreLeaderSide" exact="$DWHistoryPrevSummary.$ScoreLeaderSide"/>
 														<set_value name="$DWHistoryPrevFatigueMax" exact="$DWHistoryPrevSummary.$FatigueMax"/>
 														<set_value name="$DWHistoryPrevTotalMilKills" exact="$DWHistoryPrevSummary.$TotalMilKills"/>
 														<set_value name="$DWHistoryPrevTotalCivKills" exact="$DWHistoryPrevSummary.$TotalCivKills"/>
 														<set_value name="$DWHistoryPrevTotalStationKills" exact="$DWHistoryPrevSummary.$TotalStationKills"/>
-														<set_value name="$DWHistoryPrevTotalKills" exact="$DWHistoryPrevSummary.$TotalKills"/>
 														<set_value name="$DWHistoryPrevTimeEnded" exact="$DWHistoryPrevSummary.$TimeEnded"/>
 													</do_if>
-													<set_value name="$DWHistorySafeFactionOne" exact="$DWHistoryFacOne.knownname"/>
-													<set_value name="$DWHistorySafeFactionTwo" exact="$DWHistoryFacTwo.knownname"/>
 													<set_value name="$DWHistoryPairStorySelected" exact="false"/>
 													<set_value name="$DWHistoryPairPriority" exact="-1"/>
 													<set_value name="$DWHistoryPairStoryKey" exact="null"/>
 													<set_value name="$DWHistoryPairStoryType" exact="null"/>
 													<set_value name="$DWHistoryPairHeadline" exact="null"/>
-													<set_value name="$DWHistoryPairShortBody" exact="null"/>
 													<set_value name="$DWHistoryPairBody" exact="null"/>
 													<set_value name="$DWHistoryPairFooterHeadline" exact="null"/>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryLocTimeEnded? and (not $DWHistorySameWar or not $DWHistoryPrevTimeEnded?)">
 														<set_value name="$DWHistoryOutcomeWinner" exact="null"/>
 														<set_value name="$DWHistoryOutcomeLoser" exact="null"/>
-														<set_value name="$DWHistoryOutcomeWinnerSafe" exact="null"/>
-														<set_value name="$DWHistoryOutcomeLoserSafe" exact="null"/>
-														<set_value name="$DWHistoryOutcomeStyleRank" exact="0"/>
 														<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Strategic stalemate'"/>
 														<set_value name="$DWHistoryOutcomeWinnerShare" exact="0"/>
 														<do_if value="$DWHistoryLocFatigue.{1} lt $DWHistoryLocFatigue.{2}">
 															<set_value name="$DWHistoryOutcomeWinner" exact="$DWHistoryFacOne"/>
 															<set_value name="$DWHistoryOutcomeLoser" exact="$DWHistoryFacTwo"/>
-															<set_value name="$DWHistoryOutcomeWinnerSafe" exact="$DWHistorySafeFactionOne"/>
-															<set_value name="$DWHistoryOutcomeLoserSafe" exact="$DWHistorySafeFactionTwo"/>
 														</do_if>
 														<do_elseif value="$DWHistoryLocFatigue.{2} lt $DWHistoryLocFatigue.{1}">
 															<set_value name="$DWHistoryOutcomeWinner" exact="$DWHistoryFacTwo"/>
 															<set_value name="$DWHistoryOutcomeLoser" exact="$DWHistoryFacOne"/>
-															<set_value name="$DWHistoryOutcomeWinnerSafe" exact="$DWHistorySafeFactionTwo"/>
-															<set_value name="$DWHistoryOutcomeLoserSafe" exact="$DWHistorySafeFactionOne"/>
 														</do_elseif>
 														<do_if value="$DWHistoryOutcomeWinner? and $DWHistoryTotalKills gt 0">
 															<set_value name="$DWHistoryOutcomeWinnerKills" exact="$DWHistoryTotalMilKills"/>
@@ -3068,30 +3004,24 @@
 															</do_else>
 															<set_value name="$DWHistoryOutcomeWinnerShare" exact="((($DWHistoryOutcomeWinnerKills)f / ($DWHistoryTotalKills)f) * 100.0)i"/>
 															<do_if value="$DWHistoryOutcomeWinnerShare ge 75">
-																<set_value name="$DWHistoryOutcomeStyleRank" exact="4"/>
 																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Decisive victory'"/>
 															</do_if>
 															<do_elseif value="$DWHistoryOutcomeWinnerShare gt 55">
-																<set_value name="$DWHistoryOutcomeStyleRank" exact="3"/>
 																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Hard-fought victory'"/>
 															</do_elseif>
 															<do_elseif value="$DWHistoryOutcomeWinnerShare gt 45">
-																<set_value name="$DWHistoryOutcomeStyleRank" exact="2"/>
 																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Balanced victory'"/>
 															</do_elseif>
 															<do_elseif value="$DWHistoryOutcomeWinnerShare ge 25">
-																<set_value name="$DWHistoryOutcomeStyleRank" exact="1"/>
 																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Narrow victory'"/>
 															</do_elseif>
 															<do_else>
-																<set_value name="$DWHistoryOutcomeStyleRank" exact="0"/>
 																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Costly victory'"/>
 															</do_else>
 														</do_if>
 														<do_if value="$DWHistoryOutcomeWinner?">
 															<set_value name="$DWHistoryPairHeadline" exact="'%1 for %2 over %3'.[$DWHistoryOutcomeStyleLabel, $DWHistoryOutcomeWinner.knownname, $DWHistoryOutcomeLoser.knownname]"/>
 															<set_value name="$DWHistoryPairFooterHeadline" exact="'%1 for %2 over %3'.[$DWHistoryOutcomeStyleLabel, $DWHistoryOutcomeWinner.knownname, $DWHistoryOutcomeLoser.knownname]"/>
-															<set_value name="$DWHistoryPairShortBody" exact="'final outcome'"/>
 															<set_value name="$DWHistoryPairBody" exact="'The historical assessment concludes the conflict between %1 and %2 with %3. Fatigue, strategic score and losses point to a defined outcome.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname, $DWHistoryOutcomeStyleLabel]"/>
 															<set_value name="$DWHistoryPairStoryType" exact="'war_outcome'"/>
 															<set_value name="$DWHistoryPairPriority" exact="100"/>
@@ -3101,7 +3031,6 @@
 														<do_else>
 															<set_value name="$DWHistoryPairHeadline" exact="'Strategic stalemate between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 															<set_value name="$DWHistoryPairFooterHeadline" exact="'Strategic stalemate between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-															<set_value name="$DWHistoryPairShortBody" exact="'strategic stalemate'"/>
 															<set_value name="$DWHistoryPairBody" exact="'The historical assessment identifies no clear victor: the conflict between %1 and %2 remains balanced, with comparable fatigue and losses.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 															<set_value name="$DWHistoryPairStoryType" exact="'war_outcome'"/>
 															<set_value name="$DWHistoryPairPriority" exact="100"/>
@@ -3112,7 +3041,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalStationKills ge 1 and $DWHistoryPrevTotalStationKills lt 1">
 														<set_value name="$DWHistoryPairHeadline" exact="'Stations hit in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Stations hit in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'stations hit'"/>
 														<set_value name="$DWHistoryPairBody" exact="'The conflict record identifies the first loss of infrastructure. Fighting is no longer confined to military fleets.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'station_losses'"/>
 														<set_value name="$DWHistoryPairPriority" exact="90"/>
@@ -3122,7 +3050,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalCivKills ge 20 and $DWHistoryPrevTotalCivKills lt 20">
 														<set_value name="$DWHistoryPairHeadline" exact="'Heavy civilian cost in war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Heavy civilian cost in war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'heavy civilian cost'"/>
 														<set_value name="$DWHistoryPairBody" exact="'Civilian losses have crossed a politically sensitive threshold. The war is no longer confined to the military front.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'civilian_cost'"/>
 														<set_value name="$DWHistoryPairPriority" exact="80"/>
@@ -3132,7 +3059,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalCivKills ge 10 and $DWHistoryPrevTotalCivKills lt 10">
 														<set_value name="$DWHistoryPairHeadline" exact="'Heavy civilian cost in war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Heavy civilian cost in war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'heavy civilian cost'"/>
 														<set_value name="$DWHistoryPairBody" exact="'Civilian losses have reached a level that changes the assessment of the conflict. Pressure on the population and civilian routes is becoming apparent.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'civilian_cost'"/>
 														<set_value name="$DWHistoryPairPriority" exact="80"/>
@@ -3142,7 +3068,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalMilKills ge 30 and $DWHistoryPrevTotalMilKills lt 30">
 														<set_value name="$DWHistoryPairHeadline" exact="'Heavy military losses in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Heavy military losses in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'heavy military losses'"/>
 														<set_value name="$DWHistoryPairBody" exact="'War statistics indicate a front under significant pressure: military losses now include larger vessels.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'military_losses'"/>
 														<set_value name="$DWHistoryPairPriority" exact="70"/>
@@ -3152,7 +3077,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalMilKills ge 15 and $DWHistoryPrevTotalMilKills lt 15">
 														<set_value name="$DWHistoryPairHeadline" exact="'Heavy military losses in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Heavy military losses in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'heavy military losses'"/>
 														<set_value name="$DWHistoryPairBody" exact="'War statistics indicate serious attrition among combat forces. Military fleets are paying an increasingly high price.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'military_losses'"/>
 														<set_value name="$DWHistoryPairPriority" exact="70"/>
@@ -3162,7 +3086,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryFatigueMax ge 90 and $DWHistoryPrevFatigueMax lt 90">
 														<set_value name="$DWHistoryPairHeadline" exact="'Front exhausted between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Front exhausted between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'exhausted front'"/>
 														<set_value name="$DWHistoryPairBody" exact="'Operational fatigue has crossed the critical threshold: indicators suggest an exhausted front with diminishing capacity for further offensives.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'fatigue_high'"/>
 														<set_value name="$DWHistoryPairPriority" exact="60"/>
@@ -3172,7 +3095,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryFatigueMax ge 75 and $DWHistoryPrevFatigueMax lt 75">
 														<set_value name="$DWHistoryPairHeadline" exact="'Front exhausted between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Front exhausted between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'exhausted front'"/>
 														<set_value name="$DWHistoryPairBody" exact="'Operational fatigue is becoming a strategic factor. The front is wearing down and its ability to sustain hostilities is declining.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'fatigue_high'"/>
 														<set_value name="$DWHistoryPairPriority" exact="60"/>
@@ -3182,7 +3104,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryStageRank ge 3 and $DWHistoryPrevStageRank lt 3">
 														<set_value name="$DWHistoryPairHeadline" exact="'Conflict escalates between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Conflict escalates between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'conflict escalation'"/>
 														<set_value name="$DWHistoryPairBody" exact="'War statistics indicate a transition to large-scale warfare: the conflict has moved beyond a campaign into a major strategic concern.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'escalation'"/>
 														<set_value name="$DWHistoryPairPriority" exact="50"/>
@@ -3192,7 +3113,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryStageRank ge 2 and $DWHistoryPrevStageRank lt 2">
 														<set_value name="$DWHistoryPairHeadline" exact="'Conflict escalates between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Conflict escalates between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'conflict escalation'"/>
 														<set_value name="$DWHistoryPairBody" exact="'The historical assessment indicates an active military campaign. Losses and strategic score point to a wider and more intense front.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'escalation'"/>
 														<set_value name="$DWHistoryPairPriority" exact="50"/>
@@ -3202,7 +3122,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryScoreGap ge 50 and $DWHistoryPrevScoreGap lt 50">
 														<set_value name="$DWHistoryPairHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'uneven strategic advantage'"/>
 														<set_value name="$DWHistoryPairBody" exact="'The strategic score now gives a %1-point advantage to %2. Indicators suggest a pronounced shift in the balance of the front.'.[$DWHistoryScoreGap, $DWHistoryScoreLeaderName]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'score_shift'"/>
 														<set_value name="$DWHistoryPairPriority" exact="40"/>
@@ -3212,7 +3131,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryScoreGap ge 25 and $DWHistoryPrevScoreGap lt 25">
 														<set_value name="$DWHistoryPairHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'uneven strategic advantage'"/>
 														<set_value name="$DWHistoryPairBody" exact="'The strategic score now gives a %1-point advantage to %2. The front is taking a clearer direction.'.[$DWHistoryScoreGap, $DWHistoryScoreLeaderName]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'score_shift'"/>
 														<set_value name="$DWHistoryPairPriority" exact="40"/>
@@ -3222,7 +3140,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryScoreGap ge 10 and $DWHistoryPrevScoreGap lt 10">
 														<set_value name="$DWHistoryPairHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'uneven strategic advantage'"/>
 														<set_value name="$DWHistoryPairBody" exact="'The strategic score gives an initial advantage to %1, while %2 tries to remain competitive.'.[$DWHistoryScoreLeaderName, $DWHistoryScoreTrailerName]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'score_shift'"/>
 														<set_value name="$DWHistoryPairPriority" exact="40"/>
@@ -3232,7 +3149,6 @@
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryStageRank == 1 and $DWHistoryPrevStageRank lt 1">
 														<set_value name="$DWHistoryPairHeadline" exact="'Low-intensity war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairFooterHeadline" exact="'Low-intensity war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'low intensity'"/>
 														<set_value name="$DWHistoryPairBody" exact="'The historical assessment describes a contained conflict. Losses remain limited and strategic pressure has not crossed the escalation threshold.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'low_intensity'"/>
 														<set_value name="$DWHistoryPairPriority" exact="20"/>
@@ -3248,7 +3164,6 @@
 														<set_value name="$DWHistoryBestStoryType" exact="$DWHistoryPairStoryType"/>
 														<set_value name="$DWHistoryBestHeadline" exact="$DWHistoryPairHeadline"/>
 														<set_value name="$DWHistoryBestFooterHeadline" exact="$DWHistoryPairFooterHeadline"/>
-														<set_value name="$DWHistoryBestShortBody" exact="$DWHistoryPairShortBody"/>
 														<set_value name="$DWHistoryBestBody" exact="$DWHistoryPairBody"/>
 														</do_if>
 													</do_if>
@@ -3257,13 +3172,9 @@
 													<remove_value name="$DWHistoryPairStoryKey"/>
 													<remove_value name="$DWHistoryPairStoryType"/>
 													<remove_value name="$DWHistoryPairHeadline"/>
-													<remove_value name="$DWHistoryPairShortBody"/>
 													<remove_value name="$DWHistoryPairBody"/>
 													<remove_value name="$DWHistoryOutcomeWinner"/>
 													<remove_value name="$DWHistoryOutcomeLoser"/>
-													<remove_value name="$DWHistoryOutcomeWinnerSafe"/>
-													<remove_value name="$DWHistoryOutcomeLoserSafe"/>
-													<remove_value name="$DWHistoryOutcomeStyleRank"/>
 													<remove_value name="$DWHistoryOutcomeStyleLabel"/>
 													<remove_value name="$DWHistoryOutcomeWinnerShare"/>
 													<remove_value name="$DWHistoryOutcomeWinnerKills"/>
@@ -3319,11 +3230,8 @@
 				<set_value name="$FactionB" exact="event.param.$FactionB"/>
 				<set_value name="$Severity" exact="if event.param.$Severity? then event.param.$Severity else 0"/>
 				<set_value name="$SafeSector" exact="$Sector"/>
-				<set_value name="$SafeFactionA" exact="$FactionA"/>
-				<set_value name="$SafeFactionB" exact="$FactionB"/>
 				<do_if value="$Type != null and $Sector != null and $FactionA != null and $FactionB != null">
 					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'X4Native_Battle_Logbook_Render.Entry\' Type=\'%1\' Sector=\'%2\' FactionA=\'%3\' FactionB=\'%4\' Severity=\'%5\''.[ $Type, $Sector, $FactionA, $FactionB, $Severity ]"/></do_if>
-					<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'"/>
 					<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 					<set_value name="$Headline" exact="'Fighting reported in %1'.[$Sector]"/>
@@ -3515,7 +3423,6 @@
 					</do_if>
 					<return/>
 				</do_if>
-				<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Domestic Affairs\033X'"/>
 				<set_value name="$CategoryLabel" exact="'Domestic Affairs'"/>
 				<set_value name="$SafeDeskName" exact="'Yoyunis Tertasobas Zusilas IV'"/>
 				<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
@@ -3687,7 +3594,6 @@
 				<set_value name="$Ware" exact="event.param.{1}"/>
 				<set_value name="$Requester" exact="event.param.{2}"/>
 				<set_value name="$Faction" exact="event.param.{3}"/>
-				<set_value name="$Miner" exact="event.param.{4}"/>
 				<set_value name="$RequestSector" exact="event.param.{5}"/>
 				<do_if value="$RequestSector">
 					<set_value name="$Requester" exact="$RequestSector"/>
@@ -3736,13 +3642,6 @@
 				<set_value name="$Ware" exact="event.param.{1}"/>
 				<set_value name="$Requester" exact="event.param.{2}"/>
 				<set_value name="$Faction" exact="event.param.{3}"/>
-				<set_value name="$IsPlayerOperational" exact="false"/>
-				<do_if value="$Faction == faction.player">
-					<set_value name="$IsPlayerOperational" exact="true"/>
-				</do_if>
-				<do_if value="$Requester and ($Requester.isplayerowned or ($Requester.trueowner and $Requester.trueowner == faction.player) or ($Requester.owner and $Requester.owner == faction.player))">
-					<set_value name="$IsPlayerOperational" exact="true"/>
-				</do_if>
 				<do_if value="not $Ware or not $Requester or not $Faction or not $Faction.knownname">
 					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full'">
 						<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[FactionEconomy]' + ' ' + 'GameAge=\'%1\' Event=\'Production Shortage\' EventAction=\'Factory requested\' Reason=\'MissingConcreteData\' Logbook=\'False\' FeedType=\\'Galaxy News Network\\' '.[$GameAge]"/>
@@ -3845,7 +3744,6 @@
 				</do_if>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$TideWarningLastStart? or md.Event_driven_news.GNN_Init_Settings.$TideWarningLastStart != $TidePhaseStart">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$TideWarningLastStart" exact="$TidePhaseStart"/>
-					<set_value name="$Ticker" exact="'\033#magenta_dark_weak_glow#Tide Alerts\033X'"/>
 					<set_value name="$CategoryLabel" exact="'Tide Alerts'"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 					<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
@@ -3909,7 +3807,6 @@
 				</do_if>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$TideWaveLastStart? or md.Event_driven_news.GNN_Init_Settings.$TideWaveLastStart != $TidePhaseStart">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$TideWaveLastStart" exact="$TidePhaseStart"/>
-					<set_value name="$Ticker" exact="'\033#magenta_dark_weak_glow#Tide Alerts\033X'"/>
 					<set_value name="$CategoryLabel" exact="'Tide Alerts'"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 					<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
@@ -3969,7 +3866,6 @@
 				<set_value name="$BountyFullMode" exact="$GNNBountyMode == 'full'"/>
 				<set_value name="$BountyDigestMode" exact="$GNNBountyMode == 'digest'"/>
 				<set_value name="$BountyImportantMode" exact="$GNNBountyMode == 'important'"/>
-				<set_value name="$HeadHunterPresent" exact="global.$HeadHunterWantedTracker?"/>
 				<do_if value="not $Target or not $Target.sector or not $Target.sector.knownname or not $Target.knownname or not $Pirate or not $Pirate.knownname">
 					<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full'">
 						<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Crime]' + ' ' + 'GameAge=\'%1\' Event=\'Pirate\' EventAction=\'Cover blown\' Reason=\'MissingConcreteData\' Logbook=\'False\' FeedType=\\'Galaxy News Network\\' '.[$GameAge]"/>
@@ -4066,7 +3962,6 @@
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNBountyDigestState.$Issuer" exact="$SecurityIssuerName"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNBountyDigestState.$Sector" exact="$SafeSector"/>
 				<set_value name="$SecurityDigestCount" exact="md.Event_driven_news.GNN_Init_Settings.$GNNBountyDigestState.$Count"/>
-				<set_value name="$Ticker" exact="'\033#red_bright_weak_glow#Security\033X'" />
 				<set_value name="$CategoryLabel" exact="'Security'"/>
 				<set_value name="$SafeDeskName" exact="'Mek Kharn'"/>
 				<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
