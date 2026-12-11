@@ -14,7 +14,7 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 ### Changed
 - British English editorial and settings copy (348 distinct literals, 511 occurrences; positional placeholders preserved).
 - English extension metadata; no claim of support for other editorial languages.
-- Raw battle probes are throttled and limited to battle/full debugging.
+- The redundant raw battle probe was removed; detailed battle traces are opt-in.
 - Destruction traces now identify kill method, parent-killed flag and game age.
 - Self-test wording now describes sample output, rather than claiming that synthetic entries verify live event acquisition.
 
@@ -29,7 +29,7 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 
 ### Installed-game contract corrections
 - Replaced 1,217 occurrences of cue-relative namespace.static state access with a single explicit shared cue owner; previous cue-scoped save state may not migrate.
-- Replaced unscoped battle subscriptions with a manually registered sector cohort. Removed the redundant raw probe; the killer-side probe is diagnostic only. Coverage is intentionally incomplete in this development build.
+- Replaced unscoped battle subscriptions with a persistent group, initially tested as a manual sector cohort and subsequently changed to automatic registration. The killer-side probe is diagnostic only.
 - Corrected the freighter hook to match the installed vanilla miner-role assignment exactly once.
 - Documented the mandatory -scriptlogfiles launch option and corrected the mission-event cue namespace in the source comment.
 - Verified 568 vanilla destruction/killed-object event declarations and all five targeted diff selector matches after the freighter correction.
@@ -38,15 +38,22 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Removed the credit-delta mission polling loop, its state and three tuning parameters. Mission reports now require an explicit signal containing non-empty headline and body strings.
 - Captured the desk-voice library return value explicitly at all four remaining call sites.
 - The scoped battle detector now rejects parent destruction, unconfirmed combat methods and invalid faction pairs before writing trend/profile records or changing battle scores. The documented low-attention attack method remains eligible.
-- Avoided redundant settings initialisation on each tracked destruction; registration initialises settings before populating the cohort.
+- Avoided redundant settings initialisation on each tracked destruction; initial registration initialises settings before populating the group.
 - Defaulted fictional rumours to off for newly initialised settings; existing choices are preserved.
-- Clarified that SirNukes provides optional configuration, not simulation events. The manual cohort registration menu currently requires that optional API.
+- Clarified that SirNukes provides optional configuration, not simulation events. Automatic registration no longer depends on the menu.
 - No new dependencies or in-game tests performed.
+
+### Automatic battle acquisition
+- Populate a persistent object group across the galaxy at initialisation and game lifecycle events, including docked and undocked operational S/M/L/XL ships and stations.
+- Maintain ship membership from job activation, God creation and construction events. Track operational stations through the vanilla 'init station' signal.
+- Rely on engine-managed removal of destroyed objects. No periodic galaxy-wide membership scan.
+- Removed the manual registration menu action and its dispatch. SirNukes remains optional for configuration.
+- Keep the existing victim-side publication path and a diagnostic-only killer-side listener. Non-job ships created outside these events and any missed station signals remain coverage risks until tested.
 
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
-- Existing saves may contain Italian display-derived keys, sentinel values and archived stories. Test a backed-up save before merging or releasing.
+- Existing saves may contain Italian display-derived keys, sentinel values and archived stories. Test a backed-up save before releasing. The development merge is not a runtime validation.
 
 ## 1.10 (manifest 110) — April 2026
 
