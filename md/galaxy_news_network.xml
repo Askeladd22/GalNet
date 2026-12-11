@@ -1061,7 +1061,6 @@
 				<run_actions ref="GNN_Menu_Add_Toggle"><param name="Field" value="'$IgnoreCommonWaresUnlessRepeated'"/><param name="Setting" value="'IgnoreCommonWaresUnlessRepeated'"/><param name="Label" value="'Ignore common wares unless repeated'"/><param name="MouseOver" value="'Filters routine food, medical, energy, and mining chatter until it repeats.'"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Header"><param name="Title" value="'Diagnostics'"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Action"><param name="Label" value="'Run self-test'"/><param name="ButtonText" value="'RUN'"/><param name="MouseOver" value="'Writes synthetic logbook samples and exercises the battle renderer; does not verify live event detection.'"/><param name="TargetCueName" value="'GNN_SelfTest_Run'"/></run_actions>
-				<run_actions ref="GNN_Menu_Add_Action"><param name="Label" value="'Register current sector for battle test'"/><param name="ButtonText" value="'REGISTER'"/><param name="MouseOver" value="'Enable Battle debug trace and Battle only or Full debugging first. Captures a fixed group of ships and stations for local and remote tests.'"/><param name="TargetCueName" value="'GNN_Battle_Register_Sector'"/></run_actions>
 			</actions>
 		</cue>
 		<cue name="GNN_Settings_Menu_Action" instantiate="true">
@@ -1090,9 +1089,6 @@
 					<do_if value="$SettingValue == 'GNN_SelfTest_Run'">
 						<signal_cue_instantly cue="GNN_SelfTest_Run"/>
 					</do_if>
-					<do_elseif value="$SettingValue == 'GNN_Battle_Register_Sector'">
-						<signal_cue_instantly cue="md.Event_driven_news.GNN_Battle_Register_Sector"/>
-					</do_elseif>
 					<signal_cue_instantly cue="md.Simple_Menu_API.Refresh_Menu"/>
 					<return/>
 				</do_if>
@@ -2000,32 +1996,59 @@
 				</do_if>
 			</actions>
 		</cue>
-		<!-- Development-only bounded acquisition experiment. No galaxy-wide scan or polling. -->
+		<!-- One persistent group, populated at initialisation and lifecycle events. No periodic galaxy scan. -->
+		<library name="GNN_Battle_Refresh_Group" purpose="run_actions">
+			<actions>
+				<find_ship name="$WatchObjects" space="player.galaxy" class="[class.ship_s,class.ship_m,class.ship_l,class.ship_xl]" multiple="true" recursive="true" masstraffic="false" unit="false" docked="false" checkoperational="true"/>
+				<find_ship name="$WatchObjects" space="player.galaxy" class="[class.ship_s,class.ship_m,class.ship_l,class.ship_xl]" multiple="true" recursive="true" masstraffic="false" unit="false" docked="true" checkoperational="true" append="true"/>
+				<find_station name="$WatchObjects" space="player.galaxy" multiple="true" append="true" checkoperational="true"/>
+				<add_to_group groupname="md.Event_driven_news.GNN_Battle_Watch.$WatchGroup" list="$WatchObjects" replace="true" checkoperational="true"/>
+				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode != 'off'">
+					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleWatch] Refresh Age=%1 Members=%2'.[player.age, md.Event_driven_news.GNN_Battle_Watch.$WatchGroup.count]"/>
+				</do_if>
+			</actions>
+		</library>
 		<cue name="GNN_Battle_Watch">
 			<actions>
+				<run_actions ref="GNN_Ensure_Settings"/>
 				<create_group groupname="$WatchGroup"/>
+				<run_actions ref="GNN_Battle_Refresh_Group"/>
 			</actions>
 			<cues>
-				<cue name="GNN_Battle_Register_Sector" instantiate="true" namespace="this">
+				<cue name="GNN_Battle_Refresh_On_Load" instantiate="true" namespace="this">
 					<conditions>
-						<event_cue_signalled/>
+						<check_any>
+							<event_game_loaded/>
+							<event_game_started/>
+							<event_universe_generated/>
+						</check_any>
 					</conditions>
 					<actions>
-						<run_actions ref="GNN_Ensure_Settings"/>
-						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled or not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTrackerEnabled or not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled or (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode != 'battle' and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode != 'full')">
-							<return/>
-						</do_if>
-						<do_if value="not player.sector">
-							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleWatch] Register rejected: no player sector'" output="true"/>
-							<return/>
-						</do_if>
-						<find_ship name="$WatchObjects" space="player.sector" class="[class.ship_s,class.ship_m,class.ship_l,class.ship_xl]" multiple="true" recursive="true" masstraffic="false" unit="false" docked="false" checkoperational="true"/>
-						<find_station name="$WatchObjects" space="player.sector" multiple="true" append="true" checkoperational="true"/>
-						<add_to_group groupname="parent.$WatchGroup" list="$WatchObjects" replace="true" checkoperational="true"/>
-						<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleWatch] Register Age=%1 Sector=%2 Members=%3'.[player.age, player.sector, parent.$WatchGroup.count]" output="true"/>
-						<do_for_each name="$WatchMember" in="parent.$WatchGroup.list">
-							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'[BattleWatch] Member Object=%1 ID=%2 Owner=%3 Sector=%4 Class=%5'.[$WatchMember, @$WatchMember.idcode, @$WatchMember.trueowner, @$WatchMember.sector, @$WatchMember.class]"/>
-						</do_for_each>
+						<run_actions ref="GNN_Battle_Refresh_Group"/>
+					</actions>
+				</cue>
+				<!-- The ship payload is event.param for all three documented events. -->
+				<cue name="GNN_Battle_Register_Ship" instantiate="true" namespace="this">
+					<conditions>
+						<check_any>
+							<event_job_ship_activated/>
+							<event_god_created_ship space="player.galaxy"/>
+							<event_object_built_ship group="parent.$WatchGroup"/>
+						</check_any>
+						<check_value value="event.param.isoperational and event.param.isclass.[class.ship_s,class.ship_m,class.ship_l,class.ship_xl] and not event.param.ismasstraffic and not event.param.isdeployable"/>
+					</conditions>
+					<actions>
+						<add_to_group groupname="parent.$WatchGroup" object="event.param" checkoperational="true"/>
+					</actions>
+				</cue>
+				<!-- Vanilla InitUniverse and build.buildstorage announce initialised stations using this signal. -->
+				<cue name="GNN_Battle_Register_Station" instantiate="true" namespace="this">
+					<conditions>
+						<event_object_signalled object="player.galaxy" param="'init station'"/>
+						<check_value value="event.param2.isoperational and event.param2.isclass.station"/>
+					</conditions>
+					<actions>
+						<add_to_group groupname="parent.$WatchGroup" object="event.param2" checkoperational="true"/>
 					</actions>
 				</cue>
 				<cue name="GNN_Battle_KilledObject_Probe" instantiate="true" namespace="this">
