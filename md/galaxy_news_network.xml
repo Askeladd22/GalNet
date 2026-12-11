@@ -1499,8 +1499,6 @@
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$BattleReports?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports" exact="table[]"/>
 				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleDecayLoopRunning" exact="false"/>
-				<signal_cue_instantly cue="Battle_Track_Decay_Tick"/>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNDeskByCategory?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNDeskByCategory" exact="table[]"/>
 				</do_if>
@@ -1526,13 +1524,9 @@
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevContestedSectorMap" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevFootprint" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$Bootstrapped" exact="false"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicPulseRunning" exact="false"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous" exact="table[]"/>
 				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Bootstrapped" exact="false"/>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryPulseRunning" exact="false"/>
-				<signal_cue_instantly cue="DW_Strategic_Pulse"/>
-				<signal_cue_instantly cue="DW_WarHistory_Pulse"/>
 				<!-- Trends settoriali: init e kickoff del pulse periodico -->
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTrendsState?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTrendsState" exact="table[$Sectors = table[], $LastDigest = 0s]"/>
@@ -2208,15 +2202,11 @@
 			</cues>
 		</cue>
 		<!-- Decadimento temporale del tracker: abbassa gradualmente gli scontri fermi e ritira i record spenti. -->
-		<cue name="Battle_Track_Decay_Tick" instantiate="true">
+		<cue name="Battle_Track_Decay_Tick" instantiate="true" checkinterval="15min">
 			<conditions>
-				<event_cue_signalled/>
+				<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning?"/>
 			</conditions>
 			<actions>
-				<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleDecayLoopRunning">
-					<return/>
-				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleDecayLoopRunning" exact="true"/>
 				<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports? and md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.count">
 					<set_value name="$BattleDecayKeys" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.keys.list"/>
 					<do_all exact="$BattleDecayKeys.count" counter="$i">
@@ -2234,9 +2224,6 @@
 						</do_if>
 					</do_all>
 				</do_if>
-				<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleDecayLoopRunning" exact="false"/>
-				<delay exact="15min"/>
-				<signal_cue_instantly cue="Battle_Track_Decay_Tick"/>
 			</actions>
 		</cue>
 		<cue name="Battle_Sector_Under_Attack" instantiate="true">
@@ -2501,15 +2488,11 @@
 					</actions>
 				</cue>
 				<!-- Dynamic War strategico: macro-state poll, separato dal battle tracker tattico -->
-				<cue name="DW_Strategic_Pulse" instantiate="true">
+				<cue name="DW_Strategic_Pulse" instantiate="true" checkinterval="15min">
 					<conditions>
-						<event_cue_signalled/>
+						<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning?"/>
 					</conditions>
 					<actions>
-						<do_if value="md.Event_driven_news.GNN_Init_Settings.$DWStrategicPulseRunning">
-							<return/>
-						</do_if>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicPulseRunning" exact="true"/>
 						<set_value name="$GameAge" exact="player.age"/>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$DWStrategicState?">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState" exact="table[]"/>
@@ -2780,9 +2763,6 @@
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevContestedSectorMap" exact="$DWCurrentContestedSectorMap.clone"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevFootprint" exact="$DWCurrentFootprint.clone"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$Bootstrapped" exact="true"/>
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicPulseRunning" exact="false"/>
-							<delay exact="15min"/>
-							<signal_cue_instantly cue="DW_Strategic_Pulse"/>
 							<return/>
 						</do_if>
 						<do_if value="$DWStorySelected and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled and md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DynamicWarMode != 'off'">
@@ -2799,22 +2779,15 @@
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevContestedSectorMap" exact="$DWCurrentContestedSectorMap.clone"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$PrevFootprint" exact="$DWCurrentFootprint.clone"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicState.$Bootstrapped" exact="true"/>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWStrategicPulseRunning" exact="false"/>
-						<delay exact="15min"/>
-						<signal_cue_instantly cue="DW_Strategic_Pulse"/>
 					</actions>
 				</cue>
 				<!-- Dynamic War History: macro-stato del conflitto dal backend statistico, separato dal battle tracker tattico. -->
-				<cue name="DW_WarHistory_Pulse" instantiate="true">
+				<cue name="DW_WarHistory_Pulse" instantiate="true" checkinterval="15min">
 					<conditions>
-						<event_cue_signalled/>
+						<check_value value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings? and md.Event_driven_news.GNN_Init_Settings.$GNNTuning?"/>
 					</conditions>
 					<actions>
 						<run_actions ref="GNN_Ensure_Settings"/>
-						<do_if value="md.Event_driven_news.GNN_Init_Settings.$DWHistoryPulseRunning">
-							<return/>
-						</do_if>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryPulseRunning" exact="true"/>
 						<set_value name="$GameAge" exact="player.age"/>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$DWHistoryState?">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState" exact="table[]"/>
@@ -3161,9 +3134,6 @@
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Bootstrapped">
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous" exact="$DWHistoryCurrent.clone"/>
 							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Bootstrapped" exact="true"/>
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryPulseRunning" exact="false"/>
-							<delay exact="15min"/>
-							<signal_cue_instantly cue="DW_WarHistory_Pulse"/>
 							<return/>
 						</do_if>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryState.$Previous" exact="$DWHistoryCurrent.clone"/>
@@ -3178,9 +3148,6 @@
 								<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[StrategicHistory]' + ' ' + 'GameAge=\'%1\' Event=\'DynamicWarHistoryPulse\' EventAction=\'%2\' StoryKey=\'%3\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $DWHistoryBestStoryType, $DWHistoryBestStoryKey]"/>
 							</do_if>
 						</do_if>
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$DWHistoryPulseRunning" exact="false"/>
-						<delay exact="15min"/>
-						<signal_cue_instantly cue="DW_WarHistory_Pulse"/>
 					</actions>
 				</cue>
 		<cue name="X4Native_Battle_Logbook_Render" instantiate="true">
