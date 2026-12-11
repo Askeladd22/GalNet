@@ -1,5 +1,13 @@
 # Changelog — Core branch
 
+## 1.20 RC5 — 2026-12-11
+
+- Move the five existing bulletin categories to native incoming messages. Use the same localised sender text reference as vanilla Heretic's End mail (setup.xml, lines 943–945).
+- Recover original desk bylines: Eron Alba (Foreign Affairs), Yoyunis Tertasobas Zusilas IV (Domestic Affairs), Mek Kharn (Security). No tide channel added and no invented correspondents.
+- High priority only for recorded territorial control changes; all other articles low priority. Preserve the ten-minute cadence, aggregate counts, non-empty market guard, and combined notification. Startup notice remains in the activity log.
+- Use paragraph separators and explicitly limit claims to recorded events. No front aggregation, new acquisition paths, dependencies, random editorial claims or automatic message deletion.
+- Static checks against the previous Core and installed schema; native inbox behaviour, sender resolution, market acquisition, save migration and compatibility with the optional notification mute are pending in-game validation.
+
 ## 1.19 RC4 — 2026-12-11
 
 - RC3 screenshot confirms two military and security briefings exactly ten game minutes apart (234 ships / 4 stations, then 279 ships / 2 stations). Both market headlines lacked a body.
