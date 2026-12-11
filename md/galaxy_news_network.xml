@@ -103,7 +103,7 @@
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$LookbackMode" exact="'digest'"/>
 				</do_if>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$RumorMillMode?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$RumorMillMode" exact="'normal'"/>
+					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$RumorMillMode" exact="'off'"/>
 				</do_if>
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DeskVoiceMode?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DeskVoiceMode" exact="'normal'"/>
@@ -1470,7 +1470,7 @@
 			<conditions>
 				<event_cue_signalled/>
 				<check_value value="event.param and typeof event.param == datatype.table"/>
-				<check_value value="event.param.$Headline? and event.param.$Headline and event.param.$Body? and event.param.$Body"/>
+				<check_value value="event.param.$Headline? and typeof event.param.$Headline == datatype.string and event.param.$Headline != '' and event.param.$Body? and typeof event.param.$Body == datatype.string and event.param.$Body != ''"/>
 			</conditions>
 			<actions>
 				<run_actions ref="GNN_Ensure_Settings"/>
@@ -1486,7 +1486,7 @@
 					<show_notification text="'%s\n%s'.['Galaxy News Network | Operations', $PMEHeadline]" timeout="5s"/>
 					<do_if value="player.entity?"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 				</do_if>
-				<do_if value="$PMESector?">
+				<do_if value="$PMESector and @$PMESector.isclass.sector">
 					<run_actions ref="GNN_SectorHistory_Append"><param name="Sector" value="$PMESector"/><param name="Type" value="'mission'"/><param name="Headline" value="$PMEHeadline"/><param name="ShortBody" value="'mission'"/></run_actions>
 				</do_if>
 				<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode != 'off'">
@@ -2043,8 +2043,8 @@
 						<event_object_destroyed group="parent.$WatchGroup"/>
 					</conditions>
 					<actions>
-						<run_actions ref="GNN_Ensure_Settings"/>
-						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled or not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTrackerEnabled">
+						<!-- Registration initialises shared settings and tuning before adding any group members. -->
+						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNSettings? or not md.Event_driven_news.GNN_Init_Settings.$GNNTuning? or not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$Enabled or not md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTrackerEnabled">
 							<return/>
 						</do_if>
 						<set_value name="$BattleDestroyedTraceEnabled" exact="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"/>
