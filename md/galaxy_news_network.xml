@@ -4,6 +4,21 @@
 	<!-- Schema dei log -->
 	<!-- Esempio di log: 2020-04-25 06:07:54 [EventKeyword] Event='Descrizione' EventAction='Azione' <altri campi> -->
 	<cues>
+		<!-- LastUpdate records a real loss; LastDecay is only the score-decay cursor. -->
+		<library name="GNN_Battle_Decay_Record" purpose="run_actions">
+			<params>
+				<param name="Report"/>
+			</params>
+			<actions>
+				<do_if value="not $Report.$LastDecay?">
+					<set_value name="$Report.$LastDecay" exact="$Report.$LastUpdate"/>
+				</do_if>
+				<do_while value="$Report.$Score gt 0 and player.age gt $Report.$LastDecay + 15min">
+					<set_value name="$Report.$Score" exact="$Report.$Score - 1"/>
+					<set_value name="$Report.$LastDecay" exact="$Report.$LastDecay + 15min"/>
+				</do_while>
+			</actions>
+		</library>
 		<library name="GNN_ResolveDesk" purpose="run_actions">
 			<params>
 				<param name="Category"/>
@@ -2060,14 +2075,16 @@
 						<set_value name="$BattleReportLastUpdate" exact="false"/>
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}?">
 							<set_value name="$BattleReportLastUpdate" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$LastUpdate"/>
+							<run_actions ref="GNN_Battle_Decay_Record"><param name="Report" value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}"/></run_actions>
 						</do_if>
 						<do_if value="not md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}?">
-							<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}" exact="table[$Sector = $BattleSector, $FactionA = $BattleFactionA, $FactionB = $BattleFactionB, $Score = 0, $LastUpdate = player.age]"/>
+							<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}" exact="table[$Sector = $BattleSector, $FactionA = $BattleFactionA, $FactionB = $BattleFactionB, $Score = 0, $LastUpdate = player.age, $LastDecay = player.age]"/>
 						</do_if>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$Sector" exact="$BattleSector"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$FactionA" exact="$BattleFactionA"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$FactionB" exact="$BattleFactionB"/>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$LastUpdate" exact="player.age"/>
+						<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleKey}.$LastDecay" exact="player.age"/>
 						<set_value name="$LossScore" exact="1"/>
 						<!-- Filtri dimensione nave verificati da HF4 vanilla: ship_xs, ship_s, ship_m, ship_l, ship_xl. -->
 						<do_if value="event.object.isrealclass.station">
@@ -2135,10 +2152,7 @@
 								<remove_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}"/>
 							</do_if>
 							<do_else>
-								<do_while value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score gt 0 and player.age gt md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate + 15min">
-									<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$Score - 1"/>
-									<set_value name="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate" exact="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}.$LastUpdate + 15min"/>
-								</do_while>
+								<run_actions ref="GNN_Battle_Decay_Record"><param name="Report" value="md.Event_driven_news.GNN_Init_Settings.$BattleReports.{$BattleDecayKey}"/></run_actions>
 							</do_else>
 						</do_if>
 					</do_all>
