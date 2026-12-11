@@ -10,16 +10,16 @@
 			</params>
 			<actions>
 				<set_value name="$SafeDeskName" exact="null"/>
-				<do_if value="$Category == 'Affari Esteri'">
+				<do_if value="$Category == 'Foreign Affairs'">
 					<set_value name="$SafeDeskName" exact="'Eron Alba'"/>
 				</do_if>
-				<do_elseif value="$Category == 'Affari Centrali'">
+				<do_elseif value="$Category == 'Domestic Affairs'">
 					<set_value name="$SafeDeskName" exact="'Yoyunis Tertasobas Zusilas IV'"/>
 				</do_elseif>
-				<do_elseif value="$Category == 'Sicurezza'">
+				<do_elseif value="$Category == 'Security'">
 					<set_value name="$SafeDeskName" exact="'Mek Kharn'"/>
 				</do_elseif>
-				<do_elseif value="$Category == 'Allerta Maree'">
+				<do_elseif value="$Category == 'Tide Alerts'">
 					<set_value name="$SafeDeskName" exact="'Grim Reaper'"/>
 				</do_elseif>
 				<do_elseif value="$Category == 'Galaxy News Network'">
@@ -261,30 +261,30 @@
 				</do_if>
 				<do_if value="not namespace.static.$GNNTuning.$RumorMillStaticPool?">
 					<set_value name="namespace.static.$GNNTuning.$RumorMillStaticPool" exact="[
-						'Alcuni piloti riferiscono di echi sensori anomali ai bordi delle rotte commerciali.',
-						'Si vocifera di un cargo abbandonato che cambia traiettoria da solo.',
-						'Voci non confermate parlano di un pirata-fantasma che colpisce e sparisce in millisecondi.',
-						'Un broker indipendente sostiene di avere prove di tangenti tra cantieri rivali.',
-						'Operatori di stazione segnalano interferenze radio strane dopo i salti di portale.',
-						'Si parla di un nuovo blueprint trafugato in circolazione sul mercato nero.',
-						'Voci dai bar di stazione: una corporazione starebbe pagando ricognizioni illegali.',
-						'Alcuni capitani giurano di aver visto luci nel vuoto, lontano da ogni rotta nota.',
-						'Si dice che i prezzi dei filtri quantici stiano per impennarsi.',
-						'Voci insistenti parlano di rinforzi militari mossi sotto copertura civile.',
-						'Un mercante anonimo riferisce di aver visto un prototipo XL non catalogato.',
-						'Si vocifera di trattative sotterranee tra fazioni ufficialmente nemiche.',
-						'Alcuni minatori giurano di aver trovato giacimenti non segnati nelle mappe ufficiali.',
-						'Voci di ammutinamenti repressi a bordo di una nave capitale, ma nessuno conferma.',
-						'Si dice che una compagnia di assicurazioni stia rifiutando polizze su intere rotte.'
+						'Some pilots report unusual sensor echoes at the edge of trade routes.',
+						'Rumours speak of an abandoned freighter changing course on its own.',
+						'Unconfirmed reports describe a phantom pirate striking and vanishing in milliseconds.',
+						'An independent broker claims to have evidence of bribery between rival shipyards.',
+						'Station operators report unusual radio interference after gate transits.',
+						'A stolen blueprint is reportedly circulating on the black market.',
+						'Station bar chatter suggests a corporation is funding illegal reconnaissance.',
+						'Some captains swear they have seen lights in the void, far from known routes.',
+						'Quantum filter prices are rumoured to be about to surge.',
+						'Persistent rumours describe military reinforcements moving under civilian cover.',
+						'An anonymous trader reports seeing an unregistered XL prototype.',
+						'Rumours suggest back-channel talks between officially hostile factions.',
+						'Some miners claim to have discovered deposits absent from official charts.',
+						'There are unconfirmed reports of a suppressed mutiny aboard a capital ship.',
+						'An insurer is reportedly refusing cover for entire trade routes.'
 					]"/>
 				</do_if>
 				<do_if value="not namespace.static.$GNNTuning.$RumorMillSectorTemplates?">
 					<set_value name="namespace.static.$GNNTuning.$RumorMillSectorTemplates" exact="[
-						'Si dice che a %1 qualcosa stia bollendo, ma nessuno vuole metterci la firma.',
-						'Voci insistenti collocano in %1 movimenti che non risultano in nessun registro ufficiale.',
-						'Mercanti di passaggio raccontano scene strane viste a %1 nelle ultime ore.',
-						'Da %1 arrivano rumor di accordi sotto banco tra capitani indipendenti.',
-						'Alcuni operatori segnalano traffico cifrato in entrata e uscita da %1.'
+						'Something is reportedly brewing in %1, but nobody will go on record.',
+						'Persistent rumours place unrecorded movements in %1.',
+						'Passing traders describe unusual sights in %1 over recent hours.',
+						'Rumours from %1 suggest clandestine deals between independent captains.',
+						'Operators report encrypted traffic entering and leaving %1.'
 					]"/>
 				</do_if>
 				<!-- Mission Feed (NEW.6): notizie su missioni/incarichi conclusi dal giocatore. Approccio proxy via delta player.money sopra soglia, piu' un signal pubblico per integrazioni esterne. -->
@@ -400,11 +400,11 @@
 					<set_value name="namespace.static.$GNNWarChronicleState.{$WCKey}" exact="table[$Phase = 'opened', $StartedAt = player.age, $LastBattleAt = player.age, $BattleCount = 1, $TopSector = $Sector.knownname, $FactionLow = $WCFactionLow, $FactionHigh = $WCFactionHigh, $LastStageEmittedAt = 0s]"/>
 					<set_value name="$WCEntry" exact="namespace.static.$GNNWarChronicleState.{$WCKey}"/>
 					<!-- Pubblica la cronaca di apertura (fase 1) -->
-					<write_to_logbook category="tips" title="'Cronaca: si apre il fronte tra %1 e %2'.[$WCFactionLow.knownname, $WCFactionHigh.knownname]" text="'Desk di Eron Alba - politica e diplomazia. La nostra redazione apre il dossier sulla nuova crisi: i primi contatti armati tra %1 e %2 nel settore %3 fanno temere una progressione del conflitto. Restiamo in ascolto.'.[$WCFactionLow.knownname, $WCFactionHigh.knownname, $Sector.knownname]"/>
+					<write_to_logbook category="tips" title="'War chronicle: a front opens between %1 and %2'.[$WCFactionLow.knownname, $WCFactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. The newsroom opens its coverage of a new crisis: initial armed encounters between %1 and %2 in %3 suggest the conflict may escalate. We are monitoring developments.'.[$WCFactionLow.knownname, $WCFactionHigh.knownname, $Sector.knownname]"/>
 					<set_value name="namespace.static.$GNNWarChronicleState.{$WCKey}.$LastStageEmittedAt" exact="player.age"/>
 					<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off' and namespace.static.$GNNSettings.$WarChronicleMode == 'full'">
 						<do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-							<show_notification text="'%s\n%s'.['Galaxy News Network | Cronache', 'Si apre il fronte tra %1 e %2'.[$WCFactionLow.knownname, $WCFactionHigh.knownname]]" timeout="5s"/>
+							<show_notification text="'%s\n%s'.['Galaxy News Network | War Chronicles', 'A front opens between %1 and %2'.[$WCFactionLow.knownname, $WCFactionHigh.knownname]]" timeout="5s"/>
 						</do_if>
 						<play_sound object="player.entity" sound="'notification_generic'"/>
 					</do_if>
@@ -465,7 +465,7 @@
 				<write_to_logbook category="tips" title="$Headline" text="$Body"/>
 				<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off' and namespace.static.$GNNSettings.$PlayerProfileMode == 'full'">
 					<do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-						<show_notification text="'%s\n%s'.['Galaxy News Network | Profilo', $FooterShort]" timeout="5s"/>
+						<show_notification text="'%s\n%s'.['Galaxy News Network | Profile', $FooterShort]" timeout="5s"/>
 					</do_if>
 					<play_sound object="player.entity" sound="'notification_generic'"/>
 				</do_if>
@@ -719,10 +719,10 @@
 			<actions>
 				<set_value name="$ListText" exact="$Fallback"/>
 				<do_if value="$Items? and $Items.count ge 3">
-					<set_value name="$ListText" exact="'%1, %2 e %3'.[$Items.{1}, $Items.{2}, $Items.{3}]"/>
+					<set_value name="$ListText" exact="'%1, %2 and %3'.[$Items.{1}, $Items.{2}, $Items.{3}]"/>
 				</do_if>
 				<do_elseif value="$Items? and $Items.count ge 2">
-					<set_value name="$ListText" exact="'%1 e %2'.[$Items.{1}, $Items.{2}]"/>
+					<set_value name="$ListText" exact="'%1 and %2'.[$Items.{1}, $Items.{2}]"/>
 				</do_elseif>
 				<do_elseif value="$Items? and $Items.count ge 1">
 					<set_value name="$ListText" exact="$Items.{1}"/>
@@ -746,28 +746,28 @@
 					<return/>
 				</do_if>
 				<run_actions ref="GNN_Ensure_Market_Digest"/>
-				<set_value name="$SafeWare" exact="'merce non classificata'"/>
+				<set_value name="$SafeWare" exact="'unclassified ware'"/>
 				<do_if value="$WareName? and $WareName">
 					<set_value name="$SafeWare" exact="$WareName"/>
 				</do_if>
 				<do_elseif value="$Ware">
 					<set_value name="$SafeWare" exact="$Ware"/>
 				</do_elseif>
-				<set_value name="$SafeSector" exact="'settore non divulgato'"/>
+				<set_value name="$SafeSector" exact="'undisclosed sector'"/>
 				<do_if value="$Sector and $Sector.knownname">
 					<set_value name="$SafeSector" exact="$Sector.knownname"/>
 				</do_if>
 				<do_elseif value="$Sector">
 					<set_value name="$SafeSector" exact="$Sector"/>
 				</do_elseif>
-				<set_value name="$SafeFaction" exact="'fazione non dichiarata'"/>
+				<set_value name="$SafeFaction" exact="'undisclosed faction'"/>
 				<do_if value="$Faction and $Faction.knownname">
 					<set_value name="$SafeFaction" exact="$Faction.knownname"/>
 				</do_if>
 				<do_elseif value="$Faction">
 					<set_value name="$SafeFaction" exact="$Faction"/>
 				</do_elseif>
-				<set_value name="$SafeRequester" exact="'stazione non divulgata'"/>
+				<set_value name="$SafeRequester" exact="'undisclosed station'"/>
 				<do_if value="$Requester and $Requester.knownname">
 					<set_value name="$SafeRequester" exact="$Requester.knownname"/>
 				</do_if>
@@ -776,8 +776,8 @@
 				</do_elseif>
 				<set_value name="$SafeType" exact="if $SignalType? then $SignalType else 'demand'"/>
 				<set_value name="$SafePriority" exact="if $Priority? then $Priority else 1"/>
-				<set_value name="$MarketDigestHasConcreteWare" exact="$SafeWare != 'merce non classificata' and $SafeWare != 'merce sconosciuta' and $SafeWare != 'MERCE SCONOSCIUTA' and $SafeWare != 'merci industriali'"/>
-				<set_value name="$MarketDigestHasConcreteLocation" exact="($SafeSector != 'settore non divulgato') or ($SafeFaction != 'fazione non dichiarata')"/>
+				<set_value name="$MarketDigestHasConcreteWare" exact="$SafeWare != 'unclassified ware' and $SafeWare != 'unknown ware' and $SafeWare != 'UNKNOWN WARE' and $SafeWare != 'industrial wares'"/>
+				<set_value name="$MarketDigestHasConcreteLocation" exact="($SafeSector != 'undisclosed sector') or ($SafeFaction != 'undisclosed faction')"/>
 				<set_value name="$MarketDigestHasConcreteType" exact="$SafeType == 'demand' or $SafeType == 'surplus'"/>
 				<do_if value="not $MarketDigestHasConcreteWare or not $MarketDigestHasConcreteLocation or not $MarketDigestHasConcreteType">
 					<do_if value="namespace.static.$GNNSettings.$DebugMode == 'full'">
@@ -831,7 +831,7 @@
 				<do_if value="not namespace.static.$GNNMarketDigest.$BySector.{$SafeSector}.$Wares.indexof.{$SafeWare}">
 					<append_to_list name="namespace.static.$GNNMarketDigest.$BySector.{$SafeSector}.$Wares" exact="$SafeWare"/>
 				</do_if>
-				<do_if value="$SafeFaction != 'fazione non dichiarata' and not namespace.static.$GNNMarketDigest.$BySector.{$SafeSector}.$Factions.indexof.{$SafeFaction}">
+				<do_if value="$SafeFaction != 'undisclosed faction' and not namespace.static.$GNNMarketDigest.$BySector.{$SafeSector}.$Factions.indexof.{$SafeFaction}">
 					<append_to_list name="namespace.static.$GNNMarketDigest.$BySector.{$SafeSector}.$Factions" exact="$SafeFaction"/>
 				</do_if>
 				<do_if value="not namespace.static.$GNNMarketDigest.$BySector.{$SafeSector}.$Stations.indexof.{$SafeRequester}">
@@ -852,10 +852,10 @@
 				<do_if value="not namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Wares.indexof.{$SafeWare}">
 					<append_to_list name="namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Wares" exact="$SafeWare"/>
 				</do_if>
-				<do_if value="$SafeSector != 'settore non divulgato' and not namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Sectors.indexof.{$SafeSector}">
+				<do_if value="$SafeSector != 'undisclosed sector' and not namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Sectors.indexof.{$SafeSector}">
 					<append_to_list name="namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Sectors" exact="$SafeSector"/>
 				</do_if>
-				<do_if value="$SafeFaction != 'fazione non dichiarata' and not namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Factions.indexof.{$SafeFaction}">
+				<do_if value="$SafeFaction != 'undisclosed faction' and not namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Factions.indexof.{$SafeFaction}">
 					<append_to_list name="namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Factions" exact="$SafeFaction"/>
 				</do_if>
 
@@ -873,7 +873,7 @@
 				<do_if value="not namespace.static.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$Wares.indexof.{$SafeWare}">
 					<append_to_list name="namespace.static.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$Wares" exact="$SafeWare"/>
 				</do_if>
-				<do_if value="$SafeSector != 'settore non divulgato' and not namespace.static.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$Sectors.indexof.{$SafeSector}">
+				<do_if value="$SafeSector != 'undisclosed sector' and not namespace.static.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$Sectors.indexof.{$SafeSector}">
 					<append_to_list name="namespace.static.$GNNMarketDigest.$ByFaction.{$SafeFaction}.$Sectors" exact="$SafeSector"/>
 				</do_if>
 				<set_value name="$SameWareSectorCount" exact="namespace.static.$GNNMarketDigest.$ByWare.{$SafeWare}.$Sectors.count"/>
@@ -961,7 +961,7 @@
 				<set_value name="$GNNCurrentVersion" exact="'1.10'"/>
 				<do_if value="not namespace.static.$GNNWelcomeShownForVersion? or namespace.static.$GNNWelcomeShownForVersion != $GNNCurrentVersion">
 					<set_value name="namespace.static.$GNNWelcomeShownForVersion" exact="$GNNCurrentVersion"/>
-					<write_to_logbook category="tips" title="'Galaxy News Network v%1 in linea'.[$GNNCurrentVersion]" text="'Desk di Uplink - Galaxy News Network. Sistema editoriale attivo: market digest, battle tracker, dynamic war, cronache territoriali e maree. Apri Settings > GNN per regolare frequenze e modalita; usa Diagnostics > Run self-test per verificare la pipeline.'"/>
+					<write_to_logbook category="tips" title="'Galaxy News Network v%1 online'.[$GNNCurrentVersion]" text="'Uplink desk - Galaxy News Network. Editorial service online: market digests, battle tracking, dynamic wars, territorial reports and tide alerts. Open Settings > GNN to adjust frequencies and modes; Diagnostics > Run self-test checks sample output.'"/>
 				</do_if>
 			</actions>
 		</cue>
@@ -1050,9 +1050,9 @@
 				<run_actions ref="GNN_Menu_Add_Toggle"><param name="Field" value="'$TideEnabled'"/><param name="Setting" value="'TideEnabled'"/><param name="Label" value="'Tide alerts'"/><param name="MouseOver" value="'Enables Avarice tide warning news.'"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$TrendsMode'"/><param name="Setting" value="'TrendsMode'"/><param name="Label" value="'Trends (24h)'"/><param name="MouseOver" value="'Sector activity rolling 24h: digest in logbook only, full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$WarChronicleMode'"/><param name="Setting" value="'WarChronicleMode'"/><param name="Label" value="'War chronicles'"/><param name="MouseOver" value="'3-stage narrative chronicle per faction war (opening, escalation, resolution). Full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
-				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$PlayerProfileMode'"/><param name="Setting" value="'PlayerProfileMode'"/><param name="Label" value="'Org mentions'"/><param name="MouseOver" value="'Mentions your organization name in news (cap-ship kills, new stations, wealth milestones). Off by default. Full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
-				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$LookbackMode'"/><param name="Setting" value="'LookbackMode'"/><param name="Label" value="'Sector lookback'"/><param name="MouseOver" value="'On sector entry or save load: summarize recent news for that sector. Digest = logbook only, Full = also footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
-				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$RumorMillMode'"/><param name="Setting" value="'RumorMillMode'"/><param name="Label" value="'Rumor mill'"/><param name="MouseOver" value="'Unverified rumors and corridor talk for flavor. Full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
+				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$PlayerProfileMode'"/><param name="Setting" value="'PlayerProfileMode'"/><param name="Label" value="'Org mentions'"/><param name="MouseOver" value="'Mentions your organisation name in news (cap-ship kills, new stations, wealth milestones). Off by default. Full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
+				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$LookbackMode'"/><param name="Setting" value="'LookbackMode'"/><param name="Label" value="'Sector lookback'"/><param name="MouseOver" value="'On sector entry or save load: summarise recent news for that sector. Digest = logbook only, Full = also footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
+				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$RumorMillMode'"/><param name="Setting" value="'RumorMillMode'"/><param name="Label" value="'Rumour mill'"/><param name="MouseOver" value="'Unverified rumours and corridor talk for flavour. Full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$DeskVoiceMode'"/><param name="Setting" value="'DeskVoiceMode'"/><param name="Label" value="'Desk voice'"/><param name="MouseOver" value="'Adds distinctive opener/closer phrases per news desk for narrative variety. Off = uniform tone.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$MissionFeedMode'"/><param name="Setting" value="'MissionFeedMode'"/><param name="Label" value="'Mission feed'"/><param name="MouseOver" value="'News for completed missions or large credit gains (proxy via money delta). Full also pops a footer.'"/><param name="Options" value="$OptionsOffNormalFull"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Header"><param name="Title" value="'Battle Tracker'"/></run_actions>
@@ -1069,7 +1069,7 @@
 				<run_actions ref="GNN_Menu_Add_Dropdown"><param name="Field" value="'$MarketLiveCooldown'"/><param name="Setting" value="'MarketLiveCooldown'"/><param name="Label" value="'Market live cooldown'"/><param name="MouseOver" value="'Minimum time between market news emissions.'"/><param name="Options" value="$OptionsMarketCooldown"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Toggle"><param name="Field" value="'$IgnoreCommonWaresUnlessRepeated'"/><param name="Setting" value="'IgnoreCommonWaresUnlessRepeated'"/><param name="Label" value="'Ignore common wares unless repeated'"/><param name="MouseOver" value="'Filters routine food, medical, energy, and mining chatter until it repeats.'"/></run_actions>
 				<run_actions ref="GNN_Menu_Add_Header"><param name="Title" value="'Diagnostics'"/></run_actions>
-				<run_actions ref="GNN_Menu_Add_Action"><param name="Label" value="'Run self-test'"/><param name="ButtonText" value="'RUN'"/><param name="MouseOver" value="'Emits one synthetic news per channel (Battle, Market, Territory, Tide) into the logbook to verify the pipeline. Requires Debug mode != off.'"/><param name="TargetCueName" value="'GNN_SelfTest_Run'"/></run_actions>
+				<run_actions ref="GNN_Menu_Add_Action"><param name="Label" value="'Run self-test'"/><param name="ButtonText" value="'RUN'"/><param name="MouseOver" value="'Writes synthetic logbook samples and exercises the battle renderer; does not verify live event detection.'"/><param name="TargetCueName" value="'GNN_SelfTest_Run'"/></run_actions>
 			</actions>
 		</cue>
 		<cue name="GNN_Settings_Menu_Action" instantiate="true">
@@ -1133,15 +1133,15 @@
 				<!-- Canale 1: Battle (riusa la pipeline reale via X4Native_Battle_Logbook_Render) -->
 				<signal_cue_instantly cue="X4Native_Battle_Logbook_Render" param="table[$Type='battle_open', $Sector='[SELFTEST] Sector Alpha', $FactionA='[SELFTEST] Faction Argon', $FactionB='[SELFTEST] Faction Xenon', $Severity=10]"/>
 				<!-- Canale 2: Market (scrittura diretta nel logbook con prefisso, evita di sporcare il digest reale) -->
-				<write_to_logbook category="tips" title="'[SELFTEST] Market digest'" text="'Desk di Yoyunis Tertasobas Zusilas IV - mercati e industria. Self-test mercati: pipeline market digest verificata.'"/>
+				<write_to_logbook category="tips" title="'[SELFTEST] Market digest'" text="'Yoyunis Tertasobas Zusilas IV, markets and industry. Market logbook output sample.'"/>
 				<!-- Canale 3: Territory (scrittura diretta) -->
-				<write_to_logbook category="tips" title="'[SELFTEST] Cambio settore'" text="'Desk di Eron Alba - politica e diplomazia. Self-test territori: pipeline territoriale verificata.'"/>
+				<write_to_logbook category="tips" title="'[SELFTEST] Sector ownership'" text="'Eron Alba, politics and diplomacy. Territory logbook output sample.'"/>
 				<!-- Canale 4: Tide (scrittura diretta) -->
-				<write_to_logbook category="tips" title="'[SELFTEST] Allerta marea'" text="'Desk di Grim Reaper - allerta maree. Self-test maree: pipeline allerta verificata.'"/>
+				<write_to_logbook category="tips" title="'[SELFTEST] Tide alert'" text="'Grim Reaper, tide alerts. Tide logbook output sample.'"/>
 				<!-- Footer live diagnostico -->
 				<do_if value="namespace.static.$GNNSettings.$Enabled and namespace.static.$GNNSettings.$LiveFooterMode != 'off'">
 					<do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-						<show_notification text="'%s\n%s'.['Galaxy News Network | Uplink', 'Self-test eseguito: 4 voci nel logbook']" timeout="5s"/>
+						<show_notification text="'%s\n%s'.['Galaxy News Network | Uplink', 'Self-test requested: check the sample logbook entries']" timeout="5s"/>
 					</do_if>
 					<play_sound object="player.entity" sound="'notification_generic'"/>
 				</do_if>
@@ -1207,22 +1207,22 @@
 					<!-- Headline: settore #1 -->
 					<set_value name="$TrendsHeadlineSector" exact="$TrendsTop.{1}.$Key"/>
 					<set_value name="$TrendsHeadlineCount" exact="$TrendsTop.{1}.$Count"/>
-					<set_value name="$TrendsHeadline" exact="'Tendenze 24h: %1 in cima al fronte'.[$TrendsHeadlineSector]"/>
+					<set_value name="$TrendsHeadline" exact="'24-hour trends: %1 leads the front'.[$TrendsHeadlineSector]"/>
 					<!-- Body: classifica completa -->
-					<set_value name="$TrendsBody" exact="'Desk di Mek Kharn - sicurezza. Sintesi attivita militare ultime 24 ore: '"/>
+					<set_value name="$TrendsBody" exact="'Mek Kharn, security. Military activity over the past 24 hours: '"/>
 					<do_all exact="$TrendsTop.count" counter="$TrendsRankIdx">
-						<set_value name="$TrendsBody" exact="$TrendsBody + '%1) %2 (%3 perdite)'.[$TrendsRankIdx, $TrendsTop.{$TrendsRankIdx}.$Key, $TrendsTop.{$TrendsRankIdx}.$Count]"/>
+						<set_value name="$TrendsBody" exact="$TrendsBody + '%1) %2 (%3 losses)'.[$TrendsRankIdx, $TrendsTop.{$TrendsRankIdx}.$Key, $TrendsTop.{$TrendsRankIdx}.$Count]"/>
 						<do_if value="$TrendsRankIdx lt $TrendsTop.count">
 							<set_value name="$TrendsBody" exact="$TrendsBody + ' | '"/>
 						</do_if>
 					</do_all>
-					<set_value name="$TrendsBody" exact="$TrendsBody + '. Aggiornamento al %1.'.[player.systemtime.{'%H:%M'}]"/>
+					<set_value name="$TrendsBody" exact="$TrendsBody + '. Updated at %1.'.[player.systemtime.{'%H:%M'}]"/>
 					<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$TrendsBody"/></run_actions>
 					<set_value name="$TrendsBody" exact="$RenderedBody"/>
 					<write_to_logbook category="tips" title="$TrendsHeadline" text="$TrendsBody"/>
 					<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off' and namespace.static.$GNNSettings.$TrendsMode == 'full'">
 						<do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-							<show_notification text="'%s\n%s'.['Galaxy News Network | Tendenze', $TrendsHeadline]" timeout="5s"/>
+							<show_notification text="'%s\n%s'.['Galaxy News Network | Trends', $TrendsHeadline]" timeout="5s"/>
 						</do_if>
 						<play_sound object="player.entity" sound="'notification_generic'"/>
 					</do_if>
@@ -1255,10 +1255,10 @@
 						<do_if value="$WCEntry.$Phase == 'opened' and $WCEntry.$BattleCount ge namespace.static.$GNNTuning.$WarChronicleEscalationMinBattles and player.age gt $WCEntry.$StartedAt + namespace.static.$GNNTuning.$WarChronicleEscalationDelay">
 							<set_value name="$WCEntry.$Phase" exact="'escalated'"/>
 							<set_value name="$WCEntry.$LastStageEmittedAt" exact="player.age"/>
-							<write_to_logbook category="tips" title="'Cronaca: la guerra %1-%2 entra in escalation'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Desk di Eron Alba - politica e diplomazia. Il conflitto tra %1 e %2 ha superato la fase di contatto: %3 ingaggi confermati nelle ultime ore con epicentro nel settore %4. Gli analisti parlano apertamente di guerra estesa.'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname, $WCEntry.$BattleCount, $WCEntry.$TopSector]"/>
+							<write_to_logbook category="tips" title="'War chronicle: %1-%2 conflict escalates'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. The conflict between %1 and %2 has moved beyond initial contact: %3 engagements recorded in recent hours, centred on %4. Analysts describe an expanding war.'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname, $WCEntry.$BattleCount, $WCEntry.$TopSector]"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off' and namespace.static.$GNNSettings.$WarChronicleMode == 'full'">
 								<do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-									<show_notification text="'%s\n%s'.['Galaxy News Network | Cronache', 'Escalation: %1 vs %2'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]]" timeout="5s"/>
+									<show_notification text="'%s\n%s'.['Galaxy News Network | War Chronicles', 'Escalation: %1 vs %2'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]]" timeout="5s"/>
 								</do_if>
 								<play_sound object="player.entity" sound="'notification_generic'"/>
 							</do_if>
@@ -1272,10 +1272,10 @@
 							<set_value name="$WCEntry.$Phase" exact="'resolved'"/>
 							<set_value name="$WCEntry.$LastStageEmittedAt" exact="player.age"/>
 							<do_if value="$WCWasEscalated">
-								<write_to_logbook category="tips" title="'Cronaca: si placa la guerra tra %1 e %2'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Desk di Eron Alba - politica e diplomazia. Dopo %1 ingaggi confermati e con epicentro nel settore %2, le ostilita tra %3 e %4 sono in pausa: silenzio sui sensori da oltre due ore. Restiamo in vigilanza.'.[$WCEntry.$BattleCount, $WCEntry.$TopSector, $WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]"/>
+								<write_to_logbook category="tips" title="'War chronicle: fighting subsides between %1 and %2'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. Following %1 engagements centred on %2, hostilities between %3 and %4 appear to have paused: no sensor reports for over two hours. We remain alert.'.[$WCEntry.$BattleCount, $WCEntry.$TopSector, $WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]"/>
 							</do_if>
 							<do_else>
-								<write_to_logbook category="tips" title="'Cronaca: rientra il fronte tra %1 e %2'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Desk di Eron Alba - politica e diplomazia. La crisi tra %1 e %2 nel settore %3 non e degenerata: gli scontri si sono diradati senza raggiungere la soglia di una guerra aperta.'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname, $WCEntry.$TopSector]"/>
+								<write_to_logbook category="tips" title="'War chronicle: the front between %1 and %2 quietens'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname]" text="'Eron Alba, politics and diplomacy. The crisis between %1 and %2 in %3 has not escalated: fighting has subsided without reaching the threshold of open war.'.[$WCEntry.$FactionLow.knownname, $WCEntry.$FactionHigh.knownname, $WCEntry.$TopSector]"/>
 							</do_else>
 							<do_if value="namespace.static.$GNNSettings.$DebugMode != 'off'">
 								<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'%1 [WarChronicle] Stage=Resolved Key=\'%2\' WasEscalated=%3'.[player.systemtime.{'%Y-%m-%d %H:%M:%S'}, $WCKey, $WCWasEscalated]" output="false" append="true"/>
@@ -1316,9 +1316,9 @@
 						<set_value name="namespace.static.$GNNPlayerProfile.$LastStationCount" exact="$PPCurrentStations"/>
 						<run_actions ref="GNN_PlayerProfile_Emit">
 							<param name="Topic" value="'station'"/>
-							<param name="Headline" value="'%1 inaugura nuove installazioni'.[$PPOrgName]"/>
-							<param name="Body" value="'Desk di Yoyunis Tertasobas Zusilas IV - mercati e industria. La rete industriale di %1 si espande: %2 nuove infrastrutture risultano operative nel reticolo galattico, per un totale di %3 stazioni attive.'.[$PPOrgName, $PPStationDelta, $PPCurrentStations]"/>
-							<param name="FooterShort" value="'%1: nuove installazioni operative'.[$PPOrgName]"/>
+							<param name="Headline" value="'%1 opens new facilities'.[$PPOrgName]"/>
+							<param name="Body" value="'Yoyunis Tertasobas Zusilas IV, markets and industry. The industrial network of %1 is expanding: %2 new facilities are operational, bringing the total to %3 active stations.'.[$PPOrgName, $PPStationDelta, $PPCurrentStations]"/>
+							<param name="FooterShort" value="'%1: new facilities operational'.[$PPOrgName]"/>
 						</run_actions>
 					</do_elseif>
 					<do_else>
@@ -1343,9 +1343,9 @@
 						<set_value name="$PPMoneyThreshold" exact="$PPThresholds.{$PPMoneyTier}"/>
 						<run_actions ref="GNN_PlayerProfile_Emit">
 							<param name="Topic" value="'money'"/>
-							<param name="Headline" value="'%1 supera la soglia di %2 Cr'.[$PPOrgName, $PPMoneyThreshold]"/>
-							<param name="Body" value="'Desk di Yoyunis Tertasobas Zusilas IV - mercati e industria. Le stime patrimoniali di %1 superano la soglia dei %2 Cr. Gli analisti commerciali rivedono al rialzo il peso dell organizzazione sul mercato galattico.'.[$PPOrgName, $PPMoneyThreshold]"/>
-							<param name="FooterShort" value="'%1: nuova soglia patrimoniale'.[$PPOrgName]"/>
+							<param name="Headline" value="'%1 passes the %2 Cr milestone'.[$PPOrgName, $PPMoneyThreshold]"/>
+							<param name="Body" value="'Yoyunis Tertasobas Zusilas IV, markets and industry. Estimated assets of %1 exceed %2 Cr. Commercial analysts are revising their assessment of the organisation.'.[$PPOrgName, $PPMoneyThreshold]"/>
+							<param name="FooterShort" value="'%1: new wealth milestone'.[$PPOrgName]"/>
 						</run_actions>
 					</do_elseif>
 				</do_if>
@@ -1394,7 +1394,7 @@
 				<!-- Costruisci il body: prendi solo le ultime $LookbackMaxItems voci -->
 				<set_value name="$LBStartIdx" exact="if $LBValid.count gt namespace.static.$GNNTuning.$LookbackMaxItems then $LBValid.count - namespace.static.$GNNTuning.$LookbackMaxItems + 1 else 1"/>
 				<set_value name="$LBShown" exact="$LBValid.count - $LBStartIdx + 1"/>
-				<set_value name="$LBBody" exact="'Desk di Uplink - Galaxy News Network. Sintesi degli ultimi sviluppi nel settore %1: '.[$LBSectorName]"/>
+				<set_value name="$LBBody" exact="'Uplink desk - Galaxy News Network. Recent developments in %1: '.[$LBSectorName]"/>
 				<do_all exact="$LBShown" counter="$LBOutIdx">
 					<set_value name="$LBEvent" exact="$LBValid.{$LBStartIdx + $LBOutIdx - 1}"/>
 					<set_value name="$LBBody" exact="$LBBody + '%1) %2'.[$LBOutIdx, $LBEvent.$Headline]"/>
@@ -1402,15 +1402,15 @@
 						<set_value name="$LBBody" exact="$LBBody + ' | '"/>
 					</do_if>
 				</do_all>
-				<set_value name="$LBBody" exact="$LBBody + '. Restiamo in ascolto.'"/>
+				<set_value name="$LBBody" exact="$LBBody + '. We are monitoring developments.'"/>
 				<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Uplink'"/><param name="BodyCore" value="$LBBody"/></run_actions>
 				<set_value name="$LBBody" exact="$RenderedBody"/>
-				<set_value name="$LBHeadline" exact="'%1: sintesi delle ultime ore (%2 notizie)'.[$LBSectorName, $LBShown]"/>
+				<set_value name="$LBHeadline" exact="'%1: recent developments (%2 reports)'.[$LBSectorName, $LBShown]"/>
 				<set_value name="$LBEntry.$LastLookbackEmit" exact="player.age"/>
 				<write_to_logbook category="tips" title="$LBHeadline" text="$LBBody"/>
 				<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off' and namespace.static.$GNNSettings.$LookbackMode == 'full'">
 					<do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-						<show_notification text="'%s\n%s'.['Galaxy News Network | Lookback %1'.[$LBSectorName], '%1 notizie nelle ultime ore'.[$LBShown]]" timeout="5s"/>
+						<show_notification text="'%s\n%s'.['Galaxy News Network | Lookback %1'.[$LBSectorName], '%1 reports in recent hours'.[$LBShown]]" timeout="5s"/>
 					</do_if>
 					<play_sound object="player.entity" sound="'notification_generic'"/>
 				</do_if>
@@ -1451,10 +1451,10 @@
 							</do_else>
 							<set_value name="namespace.static.$GNNRumorMillLastEmit" exact="player.age"/>
 							<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Uplink'"/><param name="BodyCore" value="$RMRumorText"/></run_actions>
-							<write_to_logbook category="tips" title="'Voci di corridoio'" text="$RenderedBody"/>
+							<write_to_logbook category="tips" title="'Rumour mill'" text="$RenderedBody"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off' and namespace.static.$GNNSettings.$RumorMillMode == 'full'">
 								<do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-									<show_notification text="'%s\n%s'.['Galaxy News Network | Rumor', 'Voci di corridoio: nuova soffiata in circolazione.']" timeout="5s"/>
+									<show_notification text="'%s\n%s'.['Galaxy News Network | Rumours', 'Rumour mill: a new tip is circulating.']" timeout="5s"/>
 								</do_if>
 								<play_sound object="player.entity" sound="'notification_generic'"/>
 							</do_if>
@@ -1496,19 +1496,19 @@
 						<do_if value="$MFDelta ge namespace.static.$GNNTuning.$MissionRewardThreshold and (namespace.static.$GNNMissionFeedState.$LastEmit == 0s or player.age gt namespace.static.$GNNMissionFeedState.$LastEmit + namespace.static.$GNNTuning.$MissionFeedCooldown)">
 							<set_value name="namespace.static.$GNNMissionFeedState.$LastEmit" exact="player.age"/>
 							<set_value name="$MFOrgName" exact="faction.player.knownname"/>
-							<set_value name="$MFSectorName" exact="if player.sector? and player.sector.knownname? then player.sector.knownname else 'territorio operativo'"/>
-							<set_value name="$MFBody" exact="'Operatori indipendenti riferiscono di una conclusione contrattuale a favore di %1 nel settore %2: stimato un riconoscimento economico di circa %3 Cr.'.[$MFOrgName, $MFSectorName, $MFDelta]"/>
+							<set_value name="$MFSectorName" exact="if player.sector? and player.sector.knownname? then player.sector.knownname else 'operational territory'"/>
+							<set_value name="$MFBody" exact="'Independent operators report a possible contract completion for %1 in %2, with an estimated payment of %3 Cr.'.[$MFOrgName, $MFSectorName, $MFDelta]"/>
 							<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$MFBody"/></run_actions>
-							<write_to_logbook category="tips" title="'%1: contratto concluso a %2'.[$MFOrgName, $MFSectorName]" text="$RenderedBody"/>
+							<write_to_logbook category="tips" title="'%1: contract reportedly completed in %2'.[$MFOrgName, $MFSectorName]" text="$RenderedBody"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off' and namespace.static.$GNNSettings.$MissionFeedMode == 'full'">
 								<do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0">
-									<show_notification text="'%s\n%s'.['Galaxy News Network | Operazioni', '%1: contratto concluso a %2'.[$MFOrgName, $MFSectorName]]" timeout="5s"/>
+									<show_notification text="'%s\n%s'.['Galaxy News Network | Operations', '%1: contract reportedly completed in %2'.[$MFOrgName, $MFSectorName]]" timeout="5s"/>
 								</do_if>
 								<play_sound object="player.entity" sound="'notification_generic'"/>
 							</do_if>
 							<!-- Lookback: registra anche nella cronologia del settore corrente -->
 							<do_if value="player.sector?">
-								<run_actions ref="GNN_SectorHistory_Append"><param name="Sector" value="player.sector"/><param name="Type" value="'mission'"/><param name="Headline" value="'%1: contratto concluso a %2'.[$MFOrgName, $MFSectorName]"/><param name="ShortBody" value="'reward stimato %1 Cr'.[$MFDelta]"/></run_actions>
+								<run_actions ref="GNN_SectorHistory_Append"><param name="Sector" value="player.sector"/><param name="Type" value="'mission'"/><param name="Headline" value="'%1: contract reportedly completed in %2'.[$MFOrgName, $MFSectorName]"/><param name="ShortBody" value="'estimated reward %1 Cr'.[$MFDelta]"/></run_actions>
 							</do_if>
 							<do_if value="namespace.static.$GNNSettings.$DebugMode != 'off'">
 								<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="'%1 [MissionFeed] Emit Delta=%2 Money=%3 Sector=\'%4\''.[player.systemtime.{'%Y-%m-%d %H:%M:%S'}, $MFDelta, $MFNow, $MFSectorName]" output="false" append="true"/>
@@ -1534,8 +1534,8 @@
 				<do_if value="not namespace.static.$GNNSettings.$Enabled or namespace.static.$GNNSettings.$MissionFeedMode == 'off'">
 					<return/>
 				</do_if>
-				<set_value name="$PMEHeadline" exact="if event.param.$Headline? then event.param.$Headline else 'Operazione conclusa'"/>
-				<set_value name="$PMEBody" exact="if event.param.$Body? then event.param.$Body else 'Operatori indipendenti riferiscono di una conclusione contrattuale di rilievo.'"/>
+				<set_value name="$PMEHeadline" exact="if event.param.$Headline? then event.param.$Headline else 'Operation completed'"/>
+				<set_value name="$PMEBody" exact="if event.param.$Body? then event.param.$Body else 'Independent operators report the completion of a significant contract.'"/>
 				<set_value name="$PMESector" exact="if event.param.$Sector? then event.param.$Sector else null"/>
 				<run_actions ref="GNN_Desk_Voice_Render"><param name="DeskKey" value="'Mek Kharn'"/><param name="BodyCore" value="$PMEBody"/></run_actions>
 				<write_to_logbook category="tips" title="$PMEHeadline" text="$RenderedBody"/>
@@ -1573,21 +1573,21 @@
 				<do_if value="not namespace.static.$GNNDeskByCategory?">
 					<set_value name="namespace.static.$GNNDeskByCategory" exact="table[]"/>
 				</do_if>
-				<set_value name="namespace.static.$GNNDeskByCategory.{'Affari Centrali'}" exact="'Yoyunis Tertasobas Zusilas IV'"/>
-				<set_value name="namespace.static.$GNNDeskByCategory.{'Affari Esteri'}" exact="'Eron Alba'"/>
-				<set_value name="namespace.static.$GNNDeskByCategory.{'Sicurezza'}" exact="'Mek Kharn'"/>
-				<set_value name="namespace.static.$GNNDeskByCategory.{'Allerta Maree'}" exact="'Grim Reaper'"/>
+				<set_value name="namespace.static.$GNNDeskByCategory.{'Domestic Affairs'}" exact="'Yoyunis Tertasobas Zusilas IV'"/>
+				<set_value name="namespace.static.$GNNDeskByCategory.{'Foreign Affairs'}" exact="'Eron Alba'"/>
+				<set_value name="namespace.static.$GNNDeskByCategory.{'Security'}" exact="'Mek Kharn'"/>
+				<set_value name="namespace.static.$GNNDeskByCategory.{'Tide Alerts'}" exact="'Grim Reaper'"/>
 				<set_value name="namespace.static.$GNNDeskByCategory.{'Galaxy News Network'}" exact="'Uplink'"/>
 				<set_value name="namespace.static.$GNNDeskFallback" exact="null"/>
 				<!-- NEW.7 Voce per desk: pool di Openers e Closers per dare tono distintivo a ogni redazione. -->
 				<do_if value="not namespace.static.$GNNDeskVoice?">
 					<set_value name="namespace.static.$GNNDeskVoice" exact="table[]"/>
 				</do_if>
-				<set_value name="namespace.static.$GNNDeskVoice.{'Yoyunis'}" exact="table[$Openers = ['Dai mercati ci segnalano:', 'Bollettino industriale:', 'Sintesi commerciale:', 'Dal floor di scambio:'], $Closers = ['I trader restano cauti.', 'Le quotazioni reagiranno.', 'Aggiorneremo a chiusura sessione.', 'Gli analisti si confrontano sulle proiezioni.']]"/>
-				<set_value name="namespace.static.$GNNDeskVoice.{'Eron Alba'}" exact="table[$Openers = ['Il fronte diplomatico riferisce:', 'Ufficiale dalle cancellerie:', 'Cronaca politica:', 'Dispaccio dagli ambasciatori:'], $Closers = ['Restiamo in vigilanza.', 'Le ambasciate non commentano.', 'Seguiranno aggiornamenti.', 'I tavoli negoziali restano aperti.']]"/>
-				<set_value name="namespace.static.$GNNDeskVoice.{'Mek Kharn'}" exact="table[$Openers = ['Allarme sicurezza:', 'Da fonti militari:', 'Bollettino tattico:', 'Comunicato del comando:'], $Closers = ['Le pattuglie restano in stato di allerta.', 'Raccomandiamo prudenza ai civili.', 'Continueremo a monitorare.', 'Codice di emergenza non rientrato.']]"/>
-				<set_value name="namespace.static.$GNNDeskVoice.{'Grim Reaper'}" exact="table[$Openers = ['Avvertenza marea:', 'Sensori atmosferici:', 'Allerta da Avarice:', 'Letture anomale:'], $Closers = ['Tenete le distanze.', 'I corridoi sicuri sono ridotti.', 'Vigilate sui sensori.', 'Le mappe di rischio sono in revisione.']]"/>
-				<set_value name="namespace.static.$GNNDeskVoice.{'Uplink'}" exact="table[$Openers = ['GalNet riferisce:', 'Dal feed satellitare:', 'Linea diretta:', 'Sintesi redazionale:'], $Closers = ['Restate sintonizzati.', 'Continuiamo a seguire.', 'Piu aggiornamenti a breve.', 'La redazione resta in ascolto.']]"/>
+				<set_value name="namespace.static.$GNNDeskVoice.{'Yoyunis'}" exact="table[$Openers = ['Market reports indicate:', 'Industrial bulletin:', 'Trade briefing:', 'From the trading floor:'], $Closers = ['Traders remain cautious.', 'Prices are likely to react.', 'We will update at the close of trading.', 'Analysts are debating the outlook.']]"/>
+				<set_value name="namespace.static.$GNNDeskVoice.{'Eron Alba'}" exact="table[$Openers = ['Diplomatic sources report:', 'From official diplomatic channels:', 'Political briefing:', 'Dispatch from the embassies:'], $Closers = ['We remain alert.', 'Embassies have not commented.', 'Further updates will follow.', 'Negotiations remain open.']]"/>
+				<set_value name="namespace.static.$GNNDeskVoice.{'Mek Kharn'}" exact="table[$Openers = ['Security alert:', 'Military sources report:', 'Tactical bulletin:', 'Command briefing:'], $Closers = ['Patrols remain on alert.', 'Civilians are advised to exercise caution.', 'We will continue to monitor developments.', 'The emergency status remains in effect.']]"/>
+				<set_value name="namespace.static.$GNNDeskVoice.{'Grim Reaper'}" exact="table[$Openers = ['Tide advisory:', 'Atmospheric sensors:', 'Alert from Avarice:', 'Anomalous readings:'], $Closers = ['Keep your distance.', 'Safe corridors are limited.', 'Monitor your sensors.', 'Risk charts are being reviewed.']]"/>
+				<set_value name="namespace.static.$GNNDeskVoice.{'Uplink'}" exact="table[$Openers = ['GalNet reports:', 'From the satellite feed:', 'Live dispatch:', 'Editorial briefing:'], $Closers = ['Stay tuned.', 'We continue to follow developments.', 'More updates shortly.', 'The newsroom remains on standby.']]"/>
 				<set_value name="namespace.static.$GNNBountyFeedMode" exact="namespace.static.$GNNSettings.$BountyMode"/>
 				<!-- Dynamic War: snapshot backend strategico, senza menu UI -->
 				<set_value name="namespace.static.$DWStrategicState" exact="table[]"/>
@@ -1638,9 +1638,9 @@
 				<!-- Footer live: prima riga = Categoria | Desk, seconda = Headline, terza = LiveBody -->
 				<set_value name="$Ticker" exact="'\033#cyan_weak_glow#Galaxy News Network\033X'"/>
 				<set_value name="$CategoryLabel" exact="'Galaxy News Network'"/>
-				<set_value name="$Headline" exact="'Uplink GalNet attivo'"/>
-				<set_value name="$ShortBody" exact="'segnali di settore e flussi dati agganciati'"/>
-				<set_value name="$Body" exact="'segnali di settore e flussi dati agganciati, uplink live pronto'"/>
+				<set_value name="$Headline" exact="'GalNet uplink online'"/>
+				<set_value name="$ShortBody" exact="'sector signals and data feeds connected'"/>
+				<set_value name="$Body" exact="'sector signals and data feeds connected; live uplink ready'"/>
 				<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 				<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 				<do_if value="namespace.static.$GNNSettings.$Enabled and namespace.static.$GNNSettings.$LiveFooterMode == 'full'">
@@ -1678,8 +1678,8 @@
 						</do_if>
 						<set_value name="$GameAge" exact="player.age"/>
 						<set_value name="$Body" exact="null"/>
-						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Affari Esteri\033X'" />
-						<set_value name="$CategoryLabel" exact="'Affari Esteri'"/>
+						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'" />
+						<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 						<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 						<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 						<set_value name="namespace.static.$GNNEditorialLastHighPriority" exact="player.age"/>
@@ -1692,11 +1692,11 @@
 							<set_value name="$SafeFaction" exact="$Faction"/>
 							<set_value name="$ChangedSector" exact="event.object.knownname"/>
 							<set_value name="$SafeChangedSector" exact="$ChangedSector"/>
-							<set_value name="$Body" exact="'Fonti locali indicano che %1 ha perso il controllo del settore %2. I rappresentanti di %1, contattati sulla vicenda, hanno liquidato la notizia come propaganda speculativa diffusa da attori ostili'.[$SafeFaction, $SafeChangedSector]"/>
-							<set_value name="$ShortBody" exact="'evacuazione civile'"/>
-							<set_value name="$Headline" exact="'%1 perde il settore %2'.[$Faction, $ChangedSector]" />
-							<set_value name="$TerritoryFooterHeadline" exact="'%1 perde il settore %2'.[$Faction, $ChangedSector]"/>
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+							<set_value name="$Body" exact="'Local sources indicate that %1 has lost control of %2. Representatives of %1 have dismissed the report as speculative propaganda from hostile parties.'.[$SafeFaction, $SafeChangedSector]"/>
+							<set_value name="$ShortBody" exact="'civilian evacuation'"/>
+							<set_value name="$Headline" exact="'%1 loses sector %2'.[$Faction, $ChangedSector]" />
+							<set_value name="$TerritoryFooterHeadline" exact="'%1 loses sector %2'.[$Faction, $ChangedSector]"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $TerritoryFooterHeadline]" timeout="5s"/></do_if></do_if>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Territory]' + ' ' + 'GameAge=\'%1\' Event=\'TerritoryChange\' EventAction=\'Sector ownerless\' Sector=\'%2\' PreviousFaction=\'%3\' NewFaction=\'Ownerless\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $ChangedSector, $Faction]"/>
@@ -1707,11 +1707,11 @@
 							<set_value name="$SafeFaction" exact="$Faction"/>
 							<set_value name="$ChangedSector" exact="event.object.knownname"/>
 							<set_value name="$SafeChangedSector" exact="$ChangedSector"/>
-							<set_value name="$Body" exact="'Secondo osservatori di settore, %1 ha annesso il settore %2, prima privo di proprietario. Le autorita sostengono che la mossa dovrebbe rassicurare i neutrali, mentre %1 investe in nuove iniziative economiche e nella sicurezza dell'area.'.[$SafeFaction, $SafeChangedSector]"/>
-							<set_value name="$ShortBody" exact="'controlli rafforzati'"/>
-							<set_value name="$Headline" exact="'%1 annette il settore %2'.[$Faction, $ChangedSector]" />
-							<set_value name="$TerritoryFooterHeadline" exact="'%1 annette il settore %2'.[$Faction, $ChangedSector]"/>
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+							<set_value name="$Body" exact="'Sector observers report that %1 has annexed the previously unclaimed sector %2. Authorities say the move should reassure neutral parties as %1 invests in economic development and regional security.'.[$SafeFaction, $SafeChangedSector]"/>
+							<set_value name="$ShortBody" exact="'security checks reinforced'"/>
+							<set_value name="$Headline" exact="'%1 annexes sector %2'.[$Faction, $ChangedSector]" />
+							<set_value name="$TerritoryFooterHeadline" exact="'%1 annexes sector %2'.[$Faction, $ChangedSector]"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $TerritoryFooterHeadline]" timeout="5s"/></do_if></do_if>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Territory]' + ' ' + 'GameAge=\'%1\' Event=\'TerritoryChange\' EventAction=\'Ownerless sector claimed\' Sector=\'%2\' PreviousFaction=\'Ownerless\' NewFaction=\'%3\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $ChangedSector, $Faction]"/>
@@ -1722,11 +1722,11 @@
 							<set_value name="$SafeFaction" exact="$Faction"/>
 							<set_value name="$ChangedSector" exact="event.object.knownname"/>
 							<set_value name="$SafeChangedSector" exact="$ChangedSector"/>
-							<set_value name="$Body" exact="'Fonti di varie fazioni riferiscono il divieto di tutto il traffico non militare nel settore %1. Una ricognizione non identificata segnala che i %2 hanno gia costruito numerose stazioni nell'area. Le difese locali sono in allerta e i governi vicini preparano evacuazioni.'.[$SafeChangedSector, $SafeFaction]"/>
-							<set_value name="$ShortBody" exact="'rotte civili chiuse'"/>
-							<set_value name="$Headline" exact="'%1 avanza nel settore %2'.[$Faction, $ChangedSector]" />
-							<set_value name="$TerritoryFooterHeadline" exact="'%1 avanza nel settore %2'.[$Faction, $ChangedSector]"/>
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+							<set_value name="$Body" exact="'Sources from several factions report restrictions on civilian traffic in %1. Unidentified reconnaissance reports that %2 have already built several stations in the area. Local defences are on alert and neighbouring governments are preparing evacuations.'.[$SafeChangedSector, $SafeFaction]"/>
+							<set_value name="$ShortBody" exact="'civilian routes closed'"/>
+							<set_value name="$Headline" exact="'%1 advances in sector %2'.[$Faction, $ChangedSector]" />
+							<set_value name="$TerritoryFooterHeadline" exact="'%1 advances in sector %2'.[$Faction, $ChangedSector]"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $TerritoryFooterHeadline]" timeout="5s"/></do_if></do_if>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Territory]' + ' ' + 'GameAge=\'%1\' Event=\'TerritoryChange\' EventAction=\'Ownerless sector claimed\' Sector=\'%2\' PreviousFaction=\'Ownerless\' NewFaction=\'%3\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $ChangedSector, $Faction]"/>
@@ -1739,11 +1739,11 @@
 							<set_value name="$SafeOldFaction" exact="$OldFaction"/>
 							<set_value name="$ChangedSector" exact="event.object.knownname"/>
 							<set_value name="$SafeChangedSector" exact="$ChangedSector"/>
-							<set_value name="$Body" exact="'Dal fronte arriva notizia che %1 non riesce a contenere gli Xenon nel settore %2. I civili sono invitati a lasciare il sistema al piu presto, mentre la stazione colonia piu vicina si prepara ad assistere i rifugiati.'.[$SafeOldFaction, $SafeChangedSector]"/>
-							<set_value name="$ShortBody" exact="'evacuazione raccomandata'"/>
-							<set_value name="$Headline" exact="'%1 terrorizza %2'.[$Faction, $ChangedSector]" />
-							<set_value name="$TerritoryFooterHeadline" exact="'%1 terrorizza %2'.[$Faction, $ChangedSector]"/>
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+							<set_value name="$Body" exact="'Reports from the front indicate that %1 is unable to contain the Xenon in %2. Civilians are advised to leave the system as soon as possible while the nearest colony station prepares to assist refugees.'.[$SafeOldFaction, $SafeChangedSector]"/>
+							<set_value name="$ShortBody" exact="'evacuation advised'"/>
+							<set_value name="$Headline" exact="'%1 threatens %2'.[$Faction, $ChangedSector]" />
+							<set_value name="$TerritoryFooterHeadline" exact="'%1 threatens %2'.[$Faction, $ChangedSector]"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $TerritoryFooterHeadline]" timeout="5s"/></do_if></do_if>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Territory]' + ' ' + 'GameAge=\'%1\' Event=\'TerritoryChange\' EventAction=\'Sector faction change\' Sector=\'%2\' PreviousFaction=\'%3\' NewFaction=\'%4\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $ChangedSector, $OldFaction, $Faction]"/>
@@ -1754,11 +1754,11 @@
 							<set_value name="$SafeOldFaction" exact="$OldFaction"/>
 							<set_value name="$ChangedSector" exact="event.object.knownname"/>
 							<set_value name="$SafeChangedSector" exact="$ChangedSector"/>
-							<set_value name="$Body" exact="'Fonti locali indicano che %1 ha perso il controllo del settore %2. Le pattuglie stanno verificando che le forze Xenon abbiano davvero lasciato la zona, mentre il traffico civile e invitato alla prudenza.'.[$SafeOldFaction, $SafeChangedSector]"/>
-							<set_value name="$ShortBody" exact="'rotte civili riaperte'"/>
-							<set_value name="$Headline" exact="'%1 espulso da %2'.[$OldFaction, $ChangedSector]" />
-							<set_value name="$TerritoryFooterHeadline" exact="'%1 espulso da %2'.[$OldFaction, $ChangedSector]"/>
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+							<set_value name="$Body" exact="'Local sources indicate that %1 has lost control of %2. Patrols are checking whether Xenon forces have left the area, and civilian traffic is advised to exercise caution.'.[$SafeOldFaction, $SafeChangedSector]"/>
+							<set_value name="$ShortBody" exact="'civilian routes reopened'"/>
+							<set_value name="$Headline" exact="'%1 driven out of %2'.[$OldFaction, $ChangedSector]" />
+							<set_value name="$TerritoryFooterHeadline" exact="'%1 driven out of %2'.[$OldFaction, $ChangedSector]"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $TerritoryFooterHeadline]" timeout="5s"/></do_if></do_if>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Territory]' + ' ' + 'GameAge=\'%1\' Event=\'TerritoryChange\' EventAction=\'Sector ownerless\' Sector=\'%2\' PreviousFaction=\'%3\' NewFaction=\'Ownerless\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $ChangedSector, $OldFaction]"/>
@@ -1771,11 +1771,11 @@
 							<set_value name="$SafeChangedSector" exact="$ChangedSector"/>
 							<set_value name="$OldFaction" exact="event.param2.name"/>
 							<set_value name="$SafeOldFaction" exact="$OldFaction"/>
-							<set_value name="$Body" exact="'Dal fronte arrivano conferme: %1 ha liberato il settore %3 dagli Xenon. Le forze potranno riprendere le operazioni di bonifica dopo una breve pausa per riparazioni e riarmo.'.[$SafeFaction, $SafeOldFaction, $SafeChangedSector]"/>
-							<set_value name="$ShortBody" exact="'operazioni in ripresa'"/>
-							<set_value name="$Headline" exact="'%2 liberato da %3'.[$Faction, $ChangedSector, $OldFaction]" />
-							<set_value name="$TerritoryFooterHeadline" exact="'%2 liberato da %3'.[$Faction, $ChangedSector, $OldFaction]"/>
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+							<set_value name="$Body" exact="'Reports from the front confirm that %1 has liberated %3 from the Xenon. Clearance operations may resume after a brief pause for repairs and rearmament.'.[$SafeFaction, $SafeOldFaction, $SafeChangedSector]"/>
+							<set_value name="$ShortBody" exact="'operations resuming'"/>
+							<set_value name="$Headline" exact="'%2 liberated from %3'.[$Faction, $ChangedSector, $OldFaction]" />
+							<set_value name="$TerritoryFooterHeadline" exact="'%2 liberated from %3'.[$Faction, $ChangedSector, $OldFaction]"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $TerritoryFooterHeadline]" timeout="5s"/></do_if></do_if>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Territory]' + ' ' + 'GameAge=\'%1\' Event=\'TerritoryChange\' EventAction=\'Sector faction change\' Sector=\'%2\' PreviousFaction=\'%3\' NewFaction=\'%4\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $ChangedSector, $OldFaction, $Faction]"/>
@@ -1788,11 +1788,11 @@
 							<set_value name="$SafeChangedSector" exact="$ChangedSector"/>
 							<set_value name="$OldFaction" exact="event.param2.name"/>
 							<set_value name="$SafeOldFaction" exact="$OldFaction"/>
-							<set_value name="$Body" exact="'Dal fronte giunge notizia che %1 ha costretto %2 a ritirarsi completamente dal settore %3. La flotta di %1 parla di una vittoria netta; fonti di %2 hanno scelto di non commentare.'.[$SafeFaction, $SafeOldFaction, $SafeChangedSector]"/>
-							<set_value name="$ShortBody" exact="'presenza militare rafforzata'"/>
-							<set_value name="$Headline" exact="'%1 conquista il settore %2 ai danni di %3'.[$Faction, $ChangedSector, $OldFaction]" />
-							<set_value name="$TerritoryFooterHeadline" exact="'%1 conquista il settore %2 ai danni di %3'.[$Faction, $ChangedSector, $OldFaction]"/>
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+							<set_value name="$Body" exact="'Reports from the front indicate that %1 has forced %2 to withdraw from %3. The fleet of %1 describes a decisive victory; sources from %2 have declined to comment.'.[$SafeFaction, $SafeOldFaction, $SafeChangedSector]"/>
+							<set_value name="$ShortBody" exact="'military presence reinforced'"/>
+							<set_value name="$Headline" exact="'%1 takes sector %2 from %3'.[$Faction, $ChangedSector, $OldFaction]" />
+							<set_value name="$TerritoryFooterHeadline" exact="'%1 takes sector %2 from %3'.[$Faction, $ChangedSector, $OldFaction]"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $TerritoryFooterHeadline]" timeout="5s"/></do_if></do_if>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 							<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Territory]' + ' ' + 'GameAge=\'%1\' Event=\'TerritoryChange\' EventAction=\'Sector faction change\' Sector=\'%2\' PreviousFaction=\'%3\' NewFaction=\'%4\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $ChangedSector, $OldFaction, $Faction]"/>
@@ -1823,16 +1823,16 @@
 				</do_if>
 				<set_value name="$SafeFaction" exact="$Faction.knownname"/>
 				<set_value name="$SafeSector" exact="$Sector"/>
-				<set_value name="$Body" exact="'Riceviamo notizie che il quartier generale della %1 si e spostato, per cause ancora ignote. Le fonti dicono che %2 assumera il comando e riprendera le operazioni dalla stazione %3 nel settore %4. La sorte del precedente leader resta incerta.'.[$SafeFaction, $Rep, $HQ, $SafeSector]"/>
-				<set_value name="$ShortBody" exact="'nuova sede a %1'.[$SafeSector]"/>
-				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Affari Esteri\033X'" />
-				<set_value name="$CategoryLabel" exact="'Affari Esteri'"/>
+				<set_value name="$Body" exact="'Reports indicate that the headquarters of %1 has relocated for reasons not yet known. Sources say %2 will assume command and resume operations from station %3 in %4. The fate of the previous leader remains unclear.'.[$SafeFaction, $Rep, $HQ, $SafeSector]"/>
+				<set_value name="$ShortBody" exact="'new headquarters at %1'.[$SafeSector]"/>
+				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'" />
+				<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 				<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 				<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
-				<set_value name="$LiveBody" exact="'La regia passa a %1.'.[$HQ]"/>
-				<set_value name="$Headline" exact="'HQ di %1 trasferito'.[$Faction.knownname, $Rep, $Sector]" />
-				<set_value name="$HQFooterHeadline" exact="'HQ di %1 trasferito'.[$Faction.knownname, $Rep, $Sector]"/>
-				<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+				<set_value name="$LiveBody" exact="'Command passes to %1.'.[$HQ]"/>
+				<set_value name="$Headline" exact="'%1 headquarters relocated'.[$Faction.knownname, $Rep, $Sector]" />
+				<set_value name="$HQFooterHeadline" exact="'%1 headquarters relocated'.[$Faction.knownname, $Rep, $Sector]"/>
+				<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 				<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s\n%s'.[$FooterHeader, $HQFooterHeadline, $LiveBody]" timeout="5s"/></do_if></do_if>
 				<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
 				<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Faction]' + ' ' + 'GameAge=\'%1\' Event=\'HQChange\' EventAction=\'New HQ and faction representative\' Sector=\'%2\' Faction=\'%3\' Station=\'%4\' Rep=\'%5\' Logbook=\'True\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $Sector, $Faction, $HQ, $Rep]"/>
@@ -1867,18 +1867,18 @@
 						<param name="Sector" value="$Station.sector"/>
 						<param name="Faction" value="$Faction"/>
 					</run_actions>
-					<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Affari Centrali\033X'" />
-					<set_value name="$CategoryLabel" exact="'Affari Centrali'"/>
+					<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Domestic Affairs\033X'" />
+					<set_value name="$CategoryLabel" exact="'Domestic Affairs'"/>
 					<set_value name="$Body" exact="null"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 					<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 					<do_if value="this.$NotificationSituation">
-						<set_value name="$Headline" exact="'%2: %1 investe in nuovi impianti a %3'.[$Faction.knownname, $Sector, $Station.knownname]" />
-						<set_value name="$IndustrialFooterHeadline" exact="'%2: %1 investe in nuovi impianti a %3'.[$Faction.knownname, $Sector, $Station.knownname]"/>
+						<set_value name="$Headline" exact="'%2: %1 invests in new facilities at %3'.[$Faction.knownname, $Sector, $Station.knownname]" />
+						<set_value name="$IndustrialFooterHeadline" exact="'%2: %1 invests in new facilities at %3'.[$Faction.knownname, $Sector, $Station.knownname]"/>
 					</do_if>
 					<do_else>
-						<set_value name="$Headline" exact="'%2: %1 riavvia la produzione a %3'.[$Faction.knownname, $Sector, $Station.knownname]" />
-						<set_value name="$IndustrialFooterHeadline" exact="'%2: %1 riavvia la produzione a %3'.[$Faction.knownname, $Sector, $Station.knownname]"/>
+						<set_value name="$Headline" exact="'%2: %1 restarts production at %3'.[$Faction.knownname, $Sector, $Station.knownname]" />
+						<set_value name="$IndustrialFooterHeadline" exact="'%2: %1 restarts production at %3'.[$Faction.knownname, $Sector, $Station.knownname]"/>
 					</do_else>
 					<do_if value="not namespace.static.$GNNNewsState.$LastCleanup? or player.age gt namespace.static.$GNNNewsState.$LastCleanup + 30min">
 						<do_if value="namespace.static.$GNNNewsState.$LastByKey.keys.count">
@@ -1916,15 +1916,15 @@
 						</do_if>
 					<do_if value="$EmitNews">
 						<do_if value="this.$NotificationSituation">
-							<set_value name="$Body" exact="'Fonti locali riferiscono che %1 ha messo in funzione nuovi impianti alla stazione %3 nel settore %2. La mossa rafforza gli approvvigionamenti e segnala un clima piu vivace nel breve periodo.'.[$SafeFaction, $SafeSector, $Station.knownname]"/>
-							<set_value name="$ShortBody" exact="'impianti al lavoro a %1'.[$Station.knownname]"/>
+							<set_value name="$Body" exact="'Local sources report that %1 has brought new facilities online at station %3 in %2. The move strengthens supplies and suggests increased short-term activity.'.[$SafeFaction, $SafeSector, $Station.knownname]"/>
+							<set_value name="$ShortBody" exact="'facilities operational at %1'.[$Station.knownname]"/>
 						</do_if>
 						<do_else>
-							<set_value name="$Body" exact="'Le stazioni di %1 hanno riavviato gli impianti alla stazione %3 nel settore %2. Il flusso di merci verso i mercati locali torna piu regolare.'.[$SafeFaction, $SafeSector, $Station.knownname]"/>
-							<set_value name="$ShortBody" exact="'filiera in ripresa a %1'.[$Station.knownname]"/>
+							<set_value name="$Body" exact="'Stations belonging to %1 have restarted facilities at station %3 in %2. The flow of wares to local markets is becoming steadier.'.[$SafeFaction, $SafeSector, $Station.knownname]"/>
+							<set_value name="$ShortBody" exact="'supply chain recovering at %1'.[$Station.knownname]"/>
 						</do_else>
 						<do_if value="namespace.static.$GNNSettings.$LogbookMode != 'important' and namespace.static.$GNNSettings.$MarketMode == 'full'">
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Yoyunis Tertasobas Zusilas IV - mercati e industria. ' + $Body"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Yoyunis Tertasobas Zusilas IV, markets and industry. ' + $Body"/>
 						</do_if>
 						<set_value name="namespace.static.$GNNEditorialLastMarket" exact="player.age"/>
 						<set_value name="namespace.static.$GNNEditorialLastMarketType" exact="'industrial'"/>
@@ -1970,24 +1970,24 @@
 						<param name="Sector" value="$Station.sector"/>
 						<param name="Faction" value="$Faction"/>
 					</run_actions>
-					<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Affari Centrali\033X'" />
-					<set_value name="$CategoryLabel" exact="'Affari Centrali'"/>
+					<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Domestic Affairs\033X'" />
+					<set_value name="$CategoryLabel" exact="'Domestic Affairs'"/>
 					<set_value name="$Body" exact="null"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 					<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 					<set_value name="$SafeSector" exact="$Sector"/>
-					<set_value name="$LiveBody" exact="'A %1 si infittisce la rete difensiva.'.[$Sector]"/>
+					<set_value name="$LiveBody" exact="'The defence network in %1 is expanding.'.[$Sector]"/>
 					<do_if value="$Station.isdefencestation">
-						<set_value name="$Headline" exact="'%2: difese in rafforzamento'.[$Faction.knownname, $Sector]" />
-						<set_value name="$DefenceFooterHeadline" exact="'%1: difese in rafforzamento'.[$Faction.knownname, $Sector]"/>
+						<set_value name="$Headline" exact="'%2: defences being reinforced'.[$Faction.knownname, $Sector]" />
+						<set_value name="$DefenceFooterHeadline" exact="'%1: defences being reinforced'.[$Faction.knownname, $Sector]"/>
 					</do_if>
 					<do_elseif value="this.$NotificationSituation">
-						<set_value name="$Headline" exact="'%2: riarmo di %1'.[$Faction.knownname, $Sector]" />
-						<set_value name="$DefenceFooterHeadline" exact="'%1: riarmo di %2'.[$Faction.knownname, $Sector]"/>
+						<set_value name="$Headline" exact="'%2: %1 rearms'.[$Faction.knownname, $Sector]" />
+						<set_value name="$DefenceFooterHeadline" exact="'%1: %2 rearms'.[$Faction.knownname, $Sector]"/>
 					</do_elseif>
 					<do_else>
-						<set_value name="$Headline" exact="'%2: presenza navale in crescita'.[$Faction.knownname, $Sector]" />
-						<set_value name="$DefenceFooterHeadline" exact="'%1: presenza navale in crescita'.[$Faction.knownname, $Sector]"/>
+						<set_value name="$Headline" exact="'%2: naval presence growing'.[$Faction.knownname, $Sector]" />
+						<set_value name="$DefenceFooterHeadline" exact="'%1: naval presence growing'.[$Faction.knownname, $Sector]"/>
 					</do_else>
 					<do_if value="not namespace.static.$GNNNewsState.$LastCleanup? or player.age gt namespace.static.$GNNNewsState.$LastCleanup + 30min">
 						<do_if value="namespace.static.$GNNNewsState.$LastByKey.keys.count">
@@ -2025,19 +2025,19 @@
 						</do_if>
 					<do_if value="$EmitNews">
 						<do_if value="$Station.isdefencestation">
-							<set_value name="$Body" exact="'Le fonti di sicurezza riferiscono che %1 sta rafforzando le difese nel settore %2. Nuove installazioni e personale aggiuntivo rendono l'area piu difficile da colpire.'.[$SafeFaction, $SafeSector]"/>
-							<set_value name="$ShortBody" exact="'difese rafforzate'"/>
+							<set_value name="$Body" exact="'Security sources report that %1 is reinforcing defences in %2. New installations and additional personnel make the area more difficult to attack.'.[$SafeFaction, $SafeSector]"/>
+							<set_value name="$ShortBody" exact="'defences reinforced'"/>
 						</do_if>
 						<do_elseif value="this.$NotificationSituation">
-							<set_value name="$Body" exact="'Fonti vicine al fronte parlano di una rapida espansione dei cantieri di %1 nel settore %2. La mossa segnala prontezza operativa e una chiara preparazione a nuove ostilita.'.[$SafeFaction, $SafeSector]"/>
-							<set_value name="$ShortBody" exact="'cantieri navali in espansione'"/>
+							<set_value name="$Body" exact="'Sources close to the front report a rapid expansion of shipyards belonging to %1 in %2. The move suggests operational readiness and preparations for further hostilities.'.[$SafeFaction, $SafeSector]"/>
+							<set_value name="$ShortBody" exact="'shipyards expanding'"/>
 						</do_elseif>
 						<do_else>
-							<set_value name="$Body" exact="'Le nuove infrastrutture navali di %1 in %2 indicano una presenza piu robusta. Mercanti e capitani seguono con attenzione l'aumento del traffico verso i cantieri.'.[$SafeFaction, $SafeSector]"/>
-							<set_value name="$ShortBody" exact="'pattuglie rinforzate'"/>
+							<set_value name="$Body" exact="'New naval infrastructure belonging to %1 in %2 suggests a stronger presence. Traders and captains are monitoring increased traffic to the shipyards.'.[$SafeFaction, $SafeSector]"/>
+							<set_value name="$ShortBody" exact="'patrols reinforced'"/>
 						</do_else>
 						<do_if value="namespace.static.$GNNSettings.$LogbookMode != 'important' and namespace.static.$GNNSettings.$MarketMode == 'full'">
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Yoyunis Tertasobas Zusilas IV - infrastrutture e cantieri. ' + $Body"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Yoyunis Tertasobas Zusilas IV, infrastructure and shipyards. ' + $Body"/>
 						</do_if>
 						<set_value name="namespace.static.$GNNEditorialLastMarket" exact="player.age"/>
 						<set_value name="namespace.static.$GNNEditorialLastMarketType" exact="'infrastructure'"/>
@@ -2187,17 +2187,17 @@
 				<!-- NEW.3 Profilo organizzazione: cap-ship kill da parte del giocatore (M/L/XL) -->
 				<do_if value="namespace.static.$GNNSettings.$PlayerProfileMode != 'off' and $BattleKillerFaction == faction.player and (event.object.isclass.ship_m or event.object.isclass.ship_l or event.object.isclass.ship_xl)">
 					<set_value name="$PPKillOrgName" exact="faction.player.knownname"/>
-					<set_value name="$PPKillVictimName" exact="if event.object.knownname? then event.object.knownname else 'unita capitale'"/>
-					<set_value name="$PPKillVictimFaction" exact="if $BattleVictimFaction? and $BattleVictimFaction.knownname? then $BattleVictimFaction.knownname else 'fazione ostile'"/>
-					<set_value name="$PPKillSector" exact="if $BattleSector? and $BattleSector.knownname? then $BattleSector.knownname else 'settore non identificato'"/>
+					<set_value name="$PPKillVictimName" exact="if event.object.knownname? then event.object.knownname else 'capital ship'"/>
+					<set_value name="$PPKillVictimFaction" exact="if $BattleVictimFaction? and $BattleVictimFaction.knownname? then $BattleVictimFaction.knownname else 'hostile faction'"/>
+					<set_value name="$PPKillSector" exact="if $BattleSector? and $BattleSector.knownname? then $BattleSector.knownname else 'unidentified sector'"/>
 					<run_actions ref="GNN_PlayerProfile_Emit">
 						<param name="Topic" value="'capkill'"/>
-						<param name="Headline" value="'%1 al centro dello scontro a %2'.[$PPKillOrgName, $PPKillSector]"/>
-						<param name="Body" value="'Desk di Mek Kharn - sicurezza. Operatori indipendenti confermano: nello scontro a %1 unita di %2 hanno abbattuto la %3 di %4. La presenza dell organizzazione si conferma sui fronti caldi.'.[$PPKillSector, $PPKillOrgName, $PPKillVictimName, $PPKillVictimFaction]"/>
-						<param name="FooterShort" value="'%1: cap-ship abbattuta a %2'.[$PPKillOrgName, $PPKillSector]"/>
+						<param name="Headline" value="'%1 at the centre of fighting in %2'.[$PPKillOrgName, $PPKillSector]"/>
+						<param name="Body" value="'Mek Kharn, security. Independent operators report that units belonging to %2 destroyed %4 vessel %3 in %1. The organisation remains active on contested fronts.'.[$PPKillSector, $PPKillOrgName, $PPKillVictimName, $PPKillVictimFaction]"/>
+						<param name="FooterShort" value="'%1: capital ship destroyed in %2'.[$PPKillOrgName, $PPKillSector]"/>
 					</run_actions>
 					<!-- NEW.4 Lookback: registra la notizia nella cronologia del settore -->
-					<run_actions ref="GNN_SectorHistory_Append"><param name="Sector" value="$BattleSector"/><param name="Type" value="'capkill'"/><param name="Headline" value="'%1 al centro dello scontro a %2'.[$PPKillOrgName, $PPKillSector]"/><param name="ShortBody" value="'cap-ship %1 abbattuta'.[$PPKillVictimFaction]"/></run_actions>
+					<run_actions ref="GNN_SectorHistory_Append"><param name="Sector" value="$BattleSector"/><param name="Type" value="'capkill'"/><param name="Headline" value="'%1 at the centre of fighting in %2'.[$PPKillOrgName, $PPKillSector]"/><param name="ShortBody" value="'%1 capital ship destroyed'.[$PPKillVictimFaction]"/></run_actions>
 				</do_if>
 				<do_if value="not namespace.static.$BattleReports?">
 					<set_value name="namespace.static.$BattleReports" exact="table[]"/>
@@ -2380,9 +2380,9 @@
 				<set_value name="$BattleSectorUpper" exact="$BattleSector.knownname"/>
 				<set_value name="$BattleFactionAUpper" exact="$BattleFactionA.knownname"/>
 				<set_value name="$BattleFactionBUpper" exact="$BattleFactionB.knownname"/>
-				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Affari Esteri\033X'" />
-				<set_value name="$CategoryLabel" exact="'Affari Esteri'"/>
-				<set_value name="$Body" exact="'Aggiornamento in corso.'"/>
+				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'" />
+				<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
+				<set_value name="$Body" exact="'Update in progress.'"/>
 				<set_value name="$EmitNews" exact="false"/>
 				<set_value name="$BattleStoryType" exact="'battle_contact'"/>
 				<do_if value="$BattleScore ge namespace.static.$GNNSettings.$BattleEscalationScore">
@@ -2415,19 +2415,19 @@
 				<do_if value="$EmitNews">
 					<do_any>
 					<do_all weight="34">
-						<set_value name="$Headline" exact="'%1: primi contatti armati tra %2 e %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
-						<set_value name="$Body" exact="'Ricognizioni indipendenti confermano i primi contatti armati nel settore %1 tra %2 e %3. Il fronte resta mobile e le unita leggere stanno testando difese e tempi di risposta.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
-						<set_value name="$ShortBody" exact="'primi contatti armati'"/>
+						<set_value name="$Headline" exact="'%1: initial armed encounters between %2 and %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
+						<set_value name="$Body" exact="'Independent reconnaissance reports initial armed encounters in %1 between %2 and %3. The front remains mobile as light units test defences and response times.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
+						<set_value name="$ShortBody" exact="'initial armed encounters'"/>
 					</do_all>
 					<do_all weight="33">
-						<set_value name="$Headline" exact="'%1: convogli rallentati dagli scontri tra %2 e %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
-						<set_value name="$Body" exact="'Operatori cargo e capitani di linea segnalano code agli snodi di %1 mentre %2 e %3 si scambiano ingaggi ripetuti. Parte del traffico commerciale viene deviata su rotte piu lunghe per ridurre il rischio.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
-						<set_value name="$ShortBody" exact="'convogli rallentati'"/>
+						<set_value name="$Headline" exact="'%1: convoys delayed by fighting between %2 and %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
+						<set_value name="$Body" exact="'Freight operators and captains report congestion at transit hubs in %1 as %2 and %3 engage repeatedly. Some commercial traffic is taking longer routes to reduce risk.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
+						<set_value name="$ShortBody" exact="'convoys delayed'"/>
 					</do_all>
 					<do_all weight="33">
-						<set_value name="$Headline" exact="'%1: vigilanza istituzionale su %2 e %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
-						<set_value name="$Body" exact="'Le amministrazioni di settore trattano %1 come area a rischio dopo i nuovi contatti tra %2 e %3. Uffici traffico e pattuglie hanno emesso avvisi coordinati per limitare passaggi non essenziali.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
-						<set_value name="$ShortBody" exact="'vigilanza istituzionale'"/>
+						<set_value name="$Headline" exact="'%1: authorities monitor %2 and %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
+						<set_value name="$Body" exact="'Sector authorities consider %1 a high-risk area following renewed contacts between %2 and %3. Traffic control and patrols have issued coordinated advisories to limit non-essential transit.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
+						<set_value name="$ShortBody" exact="'authorities monitoring'"/>
 					</do_all>
 					</do_any>
 					<do_if value="namespace.static.$GNNSettings.$BattleTraceEnabled and (namespace.static.$GNNSettings.$DebugMode == 'battle' or namespace.static.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'OpenHeadline.SignalRender\' BattleKey=\'%1\' Score=\'%2\' StoryType=\'%3\''.[ $BattleKey, $BattleScore, $BattleStoryType ]"/></do_if>
@@ -2464,9 +2464,9 @@
 				<set_value name="$BattleSectorUpper" exact="$BattleSector.knownname"/>
 				<set_value name="$BattleFactionAUpper" exact="$BattleFactionA.knownname"/>
 				<set_value name="$BattleFactionBUpper" exact="$BattleFactionB.knownname"/>
-				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Affari Esteri\033X'" />
-				<set_value name="$CategoryLabel" exact="'Affari Esteri'"/>
-				<set_value name="$Body" exact="'Aggiornamento in corso.'"/>
+				<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'" />
+				<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
+				<set_value name="$Body" exact="'Update in progress.'"/>
 				<do_if value="not namespace.static.$GNNNewsState.$LastCleanup? or player.age gt namespace.static.$GNNNewsState.$LastCleanup + 30min">
 					<do_if value="namespace.static.$GNNNewsState.$LastByKey.keys.count">
 						<set_value name="$GNNNewsCleanupKeys" exact="namespace.static.$GNNNewsState.$LastByKey.keys.sorted"/>
@@ -2491,19 +2491,19 @@
 				<do_if value="$EmitNews">
 					<do_any>
 					<do_all weight="34">
-						<set_value name="$Headline" exact="'%1: battaglia aperta tra %2 e %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
-						<set_value name="$Body" exact="'Sensori di lungo raggio registrano fuoco pesante nel settore %1, con %2 e %3 ormai impegnate in uno scontro esteso. Le perdite aumentano e i passaggi civili vengono sospesi sulle tratte piu esposte.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
-						<set_value name="$ShortBody" exact="'fuoco pesante in corso'"/>
+						<set_value name="$Headline" exact="'%1: open battle between %2 and %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
+						<set_value name="$Body" exact="'Long-range sensors report heavy fire in %1, where %2 and %3 are engaged in extensive fighting. Losses are mounting and civilian traffic is being suspended on exposed routes.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
+						<set_value name="$ShortBody" exact="'heavy fire reported'"/>
 					</do_all>
 					<do_all weight="33">
-						<set_value name="$Headline" exact="'%1: logistica in crisi tra %2 e %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
-						<set_value name="$Body" exact="'Nodi cargo e depositi in %1 lavorano in emergenza mentre lo scontro tra %2 e %3 spezza le catene di rifornimento. Mercanti e comandanti riportano ritardi estesi su carburante, munizioni e componenti.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
-						<set_value name="$ShortBody" exact="'linee di rifornimento sotto stress'"/>
+						<set_value name="$Headline" exact="'%1: logistical crisis between %2 and %3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
+						<set_value name="$Body" exact="'Freight hubs and depots in %1 are operating under emergency conditions as fighting between %2 and %3 disrupts supply chains. Traders and commanders report substantial delays to fuel, ammunition and components.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
+						<set_value name="$ShortBody" exact="'supply lines under pressure'"/>
 					</do_all>
 					<do_all weight="33">
-						<set_value name="$Headline" exact="'%1: emergenza operativa per lo scontro %2-%3'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
-						<set_value name="$Body" exact="'Le autorita del settore %1 hanno alzato il livello di emergenza mentre %2 e %3 continuano a spingere rinforzi sul fronte. Corridoi controllati e priorita militari riducono l accesso al traffico non essenziale.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
-						<set_value name="$ShortBody" exact="'emergenza operativa dichiarata'"/>
+						<set_value name="$Headline" exact="'%1: operational emergency as %2-%3 fighting continues'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]" />
+						<set_value name="$Body" exact="'Authorities in %1 have raised the emergency level as %2 and %3 send reinforcements to the front. Controlled corridors and military priorities restrict non-essential traffic.'.[$BattleSectorUpper, $BattleFactionAUpper, $BattleFactionBUpper]"/>
+						<set_value name="$ShortBody" exact="'operational emergency declared'"/>
 					</do_all>
 					</do_any>
 					<do_if value="namespace.static.$GNNSettings.$BattleTraceEnabled and (namespace.static.$GNNSettings.$DebugMode == 'battle' or namespace.static.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'EscalationHeadline.SignalRender\' BattleKey=\'%1\' Score=\'%2\''.[ $BattleKey, $BattleScore ]"/></do_if>
@@ -2541,47 +2541,47 @@
 						<do_if value="not namespace.static.$GNNDeskByCategory?">
 							<set_value name="namespace.static.$GNNDeskByCategory" exact="table[]"/>
 						</do_if>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Affari Centrali'}" exact="'Yoyunis Tertasobas Zusilas IV'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Affari Esteri'}" exact="'Eron Alba'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Sicurezza'}" exact="'Mek Kharn'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Allerta Maree'}" exact="'Grim Reaper'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Domestic Affairs'}" exact="'Yoyunis Tertasobas Zusilas IV'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Foreign Affairs'}" exact="'Eron Alba'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Security'}" exact="'Mek Kharn'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Tide Alerts'}" exact="'Grim Reaper'"/>
 						<set_value name="namespace.static.$GNNDeskByCategory.{'Galaxy News Network'}" exact="'Uplink'"/>
 						<set_value name="namespace.static.$GNNDeskFallback" exact="null"/>
 						<do_if value="not $DWFactionOne? or not $DWFactionTwo? or not $DWFactionOne.knownname or not $DWFactionTwo.knownname or $DWNewRel == $DWOldRel">
 							<return/>
 						</do_if>
-						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Affari Esteri\033X'"/>
-						<set_value name="$CategoryLabel" exact="'Affari Esteri'"/>
+						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'"/>
+						<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 						<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 						<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 						<set_value name="$SafeFactionOne" exact="$DWFactionOne.knownname"/>
 						<set_value name="$SafeFactionTwo" exact="$DWFactionTwo.knownname"/>
-						<set_value name="$SafeFaction" exact="'%1 e %2'.[$SafeFactionOne, $SafeFactionTwo]"/>
+						<set_value name="$SafeFaction" exact="'%1 and %2'.[$SafeFactionOne, $SafeFactionTwo]"/>
 						<set_value name="$DWStoryKey" exact="null"/>
 						<set_value name="$DWStoryType" exact="null"/>
 						<do_if value="$DWOldRel gt -0.1 and $DWNewRel le -0.1">
 							<set_value name="$DWStoryType" exact="'war_open'"/>
 							<set_value name="$DWStoryKey" exact="'dw|war_open|%1|%2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$Headline" exact="'Guerra aperta tra %1 e %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$DWRelationFooterHeadline" exact="'Guerra aperta tra %1 e %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$ShortBody" exact="'soglia diplomatica superata'"/>
-							<set_value name="$Body" exact="'Le fonti diplomatiche confermano il superamento della soglia critica: la relazione tra %1 e %2 e scivolata in guerra aperta.'.[$SafeFactionOne, $SafeFactionTwo]"/>
+							<set_value name="$Headline" exact="'Open war between %1 and %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
+							<set_value name="$DWRelationFooterHeadline" exact="'Open war between %1 and %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
+							<set_value name="$ShortBody" exact="'diplomatic threshold crossed'"/>
+							<set_value name="$Body" exact="'Diplomatic sources report that the relationship between %1 and %2 has crossed the critical threshold into open war.'.[$SafeFactionOne, $SafeFactionTwo]"/>
 						</do_if>
 						<do_elseif value="$DWOldRel le -0.1 and $DWNewRel gt -0.1">
 							<set_value name="$DWStoryType" exact="'relation_restored'"/>
 							<set_value name="$DWStoryKey" exact="'dw|restored|%1|%2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$Headline" exact="'Relazioni ristabilite tra %1 e %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$DWRelationFooterHeadline" exact="'Relazioni ristabilite tra %1 e %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$ShortBody" exact="'tensione diplomatica in calo'"/>
-							<set_value name="$Body" exact="'Le fonti diplomatiche indicano un riavvicinamento sufficiente a riportare i rapporti tra %1 e %2 fuori dalla zona di guerra aperta.'.[$SafeFactionOne, $SafeFactionTwo]"/>
+							<set_value name="$Headline" exact="'Relations restored between %1 and %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
+							<set_value name="$DWRelationFooterHeadline" exact="'Relations restored between %1 and %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
+							<set_value name="$ShortBody" exact="'diplomatic tensions easing'"/>
+							<set_value name="$Body" exact="'Diplomatic sources report a rapprochement sufficient to bring relations between %1 and %2 out of open war.'.[$SafeFactionOne, $SafeFactionTwo]"/>
 						</do_elseif>
 						<do_elseif value="$DWOldRel gt -0.1 and $DWNewRel gt -0.1 and $DWNewRel lt $DWOldRel">
 							<set_value name="$DWStoryType" exact="'relation_worsen'"/>
 							<set_value name="$DWStoryKey" exact="'dw|worsen|%1|%2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$Headline" exact="'Relazioni in peggioramento tra %1 e %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$DWRelationFooterHeadline" exact="'Relazioni in peggioramento tra %1 e %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
-							<set_value name="$ShortBody" exact="'relazioni in deterioramento'"/>
-							<set_value name="$Body" exact="'La relazione tra %1 e %2 peggiora e il quadro diplomatico si fa piu fragile.'.[$SafeFactionOne, $SafeFactionTwo]"/>
+							<set_value name="$Headline" exact="'Relations deteriorate between %1 and %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
+							<set_value name="$DWRelationFooterHeadline" exact="'Relations deteriorate between %1 and %2'.[$DWFactionOne.knownname, $DWFactionTwo.knownname]"/>
+							<set_value name="$ShortBody" exact="'relations deteriorating'"/>
+							<set_value name="$Body" exact="'Relations between %1 and %2 are worsening, leaving the diplomatic situation increasingly fragile.'.[$SafeFactionOne, $SafeFactionTwo]"/>
 						</do_elseif>
 						<do_else>
 							<return/>
@@ -2602,7 +2602,7 @@
 						<do_if value="not namespace.static.$GNNNewsState.$LastByKey.{$DWStoryKey}? or player.age gt namespace.static.$GNNNewsState.$LastByKey.{$DWStoryKey} + 60min">
 							<set_value name="namespace.static.$GNNNewsState.$LastByKey.{$DWStoryKey}" exact="player.age"/>
 							<set_value name="namespace.static.$GNNNewsState.$Recent.{$DWStoryKey}" exact="player.age"/>
-							<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+							<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 							<set_value name="namespace.static.$GNNEditorialLastHighPriority" exact="player.age"/>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $DWRelationFooterHeadline]" timeout="5s"/></do_if></do_if>
 							<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
@@ -2633,14 +2633,14 @@
 						<do_if value="not namespace.static.$GNNDeskByCategory?">
 							<set_value name="namespace.static.$GNNDeskByCategory" exact="table[]"/>
 						</do_if>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Affari Centrali'}" exact="'Yoyunis Tertasobas Zusilas IV'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Affari Esteri'}" exact="'Eron Alba'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Sicurezza'}" exact="'Mek Kharn'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Allerta Maree'}" exact="'Grim Reaper'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Domestic Affairs'}" exact="'Yoyunis Tertasobas Zusilas IV'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Foreign Affairs'}" exact="'Eron Alba'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Security'}" exact="'Mek Kharn'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Tide Alerts'}" exact="'Grim Reaper'"/>
 						<set_value name="namespace.static.$GNNDeskByCategory.{'Galaxy News Network'}" exact="'Uplink'"/>
 						<set_value name="namespace.static.$GNNDeskFallback" exact="null"/>
-						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Affari Esteri\033X'"/>
-						<set_value name="$CategoryLabel" exact="'Affari Esteri'"/>
+						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'"/>
+						<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 						<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 						<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 						<do_if value="not namespace.static.$GNNNewsState.$LastCleanup? or player.age gt namespace.static.$GNNNewsState.$LastCleanup + 30min">
@@ -2693,19 +2693,19 @@
 														<do_if value="$DWPreviousScore lt 15 and $DWWarEntry.{5} ge 15">
 															<set_value name="$DWStoryType" exact="'offensive'"/>
 															<set_value name="$DWStoryKey" exact="'dw|offensive|%1'.[$DWWarPairKey]"/>
-															<set_value name="$Headline" exact="'Offensiva confermata tra %1 e %2'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
-															<set_value name="$DWStrategicFooterHeadline" exact="'Offensiva confermata tra %1 e %2'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
-															<set_value name="$ShortBody" exact="'offensiva confermata'"/>
-															<set_value name="$Body" exact="'Le fonti strategiche indicano una spinta offensiva ormai consolidata tra %1 e %2.'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
+															<set_value name="$Headline" exact="'Offensive confirmed between %1 and %2'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
+															<set_value name="$DWStrategicFooterHeadline" exact="'Offensive confirmed between %1 and %2'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
+															<set_value name="$ShortBody" exact="'offensive confirmed'"/>
+															<set_value name="$Body" exact="'Strategic sources indicate an established offensive between %1 and %2.'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
 															<set_value name="$DWStorySelected" exact="true"/>
 														</do_if>
 														<do_elseif value="$DWPreviousScore lt 6 and $DWWarEntry.{5} ge 6">
 															<set_value name="$DWStoryType" exact="'escalation'"/>
 															<set_value name="$DWStoryKey" exact="'dw|escalation|%1'.[$DWWarPairKey]"/>
-															<set_value name="$Headline" exact="'Escalation strategica tra %1 e %2'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
-															<set_value name="$DWStrategicFooterHeadline" exact="'Escalation strategica tra %1 e %2'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
-															<set_value name="$ShortBody" exact="'escalation strategica'"/>
-															<set_value name="$Body" exact="'Gli indicatori strategici segnalano una tensione ormai sostenuta tra %1 e %2.'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
+															<set_value name="$Headline" exact="'Strategic escalation between %1 and %2'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
+															<set_value name="$DWStrategicFooterHeadline" exact="'Strategic escalation between %1 and %2'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
+															<set_value name="$ShortBody" exact="'strategic escalation'"/>
+															<set_value name="$Body" exact="'Strategic indicators suggest sustained tensions between %1 and %2.'.[$DWWarPairTable.{$DWWarPairKeys.{1}}.knownname, $DWWarPairTable.{$DWWarPairKeys.{2}}.knownname]"/>
 															<set_value name="$DWStorySelected" exact="true"/>
 														</do_elseif>
 													</do_if>
@@ -2761,25 +2761,25 @@
 													<do_if value="$DWContestedIsUnstable">
 														<set_value name="$DWStoryType" exact="'frontline_instable'"/>
 														<set_value name="$DWStoryKey" exact="'dw|frontline|%1'.[$DWContestedSectorKey]"/>
-														<set_value name="$Headline" exact="'Linea del fronte instabile in %1'.[$DWContestedSector.knownname]"/>
-														<set_value name="$DWStrategicFooterHeadline" exact="'Linea del fronte instabile in %1'.[$DWContestedSector.knownname]"/>
-														<set_value name="$ShortBody" exact="'fronte instabile'"/>
+														<set_value name="$Headline" exact="'Unstable front line in %1'.[$DWContestedSector.knownname]"/>
+														<set_value name="$DWStrategicFooterHeadline" exact="'Unstable front line in %1'.[$DWContestedSector.knownname]"/>
+														<set_value name="$ShortBody" exact="'unstable front'"/>
 														<do_if value="$DWContestedFactionList.count gt 1">
-															<set_value name="$Headline" exact="'Linea del fronte instabile in %1'.[$DWContestedSector.knownname]"/>
-															<set_value name="$Body" exact="'Il settore %1 e conteso da %2 e %3 e la linea del fronte resta irregolare.'.[$DWContestedSector.knownname, $DWContestedFactionList.{1}.knownname, $DWContestedFactionList.{2}.knownname]"/>
+															<set_value name="$Headline" exact="'Unstable front line in %1'.[$DWContestedSector.knownname]"/>
+															<set_value name="$Body" exact="'Sector %1 is contested by %2 and %3, and the front line remains uneven.'.[$DWContestedSector.knownname, $DWContestedFactionList.{1}.knownname, $DWContestedFactionList.{2}.knownname]"/>
 														</do_if>
 												<do_else>
-													<set_value name="$Body" exact="'Il settore %1 e sotto pressione e la linea del fronte resta irregolare.'.[$DWContestedSector.knownname]"/>
+													<set_value name="$Body" exact="'Sector %1 is under pressure and the front line remains uneven.'.[$DWContestedSector.knownname]"/>
 												</do_else>
 												<set_value name="$DWStorySelected" exact="true"/>
 											</do_if>
 													<do_else>
 														<set_value name="$DWStoryType" exact="'sector_contested'"/>
 														<set_value name="$DWStoryKey" exact="'dw|contested|%1'.[$DWContestedSectorKey]"/>
-														<set_value name="$Headline" exact="'Settore conteso: %1'.[$DWContestedSector.knownname]"/>
-														<set_value name="$DWStrategicFooterHeadline" exact="'Settore conteso: %1'.[$DWContestedSector.knownname]"/>
-														<set_value name="$ShortBody" exact="'settore conteso'"/>
-														<set_value name="$Body" exact="'Il settore %1 e entrato nella lista dei punti contesi seguiti dal desk esteri.'.[$DWContestedSector.knownname]"/>
+														<set_value name="$Headline" exact="'Contested sector: %1'.[$DWContestedSector.knownname]"/>
+														<set_value name="$DWStrategicFooterHeadline" exact="'Contested sector: %1'.[$DWContestedSector.knownname]"/>
+														<set_value name="$ShortBody" exact="'contested sector'"/>
+														<set_value name="$Body" exact="'Sector %1 has joined the list of contested locations monitored by the foreign affairs desk.'.[$DWContestedSector.knownname]"/>
 														<set_value name="$DWStorySelected" exact="true"/>
 													</do_else>
 										</do_if>
@@ -2875,30 +2875,30 @@
 										<set_value name="$DWStoryKey" exact="'dw|balance|%1|%2'.[$DWBestGainFaction, $DWBestLossFaction]"/>
 										<set_value name="$SafeDWBestGainFaction" exact="$DWBestGainFaction"/>
 										<set_value name="$SafeDWBestLossFaction" exact="$DWBestLossFaction"/>
-										<set_value name="$Headline" exact="'Equilibrio strategico in movimento tra %1 e %2'.[$DWBestGainFaction, $DWBestLossFaction]"/>
-										<set_value name="$DWStrategicFooterHeadline" exact="'Equilibrio strategico in movimento tra %1 e %2'.[$DWBestGainFaction, $DWBestLossFaction]"/>
-										<set_value name="$ShortBody" exact="'equilibrio strategico in movimento'"/>
-										<set_value name="$Body" exact="'Le mappe strategiche segnalano un guadagno di profondita per %1 e un arretramento per %2.'.[$DWBestGainFaction, $DWBestLossFaction]"/>
+										<set_value name="$Headline" exact="'Strategic balance shifts between %1 and %2'.[$DWBestGainFaction, $DWBestLossFaction]"/>
+										<set_value name="$DWStrategicFooterHeadline" exact="'Strategic balance shifts between %1 and %2'.[$DWBestGainFaction, $DWBestLossFaction]"/>
+										<set_value name="$ShortBody" exact="'strategic balance shifting'"/>
+										<set_value name="$Body" exact="'Strategic maps indicate greater depth for %1 and a retreat by %2.'.[$DWBestGainFaction, $DWBestLossFaction]"/>
 										<set_value name="$DWStorySelected" exact="true"/>
 									</do_if>
 									<do_elseif value="$DWBestGainDelta ge 2 and $DWBestGainFaction">
 										<set_value name="$DWStoryType" exact="'balance_gain'"/>
 										<set_value name="$DWStoryKey" exact="'dw|balancegain|%1'.[$DWBestGainFaction]"/>
 										<set_value name="$SafeDWBestGainFaction" exact="$DWBestGainFaction"/>
-										<set_value name="$Headline" exact="'%1 rafforza il proprio equilibrio strategico'.[$DWBestGainFaction]"/>
-										<set_value name="$DWStrategicFooterHeadline" exact="'%1 rafforza il proprio equilibrio strategico'.[$DWBestGainFaction]"/>
-										<set_value name="$ShortBody" exact="'equilibrio strategico rafforzato'"/>
-										<set_value name="$Body" exact="'Le mappe strategiche indicano un rafforzamento della presenza di %1 nei settori chiave.'.[$DWBestGainFaction]"/>
+										<set_value name="$Headline" exact="'%1 strengthens its strategic position'.[$DWBestGainFaction]"/>
+										<set_value name="$DWStrategicFooterHeadline" exact="'%1 strengthens its strategic position'.[$DWBestGainFaction]"/>
+										<set_value name="$ShortBody" exact="'strategic position strengthened'"/>
+										<set_value name="$Body" exact="'Strategic maps indicate a stronger presence for %1 in key sectors.'.[$DWBestGainFaction]"/>
 										<set_value name="$DWStorySelected" exact="true"/>
 									</do_elseif>
 									<do_elseif value="$DWBestLossDelta le -2 and $DWBestLossFaction">
 										<set_value name="$DWStoryType" exact="'balance_loss'"/>
 										<set_value name="$DWStoryKey" exact="'dw|balanceloss|%1'.[$DWBestLossFaction]"/>
 										<set_value name="$SafeDWBestLossFaction" exact="$DWBestLossFaction"/>
-										<set_value name="$Headline" exact="'%1 perde profondita strategica'.[$DWBestLossFaction]"/>
-										<set_value name="$DWStrategicFooterHeadline" exact="'%1 perde profondita strategica'.[$DWBestLossFaction]"/>
-										<set_value name="$ShortBody" exact="'equilibrio strategico indebolito'"/>
-										<set_value name="$Body" exact="'Le mappe strategiche indicano un arretramento di %1 nei settori chiave.'.[$DWBestLossFaction]"/>
+										<set_value name="$Headline" exact="'%1 loses strategic depth'.[$DWBestLossFaction]"/>
+										<set_value name="$DWStrategicFooterHeadline" exact="'%1 loses strategic depth'.[$DWBestLossFaction]"/>
+										<set_value name="$ShortBody" exact="'strategic position weakened'"/>
+										<set_value name="$Body" exact="'Strategic maps indicate a retreat by %1 in key sectors.'.[$DWBestLossFaction]"/>
 										<set_value name="$DWStorySelected" exact="true"/>
 									</do_elseif>
 								</do_if>
@@ -2917,7 +2917,7 @@
 							<do_if value="not namespace.static.$GNNNewsState.$LastByKey.{$DWStoryKey}? or player.age gt namespace.static.$GNNNewsState.$LastByKey.{$DWStoryKey} + 60min">
 								<set_value name="namespace.static.$GNNNewsState.$LastByKey.{$DWStoryKey}" exact="player.age"/>
 								<set_value name="namespace.static.$GNNNewsState.$Recent.{$DWStoryKey}" exact="player.age"/>
-								<write_to_logbook category="tips" title="$Headline" text="'Desk di Eron Alba - politica e diplomazia. ' + $Body"/>
+								<write_to_logbook category="tips" title="$Headline" text="'Eron Alba, politics and diplomacy. ' + $Body"/>
 								<set_value name="namespace.static.$GNNEditorialLastHighPriority" exact="player.age"/>
 								<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $DWStrategicFooterHeadline]" timeout="5s"/></do_if></do_if>
 								<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
@@ -2966,14 +2966,14 @@
 						<do_if value="not namespace.static.$GNNDeskByCategory?">
 							<set_value name="namespace.static.$GNNDeskByCategory" exact="table[]"/>
 						</do_if>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Affari Centrali'}" exact="'Yoyunis Tertasobas Zusilas IV'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Affari Esteri'}" exact="'Eron Alba'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Sicurezza'}" exact="'Mek Kharn'"/>
-						<set_value name="namespace.static.$GNNDeskByCategory.{'Allerta Maree'}" exact="'Grim Reaper'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Domestic Affairs'}" exact="'Yoyunis Tertasobas Zusilas IV'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Foreign Affairs'}" exact="'Eron Alba'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Security'}" exact="'Mek Kharn'"/>
+						<set_value name="namespace.static.$GNNDeskByCategory.{'Tide Alerts'}" exact="'Grim Reaper'"/>
 						<set_value name="namespace.static.$GNNDeskByCategory.{'Galaxy News Network'}" exact="'Uplink'"/>
 						<set_value name="namespace.static.$GNNDeskFallback" exact="null"/>
-						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Affari Esteri\033X'"/>
-						<set_value name="$CategoryLabel" exact="'Affari Esteri'"/>
+						<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'"/>
+						<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 						<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 						<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 						<do_if value="not namespace.static.$GNNNewsState.$LastCleanup? or player.age gt namespace.static.$GNNNewsState.$LastCleanup + 30min">
@@ -3117,7 +3117,7 @@
 														<set_value name="$DWHistoryOutcomeWinnerSafe" exact="null"/>
 														<set_value name="$DWHistoryOutcomeLoserSafe" exact="null"/>
 														<set_value name="$DWHistoryOutcomeStyleRank" exact="0"/>
-														<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Stallo strategico'"/>
+														<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Strategic stalemate'"/>
 														<set_value name="$DWHistoryOutcomeWinnerShare" exact="0"/>
 														<do_if value="$DWHistoryLocFatigue.{1} lt $DWHistoryLocFatigue.{2}">
 															<set_value name="$DWHistoryOutcomeWinner" exact="$DWHistoryFacOne"/>
@@ -3142,40 +3142,40 @@
 															<set_value name="$DWHistoryOutcomeWinnerShare" exact="((($DWHistoryOutcomeWinnerKills)f / ($DWHistoryTotalKills)f) * 100.0)i"/>
 															<do_if value="$DWHistoryOutcomeWinnerShare ge 75">
 																<set_value name="$DWHistoryOutcomeStyleRank" exact="4"/>
-																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Vittoria decisiva'"/>
+																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Decisive victory'"/>
 															</do_if>
 															<do_elseif value="$DWHistoryOutcomeWinnerShare gt 55">
 																<set_value name="$DWHistoryOutcomeStyleRank" exact="3"/>
-																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Vittoria sofferta'"/>
+																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Hard-fought victory'"/>
 															</do_elseif>
 															<do_elseif value="$DWHistoryOutcomeWinnerShare gt 45">
 																<set_value name="$DWHistoryOutcomeStyleRank" exact="2"/>
-																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Vittoria bilanciata'"/>
+																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Balanced victory'"/>
 															</do_elseif>
 															<do_elseif value="$DWHistoryOutcomeWinnerShare ge 25">
 																<set_value name="$DWHistoryOutcomeStyleRank" exact="1"/>
-																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Vittoria di misura'"/>
+																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Narrow victory'"/>
 															</do_elseif>
 															<do_else>
 																<set_value name="$DWHistoryOutcomeStyleRank" exact="0"/>
-																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Vittoria costosa'"/>
+																<set_value name="$DWHistoryOutcomeStyleLabel" exact="'Costly victory'"/>
 															</do_else>
 														</do_if>
 														<do_if value="$DWHistoryOutcomeWinner?">
-															<set_value name="$DWHistoryPairHeadline" exact="'%1 di %2 su %3'.[$DWHistoryOutcomeStyleLabel, $DWHistoryOutcomeWinner.knownname, $DWHistoryOutcomeLoser.knownname]"/>
-															<set_value name="$DWHistoryPairFooterHeadline" exact="'%1 di %2 su %3'.[$DWHistoryOutcomeStyleLabel, $DWHistoryOutcomeWinner.knownname, $DWHistoryOutcomeLoser.knownname]"/>
-															<set_value name="$DWHistoryPairShortBody" exact="'esito finale'"/>
-															<set_value name="$DWHistoryPairBody" exact="'Il bilancio storico chiude il conflitto tra %1 e %2 con %3. Fatica, indice strategico e perdite convergono su un esito ormai definito.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname, $DWHistoryOutcomeStyleLabel]"/>
+															<set_value name="$DWHistoryPairHeadline" exact="'%1 for %2 over %3'.[$DWHistoryOutcomeStyleLabel, $DWHistoryOutcomeWinner.knownname, $DWHistoryOutcomeLoser.knownname]"/>
+															<set_value name="$DWHistoryPairFooterHeadline" exact="'%1 for %2 over %3'.[$DWHistoryOutcomeStyleLabel, $DWHistoryOutcomeWinner.knownname, $DWHistoryOutcomeLoser.knownname]"/>
+															<set_value name="$DWHistoryPairShortBody" exact="'final outcome'"/>
+															<set_value name="$DWHistoryPairBody" exact="'The historical assessment concludes the conflict between %1 and %2 with %3. Fatigue, strategic score and losses point to a defined outcome.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname, $DWHistoryOutcomeStyleLabel]"/>
 															<set_value name="$DWHistoryPairStoryType" exact="'war_outcome'"/>
 															<set_value name="$DWHistoryPairPriority" exact="100"/>
 															<set_value name="$DWHistoryPairStoryKey" exact="'dwh|outcome|%1|%2|%3'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname, $DWHistoryWarStartTime]"/>
 															<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 														</do_if>
 														<do_else>
-															<set_value name="$DWHistoryPairHeadline" exact="'Stallo strategico tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-															<set_value name="$DWHistoryPairFooterHeadline" exact="'Stallo strategico tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-															<set_value name="$DWHistoryPairShortBody" exact="'stallo strategico'"/>
-															<set_value name="$DWHistoryPairBody" exact="'Il bilancio storico non assegna un vincitore chiaro: il conflitto tra %1 e %2 resta in equilibrio, con fatica e perdite che si annullano a vicenda.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+															<set_value name="$DWHistoryPairHeadline" exact="'Strategic stalemate between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+															<set_value name="$DWHistoryPairFooterHeadline" exact="'Strategic stalemate between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+															<set_value name="$DWHistoryPairShortBody" exact="'strategic stalemate'"/>
+															<set_value name="$DWHistoryPairBody" exact="'The historical assessment identifies no clear victor: the conflict between %1 and %2 remains balanced, with comparable fatigue and losses.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 															<set_value name="$DWHistoryPairStoryType" exact="'war_outcome'"/>
 															<set_value name="$DWHistoryPairPriority" exact="100"/>
 															<set_value name="$DWHistoryPairStoryKey" exact="'dwh|outcome|%1|%2|%3'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname, $DWHistoryWarStartTime]"/>
@@ -3183,130 +3183,130 @@
 														</do_else>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalStationKills ge 1 and $DWHistoryPrevTotalStationKills lt 1">
-														<set_value name="$DWHistoryPairHeadline" exact="'Stazioni colpite nel conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Stazioni colpite nel conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'stazioni colpite'"/>
-														<set_value name="$DWHistoryPairBody" exact="'Il bilancio del conflitto registra il primo colpo alle infrastrutture. Quando una stazione cade, il fronte smette di restare confinato alle sole flotte da guerra.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Stations hit in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Stations hit in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'stations hit'"/>
+														<set_value name="$DWHistoryPairBody" exact="'The conflict record identifies the first loss of infrastructure. Fighting is no longer confined to military fleets.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'station_losses'"/>
 														<set_value name="$DWHistoryPairPriority" exact="90"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|station|%1|%2|%3'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname, $DWHistoryTotalStationKills]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalCivKills ge 20 and $DWHistoryPrevTotalCivKills lt 20">
-														<set_value name="$DWHistoryPairHeadline" exact="'Guerra ad alto costo civile tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Guerra ad alto costo civile tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'costo civile alto'"/>
-														<set_value name="$DWHistoryPairBody" exact="'Le perdite civili hanno superato una soglia ormai politicamente sensibile. La guerra non resta piu confinata al fronte militare.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Heavy civilian cost in war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Heavy civilian cost in war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'heavy civilian cost'"/>
+														<set_value name="$DWHistoryPairBody" exact="'Civilian losses have crossed a politically sensitive threshold. The war is no longer confined to the military front.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'civilian_cost'"/>
 														<set_value name="$DWHistoryPairPriority" exact="80"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|civilian|%1|%2|20'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalCivKills ge 10 and $DWHistoryPrevTotalCivKills lt 10">
-														<set_value name="$DWHistoryPairHeadline" exact="'Guerra ad alto costo civile tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Guerra ad alto costo civile tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'costo civile alto'"/>
-														<set_value name="$DWHistoryPairBody" exact="'Le perdite civili hanno raggiunto un livello che cambia la lettura del conflitto. La pressione sulla popolazione e sulle rotte civili e ormai visibile.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Heavy civilian cost in war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Heavy civilian cost in war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'heavy civilian cost'"/>
+														<set_value name="$DWHistoryPairBody" exact="'Civilian losses have reached a level that changes the assessment of the conflict. Pressure on the population and civilian routes is becoming apparent.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'civilian_cost'"/>
 														<set_value name="$DWHistoryPairPriority" exact="80"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|civilian|%1|%2|10'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalMilKills ge 30 and $DWHistoryPrevTotalMilKills lt 30">
-														<set_value name="$DWHistoryPairHeadline" exact="'Perdite militari pesanti nel conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Perdite militari pesanti nel conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'perdite militari pesanti'"/>
-														<set_value name="$DWHistoryPairBody" exact="'Le statistiche di guerra parlano di un fronte sotto forte pressione: le perdite militari toccano ormai anche unita di classe maggiore.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Heavy military losses in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Heavy military losses in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'heavy military losses'"/>
+														<set_value name="$DWHistoryPairBody" exact="'War statistics indicate a front under significant pressure: military losses now include larger vessels.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'military_losses'"/>
 														<set_value name="$DWHistoryPairPriority" exact="70"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|military|%1|%2|30'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryTotalMilKills ge 15 and $DWHistoryPrevTotalMilKills lt 15">
-														<set_value name="$DWHistoryPairHeadline" exact="'Perdite militari pesanti nel conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Perdite militari pesanti nel conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'perdite militari pesanti'"/>
-														<set_value name="$DWHistoryPairBody" exact="'Le statistiche di guerra mostrano un logoramento serio delle forze da combattimento. Le flotte militari iniziano a pagare un prezzo sempre piu alto.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Heavy military losses in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Heavy military losses in conflict between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'heavy military losses'"/>
+														<set_value name="$DWHistoryPairBody" exact="'War statistics indicate serious attrition among combat forces. Military fleets are paying an increasingly high price.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'military_losses'"/>
 														<set_value name="$DWHistoryPairPriority" exact="70"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|military|%1|%2|15'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryFatigueMax ge 90 and $DWHistoryPrevFatigueMax lt 90">
-														<set_value name="$DWHistoryPairHeadline" exact="'Fronte logorato tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Fronte logorato tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'fronte logorato'"/>
-														<set_value name="$DWHistoryPairBody" exact="'La fatica operativa ha superato la soglia critica: gli indicatori leggono un fronte ormai esausto e sempre meno capace di sostenere nuove offensive.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Front exhausted between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Front exhausted between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'exhausted front'"/>
+														<set_value name="$DWHistoryPairBody" exact="'Operational fatigue has crossed the critical threshold: indicators suggest an exhausted front with diminishing capacity for further offensives.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'fatigue_high'"/>
 														<set_value name="$DWHistoryPairPriority" exact="60"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|fatigue|%1|%2|90'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryFatigueMax ge 75 and $DWHistoryPrevFatigueMax lt 75">
-														<set_value name="$DWHistoryPairHeadline" exact="'Fronte logorato tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Fronte logorato tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'fronte logorato'"/>
-														<set_value name="$DWHistoryPairBody" exact="'La fatica operativa sta diventando un fattore strategico. Il fronte si consuma e la capacita di reggere il ritmo delle ostilita si riduce.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Front exhausted between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Front exhausted between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'exhausted front'"/>
+														<set_value name="$DWHistoryPairBody" exact="'Operational fatigue is becoming a strategic factor. The front is wearing down and its ability to sustain hostilities is declining.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'fatigue_high'"/>
 														<set_value name="$DWHistoryPairPriority" exact="60"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|fatigue|%1|%2|75'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryStageRank ge 3 and $DWHistoryPrevStageRank lt 3">
-														<set_value name="$DWHistoryPairHeadline" exact="'Escalation del conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Escalation del conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'escalation del conflitto'"/>
-														<set_value name="$DWHistoryPairBody" exact="'Le statistiche di guerra segnalano il passaggio a una guerra su larga scala: il conflitto ha superato la fase di campagna e diventa un problema strategico pieno.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Conflict escalates between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Conflict escalates between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'conflict escalation'"/>
+														<set_value name="$DWHistoryPairBody" exact="'War statistics indicate a transition to large-scale warfare: the conflict has moved beyond a campaign into a major strategic concern.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'escalation'"/>
 														<set_value name="$DWHistoryPairPriority" exact="50"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|stage|%1|%2|3'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryStageRank ge 2 and $DWHistoryPrevStageRank lt 2">
-														<set_value name="$DWHistoryPairHeadline" exact="'Escalation del conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Escalation del conflitto tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'escalation del conflitto'"/>
-														<set_value name="$DWHistoryPairBody" exact="'La lettura storica del conflitto indica una campagna militare ormai aperta. Il bilancio delle perdite e l indice strategico indicano un fronte piu ampio e piu duro.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Conflict escalates between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Conflict escalates between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'conflict escalation'"/>
+														<set_value name="$DWHistoryPairBody" exact="'The historical assessment indicates an active military campaign. Losses and strategic score point to a wider and more intense front.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'escalation'"/>
 														<set_value name="$DWHistoryPairPriority" exact="50"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|stage|%1|%2|2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryScoreGap ge 50 and $DWHistoryPrevScoreGap lt 50">
-														<set_value name="$DWHistoryPairHeadline" exact="'Vantaggio strategico in movimento tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Vantaggio strategico in movimento tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'vantaggio strategico sbilanciato'"/>
-														<set_value name="$DWHistoryPairBody" exact="'L indice strategico assegna ora un vantaggio di %1 punti a %2. Gli indicatori leggono un fronte che si sta inclinando in modo netto.'.[$DWHistoryScoreGap, $DWHistoryScoreLeaderName]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'uneven strategic advantage'"/>
+														<set_value name="$DWHistoryPairBody" exact="'The strategic score now gives a %1-point advantage to %2. Indicators suggest a pronounced shift in the balance of the front.'.[$DWHistoryScoreGap, $DWHistoryScoreLeaderName]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'score_shift'"/>
 														<set_value name="$DWHistoryPairPriority" exact="40"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|score|%1|%2|50'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryScoreGap ge 25 and $DWHistoryPrevScoreGap lt 25">
-														<set_value name="$DWHistoryPairHeadline" exact="'Vantaggio strategico in movimento tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Vantaggio strategico in movimento tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'vantaggio strategico sbilanciato'"/>
-														<set_value name="$DWHistoryPairBody" exact="'L indice strategico assegna ora un vantaggio di %1 punti a %2. Il fronte strategico sta prendendo una direzione piu chiara.'.[$DWHistoryScoreGap, $DWHistoryScoreLeaderName]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'uneven strategic advantage'"/>
+														<set_value name="$DWHistoryPairBody" exact="'The strategic score now gives a %1-point advantage to %2. The front is taking a clearer direction.'.[$DWHistoryScoreGap, $DWHistoryScoreLeaderName]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'score_shift'"/>
 														<set_value name="$DWHistoryPairPriority" exact="40"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|score|%1|%2|25'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryScoreGap ge 10 and $DWHistoryPrevScoreGap lt 10">
-														<set_value name="$DWHistoryPairHeadline" exact="'Vantaggio strategico in movimento tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Vantaggio strategico in movimento tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'vantaggio strategico sbilanciato'"/>
-														<set_value name="$DWHistoryPairBody" exact="'L indice strategico assegna un primo vantaggio a %1, mentre %2 prova a non perdere contatto sul piano strategico.'.[$DWHistoryScoreLeaderName, $DWHistoryScoreTrailerName]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Strategic advantage shifts between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'uneven strategic advantage'"/>
+														<set_value name="$DWHistoryPairBody" exact="'The strategic score gives an initial advantage to %1, while %2 tries to remain competitive.'.[$DWHistoryScoreLeaderName, $DWHistoryScoreTrailerName]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'score_shift'"/>
 														<set_value name="$DWHistoryPairPriority" exact="40"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|score|%1|%2|10'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStorySelected" exact="true"/>
 													</do_if>
 													<do_if value="not $DWHistoryPairStorySelected and $DWHistoryStageRank == 1 and $DWHistoryPrevStageRank lt 1">
-														<set_value name="$DWHistoryPairHeadline" exact="'Guerra a bassa intensita tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairFooterHeadline" exact="'Guerra a bassa intensita tra %1 e %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
-														<set_value name="$DWHistoryPairShortBody" exact="'bassa intensita'"/>
-														<set_value name="$DWHistoryPairBody" exact="'La lettura storica descrive un conflitto ancora contenuto. Il bilancio delle perdite resta limitato e la pressione strategica non ha ancora superato la soglia di escalation.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairHeadline" exact="'Low-intensity war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairFooterHeadline" exact="'Low-intensity war between %1 and %2'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
+														<set_value name="$DWHistoryPairShortBody" exact="'low intensity'"/>
+														<set_value name="$DWHistoryPairBody" exact="'The historical assessment describes a contained conflict. Losses remain limited and strategic pressure has not crossed the escalation threshold.'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
 														<set_value name="$DWHistoryPairStoryType" exact="'low_intensity'"/>
 														<set_value name="$DWHistoryPairPriority" exact="20"/>
 														<set_value name="$DWHistoryPairStoryKey" exact="'dwh|stage|%1|%2|1'.[$DWHistoryFacOne.knownname, $DWHistoryFacTwo.knownname]"/>
@@ -3364,7 +3364,7 @@
 							<do_if value="not namespace.static.$GNNNewsState.$LastByKey.{$DWHistoryBestStoryKey}? or player.age gt namespace.static.$GNNNewsState.$LastByKey.{$DWHistoryBestStoryKey} + 60min">
 								<set_value name="namespace.static.$GNNNewsState.$LastByKey.{$DWHistoryBestStoryKey}" exact="player.age"/>
 								<set_value name="namespace.static.$GNNNewsState.$Recent.{$DWHistoryBestStoryKey}" exact="player.age"/>
-								<write_to_logbook category="tips" title="$DWHistoryBestHeadline" text="'Desk di Eron Alba - politica e diplomazia. ' + $DWHistoryBestBody"/>
+								<write_to_logbook category="tips" title="$DWHistoryBestHeadline" text="'Eron Alba, politics and diplomacy. ' + $DWHistoryBestBody"/>
 								<set_value name="namespace.static.$GNNEditorialLastHighPriority" exact="player.age"/>
 								<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $DWHistoryBestFooterHeadline]" timeout="5s"/></do_if></do_if>
 								<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
@@ -3396,39 +3396,39 @@
 				<set_value name="$SafeFactionB" exact="$FactionB"/>
 				<do_if value="$Type != null and $Sector != null and $FactionA != null and $FactionB != null">
 					<do_if value="namespace.static.$GNNSettings.$BattleTraceEnabled and (namespace.static.$GNNSettings.$DebugMode == 'battle' or namespace.static.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'X4Native_Battle_Logbook_Render.Entry\' Type=\'%1\' Sector=\'%2\' FactionA=\'%3\' FactionB=\'%4\' Severity=\'%5\''.[ $Type, $Sector, $FactionA, $FactionB, $Severity ]"/></do_if>
-					<set_value name="$Ticker" exact="'\033#azure_weak_glow#Affari Esteri\033X'"/>
-					<set_value name="$CategoryLabel" exact="'Affari Esteri'"/>
+					<set_value name="$Ticker" exact="'\033#azure_weak_glow#Foreign Affairs\033X'"/>
+					<set_value name="$CategoryLabel" exact="'Foreign Affairs'"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
-					<set_value name="$Headline" exact="'Scontri segnalati in %1'.[$Sector]"/>
-					<set_value name="$ShortBody" exact="'fronte attivo'"/>
-					<set_value name="$Body" exact="'Le ricognizioni confermano combattimenti tra %1 e %2 nel settore %3.'.[$FactionA, $FactionB, $Sector]"/>
+					<set_value name="$Headline" exact="'Fighting reported in %1'.[$Sector]"/>
+					<set_value name="$ShortBody" exact="'active front'"/>
+					<set_value name="$Body" exact="'Reconnaissance reports fighting between %1 and %2 in %3.'.[$FactionA, $FactionB, $Sector]"/>
 					<do_if value="$Type == 'battle_contact'">
-						<set_value name="$Headline" exact="'%1: contatti ostili tra %2 e %3'.[$Sector, $FactionA, $FactionB]"/>
-						<set_value name="$ShortBody" exact="'tensione armata'"/>
-						<set_value name="$Body" exact="'Fonti locali riferiscono contatti ostili nel settore %1 tra %2 e %3. Le pattuglie mantengono distanza e il traffico civile segue rotte prudenziali.'.[$Sector, $FactionA, $FactionB]"/>
+						<set_value name="$Headline" exact="'%1: hostile contacts between %2 and %3'.[$Sector, $FactionA, $FactionB]"/>
+						<set_value name="$ShortBody" exact="'armed tensions'"/>
+						<set_value name="$Body" exact="'Local sources report hostile contacts in %1 between %2 and %3. Patrols are keeping their distance and civilian traffic is taking precautionary routes.'.[$Sector, $FactionA, $FactionB]"/>
 					</do_if>
 					<do_elseif value="$Type == 'battle_skirmish'">
-						<set_value name="$Headline" exact="'%1: scontri in corso tra %2 e %3'.[$Sector, $FactionA, $FactionB]"/>
-						<set_value name="$ShortBody" exact="'scontri in corso'"/>
-						<set_value name="$Body" exact="'Le ricognizioni confermano scontri in corso nel settore %1 tra %2 e %3. L intensita rimane alta e le rotte commerciali sono sotto osservazione.'.[$Sector, $FactionA, $FactionB]"/>
+						<set_value name="$Headline" exact="'%1: fighting between %2 and %3'.[$Sector, $FactionA, $FactionB]"/>
+						<set_value name="$ShortBody" exact="'fighting ongoing'"/>
+						<set_value name="$Body" exact="'Reconnaissance reports ongoing fighting in %1 between %2 and %3. Intensity remains high and trade routes are under observation.'.[$Sector, $FactionA, $FactionB]"/>
 					</do_elseif>
 					<do_elseif value="$Type == 'battle_open'">
-						<set_value name="$Headline" exact="'%1: battaglia aperta tra %2 e %3'.[$Sector, $FactionA, $FactionB]"/>
-						<set_value name="$ShortBody" exact="'battaglia aperta'"/>
-						<set_value name="$Body" exact="'Le ricognizioni confermano una battaglia aperta nel settore %1 tra %2 e %3. Rinforzi e contromisure stanno saturando i corridoi locali.'.[$Sector, $FactionA, $FactionB]"/>
+						<set_value name="$Headline" exact="'%1: open battle between %2 and %3'.[$Sector, $FactionA, $FactionB]"/>
+						<set_value name="$ShortBody" exact="'open battle'"/>
+						<set_value name="$Body" exact="'Reconnaissance reports an open battle in %1 between %2 and %3. Reinforcements and countermeasures are congesting local corridors.'.[$Sector, $FactionA, $FactionB]"/>
 					</do_elseif>
 					<do_elseif value="$Type == 'battle_escalation'">
-						<set_value name="$Headline" exact="'%1: escalation tra %2 e %3'.[$Sector, $FactionA, $FactionB]"/>
-						<set_value name="$ShortBody" exact="'rinforzi in arrivo'"/>
-						<set_value name="$Body" exact="'Le notizie da %1 descrivono una battaglia estesa tra %2 e %3, con rinforzi in movimento e rischio crescente per i convogli.'.[$Sector, $FactionA, $FactionB]"/>
+						<set_value name="$Headline" exact="'%1: escalation between %2 and %3'.[$Sector, $FactionA, $FactionB]"/>
+						<set_value name="$ShortBody" exact="'reinforcements incoming'"/>
+						<set_value name="$Body" exact="'Reports from %1 describe extensive fighting between %2 and %3, with reinforcements moving and growing risks to convoys.'.[$Sector, $FactionA, $FactionB]"/>
 						<do_if value="$Severity ge 15">
-							<set_value name="$Headline" exact="'%1: offensiva tra %2 e %3'.[$Sector, $FactionA, $FactionB]"/>
-							<set_value name="$ShortBody" exact="'offensiva in corso'"/>
-							<set_value name="$Body" exact="'Le notizie da %1 descrivono un offensiva massiccia tra %2 e %3, con rinforzi in movimento e rischio elevato per i convogli.'.[$Sector, $FactionA, $FactionB]"/>
+							<set_value name="$Headline" exact="'%1: offensive between %2 and %3'.[$Sector, $FactionA, $FactionB]"/>
+							<set_value name="$ShortBody" exact="'offensive underway'"/>
+							<set_value name="$Body" exact="'Reports from %1 describe a major offensive between %2 and %3, with reinforcements moving and significant risks to convoys.'.[$Sector, $FactionA, $FactionB]"/>
 						</do_if>
 					</do_elseif>
 					<set_value name="$Title" exact="$Headline"/>
-					<set_value name="$Text" exact="'Desk di %1 - politica e diplomazia. '.[$SafeDeskName] + $Body"/>
+					<set_value name="$Text" exact="'%1, politics and diplomacy. '.[$SafeDeskName] + $Body"/>
 					<do_if value="not namespace.static.$X4NativeGnnBattleLogbookLastByKey?">
 						<set_value name="namespace.static.$X4NativeGnnBattleLogbookLastByKey" exact="table[]"/>
 					</do_if>
@@ -3512,7 +3512,7 @@
 				<do_all exact="$SectorDigestKeys.count" counter="$i">
 					<set_value name="$SectorDigestKey" exact="$SectorDigestKeys.{$i}"/>
 					<set_value name="$SectorDigestEntry" exact="namespace.static.$GNNMarketDigest.$BySector.{$SectorDigestKey}"/>
-					<do_if value="$DigestKind == 'none' and $SectorDigestEntry.$Sector != 'settore non divulgato' and $SectorDigestEntry.$TotalScore ge namespace.static.$GNNTuning.$MarketSectorMinScore and $SectorDigestEntry.$Wares.count ge namespace.static.$GNNTuning.$MarketSectorMinWares and not $SectorDigestEntry.$Wares.indexof.{'merce non classificata'} and not $SectorDigestEntry.$Wares.indexof.{'merce sconosciuta'} and not $SectorDigestEntry.$Wares.indexof.{'MERCE SCONOSCIUTA'} and not $SectorDigestEntry.$Wares.indexof.{'merci industriali'} and (not namespace.static.$GNNMarketDigest.$LastSectorDigest.{$SectorDigestKey}? or player.age gt namespace.static.$GNNMarketDigest.$LastSectorDigest.{$SectorDigestKey} + namespace.static.$GNNTuning.$MarketDigestCooldown)">
+					<do_if value="$DigestKind == 'none' and $SectorDigestEntry.$Sector != 'undisclosed sector' and $SectorDigestEntry.$TotalScore ge namespace.static.$GNNTuning.$MarketSectorMinScore and $SectorDigestEntry.$Wares.count ge namespace.static.$GNNTuning.$MarketSectorMinWares and not $SectorDigestEntry.$Wares.indexof.{'unclassified ware'} and not $SectorDigestEntry.$Wares.indexof.{'unknown ware'} and not $SectorDigestEntry.$Wares.indexof.{'UNKNOWN WARE'} and not $SectorDigestEntry.$Wares.indexof.{'industrial wares'} and (not namespace.static.$GNNMarketDigest.$LastSectorDigest.{$SectorDigestKey}? or player.age gt namespace.static.$GNNMarketDigest.$LastSectorDigest.{$SectorDigestKey} + namespace.static.$GNNTuning.$MarketDigestCooldown)">
 						<set_value name="$DigestKind" exact="'sector'"/>
 						<set_value name="$DigestKey" exact="$SectorDigestKey"/>
 						<set_value name="$DigestEntry" exact="$SectorDigestEntry"/>
@@ -3523,7 +3523,7 @@
 				<do_all exact="$WareDigestKeys.count" counter="$i">
 					<set_value name="$WareDigestKey" exact="$WareDigestKeys.{$i}"/>
 					<set_value name="$WareDigestEntry" exact="namespace.static.$GNNMarketDigest.$ByWare.{$WareDigestKey}"/>
-					<do_if value="$DigestKind == 'none' and $WareDigestEntry.$Ware != 'merce non classificata' and $WareDigestEntry.$Ware != 'merce sconosciuta' and $WareDigestEntry.$Ware != 'MERCE SCONOSCIUTA' and $WareDigestEntry.$Ware != 'merci industriali' and $WareDigestEntry.$Sectors.count ge namespace.static.$GNNTuning.$MarketWareMinSectors and not $WareDigestEntry.$Sectors.indexof.{'settore non divulgato'} and $WareDigestEntry.$TotalScore ge namespace.static.$GNNTuning.$MarketWareMinScore and (not namespace.static.$GNNMarketDigest.$LastWareDigest.{$WareDigestKey}? or player.age gt namespace.static.$GNNMarketDigest.$LastWareDigest.{$WareDigestKey} + namespace.static.$GNNTuning.$MarketDigestCooldown)">
+					<do_if value="$DigestKind == 'none' and $WareDigestEntry.$Ware != 'unclassified ware' and $WareDigestEntry.$Ware != 'unknown ware' and $WareDigestEntry.$Ware != 'UNKNOWN WARE' and $WareDigestEntry.$Ware != 'industrial wares' and $WareDigestEntry.$Sectors.count ge namespace.static.$GNNTuning.$MarketWareMinSectors and not $WareDigestEntry.$Sectors.indexof.{'undisclosed sector'} and $WareDigestEntry.$TotalScore ge namespace.static.$GNNTuning.$MarketWareMinScore and (not namespace.static.$GNNMarketDigest.$LastWareDigest.{$WareDigestKey}? or player.age gt namespace.static.$GNNMarketDigest.$LastWareDigest.{$WareDigestKey} + namespace.static.$GNNTuning.$MarketDigestCooldown)">
 						<set_value name="$DigestKind" exact="'ware'"/>
 						<set_value name="$DigestKey" exact="$WareDigestKey"/>
 						<set_value name="$DigestEntry" exact="$WareDigestEntry"/>
@@ -3534,7 +3534,7 @@
 				<do_all exact="$FactionDigestKeys.count" counter="$i">
 					<set_value name="$FactionDigestKey" exact="$FactionDigestKeys.{$i}"/>
 					<set_value name="$FactionDigestEntry" exact="namespace.static.$GNNMarketDigest.$ByFaction.{$FactionDigestKey}"/>
-					<do_if value="$DigestKind == 'none' and $FactionDigestEntry.$Faction != 'fazione non dichiarata' and $FactionDigestEntry.$Wares.count ge 1 and not $FactionDigestEntry.$Wares.indexof.{'merce non classificata'} and not $FactionDigestEntry.$Wares.indexof.{'merce sconosciuta'} and not $FactionDigestEntry.$Wares.indexof.{'MERCE SCONOSCIUTA'} and not $FactionDigestEntry.$Wares.indexof.{'merci industriali'} and $FactionDigestEntry.$Count ge namespace.static.$GNNTuning.$MarketFactionMinSignals and $FactionDigestEntry.$TotalScore ge namespace.static.$GNNTuning.$MarketFactionMinScore and (not namespace.static.$GNNMarketDigest.$LastFactionDigest.{$FactionDigestKey}? or player.age gt namespace.static.$GNNMarketDigest.$LastFactionDigest.{$FactionDigestKey} + namespace.static.$GNNTuning.$MarketDigestCooldown)">
+					<do_if value="$DigestKind == 'none' and $FactionDigestEntry.$Faction != 'undisclosed faction' and $FactionDigestEntry.$Wares.count ge 1 and not $FactionDigestEntry.$Wares.indexof.{'unclassified ware'} and not $FactionDigestEntry.$Wares.indexof.{'unknown ware'} and not $FactionDigestEntry.$Wares.indexof.{'UNKNOWN WARE'} and not $FactionDigestEntry.$Wares.indexof.{'industrial wares'} and $FactionDigestEntry.$Count ge namespace.static.$GNNTuning.$MarketFactionMinSignals and $FactionDigestEntry.$TotalScore ge namespace.static.$GNNTuning.$MarketFactionMinScore and (not namespace.static.$GNNMarketDigest.$LastFactionDigest.{$FactionDigestKey}? or player.age gt namespace.static.$GNNMarketDigest.$LastFactionDigest.{$FactionDigestKey} + namespace.static.$GNNTuning.$MarketDigestCooldown)">
 						<set_value name="$DigestKind" exact="'faction'"/>
 						<set_value name="$DigestKey" exact="$FactionDigestKey"/>
 						<set_value name="$DigestEntry" exact="$FactionDigestEntry"/>
@@ -3545,7 +3545,7 @@
 				<do_all exact="$SectorDigestKeys.count" counter="$i">
 					<set_value name="$SectorDigestKey" exact="$SectorDigestKeys.{$i}"/>
 					<set_value name="$SectorDigestEntry" exact="namespace.static.$GNNMarketDigest.$BySector.{$SectorDigestKey}"/>
-					<do_if value="$DigestKind == 'none' and $SectorDigestEntry.$Sector != 'settore non divulgato' and $SectorDigestEntry.$TotalScore ge namespace.static.$GNNTuning.$MarketSectorMinScoreFallback and $SectorDigestEntry.$Wares.count ge namespace.static.$GNNTuning.$MarketSectorMinWaresFallback and not $SectorDigestEntry.$Wares.indexof.{'merce non classificata'} and not $SectorDigestEntry.$Wares.indexof.{'merce sconosciuta'} and not $SectorDigestEntry.$Wares.indexof.{'MERCE SCONOSCIUTA'} and not $SectorDigestEntry.$Wares.indexof.{'merci industriali'} and (not namespace.static.$GNNMarketDigest.$LastSectorDigest.{$SectorDigestKey}? or player.age gt namespace.static.$GNNMarketDigest.$LastSectorDigest.{$SectorDigestKey} + namespace.static.$GNNTuning.$MarketDigestCooldown)">
+					<do_if value="$DigestKind == 'none' and $SectorDigestEntry.$Sector != 'undisclosed sector' and $SectorDigestEntry.$TotalScore ge namespace.static.$GNNTuning.$MarketSectorMinScoreFallback and $SectorDigestEntry.$Wares.count ge namespace.static.$GNNTuning.$MarketSectorMinWaresFallback and not $SectorDigestEntry.$Wares.indexof.{'unclassified ware'} and not $SectorDigestEntry.$Wares.indexof.{'unknown ware'} and not $SectorDigestEntry.$Wares.indexof.{'UNKNOWN WARE'} and not $SectorDigestEntry.$Wares.indexof.{'industrial wares'} and (not namespace.static.$GNNMarketDigest.$LastSectorDigest.{$SectorDigestKey}? or player.age gt namespace.static.$GNNMarketDigest.$LastSectorDigest.{$SectorDigestKey} + namespace.static.$GNNTuning.$MarketDigestCooldown)">
 						<set_value name="$DigestKind" exact="'sector'"/>
 						<set_value name="$DigestKey" exact="$SectorDigestKey"/>
 						<set_value name="$DigestEntry" exact="$SectorDigestEntry"/>
@@ -3556,7 +3556,7 @@
 				<do_if value="$DigestKind == 'none' and namespace.static.$GNNSettings.$MarketMode == 'full'">
 					<do_all exact="namespace.static.$GNNMarketDigest.$Signals.count" counter="$i">
 						<set_value name="$SingleSignal" exact="namespace.static.$GNNMarketDigest.$Signals.{$i}"/>
-						<do_if value="$DigestKind == 'none' and $SingleSignal.$Ware != 'merce non classificata' and $SingleSignal.$Ware != 'merce sconosciuta' and $SingleSignal.$Ware != 'MERCE SCONOSCIUTA' and $SingleSignal.$Ware != 'merci industriali' and $SingleSignal.$Sector != 'settore non divulgato' and ($SingleSignal.$Type == 'demand' or $SingleSignal.$Type == 'surplus') and $SingleSignal.$Score ge namespace.static.$GNNTuning.$MarketSingleScore">
+						<do_if value="$DigestKind == 'none' and $SingleSignal.$Ware != 'unclassified ware' and $SingleSignal.$Ware != 'unknown ware' and $SingleSignal.$Ware != 'UNKNOWN WARE' and $SingleSignal.$Ware != 'industrial wares' and $SingleSignal.$Sector != 'undisclosed sector' and ($SingleSignal.$Type == 'demand' or $SingleSignal.$Type == 'surplus') and $SingleSignal.$Score ge namespace.static.$GNNTuning.$MarketSingleScore">
 							<set_value name="$DigestKind" exact="'single'"/>
 							<set_value name="$DigestKey" exact="'single|%1|%2|%3'.[$SingleSignal.$Type, $SingleSignal.$Ware, $SingleSignal.$Sector]"/>
 							<set_value name="$DigestEntry" exact="$SingleSignal"/>
@@ -3570,16 +3570,16 @@
 
 				<set_value name="$DigestType" exact="if $DigestEntry.$SurplusCount? and $DigestEntry.$SurplusCount gt $DigestEntry.$DemandCount then 'surplus' else if $DigestEntry.$Type? then $DigestEntry.$Type else 'demand'"/>
 				<set_value name="$DigestConcrete" exact="false"/>
-				<do_if value="$DigestKind == 'sector' and $DigestEntry.$Sector? and $DigestEntry.$Sector != 'settore non divulgato' and $DigestEntry.$Wares? and $DigestEntry.$Wares.count ge 1 and not $DigestEntry.$Wares.indexof.{'merce non classificata'} and not $DigestEntry.$Wares.indexof.{'merce sconosciuta'} and not $DigestEntry.$Wares.indexof.{'MERCE SCONOSCIUTA'} and not $DigestEntry.$Wares.indexof.{'merci industriali'} and ($DigestType == 'demand' or $DigestType == 'surplus')">
+				<do_if value="$DigestKind == 'sector' and $DigestEntry.$Sector? and $DigestEntry.$Sector != 'undisclosed sector' and $DigestEntry.$Wares? and $DigestEntry.$Wares.count ge 1 and not $DigestEntry.$Wares.indexof.{'unclassified ware'} and not $DigestEntry.$Wares.indexof.{'unknown ware'} and not $DigestEntry.$Wares.indexof.{'UNKNOWN WARE'} and not $DigestEntry.$Wares.indexof.{'industrial wares'} and ($DigestType == 'demand' or $DigestType == 'surplus')">
 					<set_value name="$DigestConcrete" exact="true"/>
 				</do_if>
-				<do_elseif value="$DigestKind == 'ware' and $DigestEntry.$Ware? and $DigestEntry.$Ware != 'merce non classificata' and $DigestEntry.$Ware != 'merce sconosciuta' and $DigestEntry.$Ware != 'MERCE SCONOSCIUTA' and $DigestEntry.$Ware != 'merci industriali' and $DigestEntry.$Sectors? and $DigestEntry.$Sectors.count ge 1 and not $DigestEntry.$Sectors.indexof.{'settore non divulgato'} and ($DigestType == 'demand' or $DigestType == 'surplus')">
+				<do_elseif value="$DigestKind == 'ware' and $DigestEntry.$Ware? and $DigestEntry.$Ware != 'unclassified ware' and $DigestEntry.$Ware != 'unknown ware' and $DigestEntry.$Ware != 'UNKNOWN WARE' and $DigestEntry.$Ware != 'industrial wares' and $DigestEntry.$Sectors? and $DigestEntry.$Sectors.count ge 1 and not $DigestEntry.$Sectors.indexof.{'undisclosed sector'} and ($DigestType == 'demand' or $DigestType == 'surplus')">
 					<set_value name="$DigestConcrete" exact="true"/>
 				</do_elseif>
-				<do_elseif value="$DigestKind == 'faction' and $DigestEntry.$Faction? and $DigestEntry.$Faction != 'fazione non dichiarata' and $DigestEntry.$Wares? and $DigestEntry.$Wares.count ge 1 and not $DigestEntry.$Wares.indexof.{'merce non classificata'} and not $DigestEntry.$Wares.indexof.{'merce sconosciuta'} and not $DigestEntry.$Wares.indexof.{'MERCE SCONOSCIUTA'} and not $DigestEntry.$Wares.indexof.{'merci industriali'} and ($DigestType == 'demand' or $DigestType == 'surplus')">
+				<do_elseif value="$DigestKind == 'faction' and $DigestEntry.$Faction? and $DigestEntry.$Faction != 'undisclosed faction' and $DigestEntry.$Wares? and $DigestEntry.$Wares.count ge 1 and not $DigestEntry.$Wares.indexof.{'unclassified ware'} and not $DigestEntry.$Wares.indexof.{'unknown ware'} and not $DigestEntry.$Wares.indexof.{'UNKNOWN WARE'} and not $DigestEntry.$Wares.indexof.{'industrial wares'} and ($DigestType == 'demand' or $DigestType == 'surplus')">
 					<set_value name="$DigestConcrete" exact="true"/>
 				</do_elseif>
-				<do_elseif value="$DigestKind == 'single' and $DigestEntry.$Ware? and $DigestEntry.$Ware != 'merce non classificata' and $DigestEntry.$Ware != 'merce sconosciuta' and $DigestEntry.$Ware != 'MERCE SCONOSCIUTA' and $DigestEntry.$Ware != 'merci industriali' and $DigestEntry.$Sector? and $DigestEntry.$Sector != 'settore non divulgato' and ($DigestType == 'demand' or $DigestType == 'surplus')">
+				<do_elseif value="$DigestKind == 'single' and $DigestEntry.$Ware? and $DigestEntry.$Ware != 'unclassified ware' and $DigestEntry.$Ware != 'unknown ware' and $DigestEntry.$Ware != 'UNKNOWN WARE' and $DigestEntry.$Ware != 'industrial wares' and $DigestEntry.$Sector? and $DigestEntry.$Sector != 'undisclosed sector' and ($DigestType == 'demand' or $DigestType == 'surplus')">
 					<set_value name="$DigestConcrete" exact="true"/>
 				</do_elseif>
 				<do_if value="not $DigestConcrete">
@@ -3588,8 +3588,8 @@
 					</do_if>
 					<return/>
 				</do_if>
-				<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Affari Centrali\033X'"/>
-				<set_value name="$CategoryLabel" exact="'Affari Centrali'"/>
+				<set_value name="$Ticker" exact="'\033#amber_moderate_glow#Domestic Affairs\033X'"/>
+				<set_value name="$CategoryLabel" exact="'Domestic Affairs'"/>
 				<set_value name="$SafeDeskName" exact="'Yoyunis Tertasobas Zusilas IV'"/>
 				<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 				<set_value name="$Headline" exact="null"/>
@@ -3601,12 +3601,12 @@
 						<param name="Fallback" value="null"/>
 					</run_actions>
 					<do_if value="$DigestType == 'surplus'">
-						<set_value name="$Headline" exact="'Surplus produttivo segnalato a %1'.[$DigestEntry.$Sector]"/>
-						<set_value name="$Body" exact="'Le stazioni di %1 segnalano scorte elevate di %2. Gli operatori stanno rivedendo prezzi, priorita di carico e tempi di attracco.'.[$DigestEntry.$Sector, $DigestWareList]"/>
+						<set_value name="$Headline" exact="'Production surplus reported in %1'.[$DigestEntry.$Sector]"/>
+						<set_value name="$Body" exact="'Stations in %1 report high stocks of %2. Operators are reviewing prices, loading priorities and docking schedules.'.[$DigestEntry.$Sector, $DigestWareList]"/>
 					</do_if>
 					<do_else>
-						<set_value name="$Headline" exact="'Richieste industriali concentrate a %1'.[$DigestEntry.$Sector]"/>
-						<set_value name="$Body" exact="'Le stazioni locali cercano %2 a %1. I segnali indicano pressione logistica e contratti aperti da verificare sui prezzi locali.'.[$DigestEntry.$Sector, $DigestWareList]"/>
+						<set_value name="$Headline" exact="'Industrial demand concentrated in %1'.[$DigestEntry.$Sector]"/>
+						<set_value name="$Body" exact="'Local stations are seeking %2 in %1. Signals suggest logistical pressure and possible contracts worth checking against local prices.'.[$DigestEntry.$Sector, $DigestWareList]"/>
 					</do_else>
 					<set_value name="namespace.static.$GNNMarketDigest.$LastSectorDigest.{$DigestKey}" exact="player.age"/>
 				</do_if>
@@ -3616,12 +3616,12 @@
 						<param name="Fallback" value="null"/>
 					</run_actions>
 					<do_if value="$DigestType == 'surplus'">
-						<set_value name="$Headline" exact="'Surplus di %1 lungo piu rotte'.[$DigestEntry.$Ware]"/>
-						<set_value name="$Body" exact="'Scorte elevate di %1 risultano segnalate a %2. Il surplus puo ridurre i margini sulle consegne in entrata.'.[$DigestEntry.$Ware, $DigestSectorList]"/>
+						<set_value name="$Headline" exact="'Surplus of %1 across several routes'.[$DigestEntry.$Ware]"/>
+						<set_value name="$Body" exact="'High stocks of %1 are reported in %2. The surplus may reduce margins on inbound deliveries.'.[$DigestEntry.$Ware, $DigestSectorList]"/>
 					</do_if>
 					<do_else>
-						<set_value name="$Headline" exact="'%1 richiesta in piu settori'.[$DigestEntry.$Ware]"/>
-						<set_value name="$Body" exact="'Domanda di %1 rilevata a %2. Le segnalazioni indicano pressione logistica e una finestra commerciale da verificare sui prezzi locali.'.[$DigestEntry.$Ware, $DigestSectorList]"/>
+						<set_value name="$Headline" exact="'%1 sought in several sectors'.[$DigestEntry.$Ware]"/>
+						<set_value name="$Body" exact="'Demand for %1 detected in %2. Reports suggest logistical pressure and a potential trading opportunity to verify against local prices.'.[$DigestEntry.$Ware, $DigestSectorList]"/>
 					</do_else>
 					<set_value name="namespace.static.$GNNMarketDigest.$LastWareDigest.{$DigestKey}" exact="player.age"/>
 				</do_elseif>
@@ -3631,23 +3631,23 @@
 						<param name="Fallback" value="null"/>
 					</run_actions>
 					<do_if value="$DigestType == 'surplus'">
-						<set_value name="$Headline" exact="'Surplus produttivo nello spazio di %1'.[$DigestEntry.$Faction]"/>
-						<set_value name="$Body" exact="'La rete industriale di %1 segnala scorte elevate di %2. Gli uffici commerciali stanno cercando sbocchi e rotte di smaltimento piu rapide.'.[$DigestEntry.$Faction, $DigestWareList]"/>
+						<set_value name="$Headline" exact="'Production surplus in %1 space'.[$DigestEntry.$Faction]"/>
+						<set_value name="$Body" exact="'The industrial network of %1 reports high stocks of %2. Commercial offices are seeking outlets and faster distribution routes.'.[$DigestEntry.$Faction, $DigestWareList]"/>
 					</do_if>
 					<do_else>
-						<set_value name="$Headline" exact="'Pressione logistica nello spazio di %1'.[$DigestEntry.$Faction]"/>
-						<set_value name="$Body" exact="'La rete industriale di %1 segnala richiesta di %2. I dati indicano piu contratti aperti e tempi di consegna da monitorare.'.[$DigestEntry.$Faction, $DigestWareList]"/>
+						<set_value name="$Headline" exact="'Logistical pressure in %1 space'.[$DigestEntry.$Faction]"/>
+						<set_value name="$Body" exact="'The industrial network of %1 reports demand for %2. Data suggest outstanding contracts and delivery times worth monitoring.'.[$DigestEntry.$Faction, $DigestWareList]"/>
 					</do_else>
 					<set_value name="namespace.static.$GNNMarketDigest.$LastFactionDigest.{$DigestKey}" exact="player.age"/>
 				</do_elseif>
 				<do_elseif value="$DigestKind == 'single'">
 					<do_if value="$DigestType == 'surplus'">
-						<set_value name="$Headline" exact="'Surplus rilevante di %1 a %2'.[$DigestEntry.$Ware, $DigestEntry.$Sector]"/>
-						<set_value name="$Body" exact="'Segnale economico prioritario: scorte elevate di %1 a %2. Il desk lo pubblica come eccezione per valore o ricorrenza del dato.'.[$DigestEntry.$Ware, $DigestEntry.$Sector]"/>
+						<set_value name="$Headline" exact="'Significant surplus of %1 in %2'.[$DigestEntry.$Ware, $DigestEntry.$Sector]"/>
+						<set_value name="$Body" exact="'Priority economic signal: high stocks of %1 in %2. The desk is reporting an exception due to the value or recurrence of the signal.'.[$DigestEntry.$Ware, $DigestEntry.$Sector]"/>
 					</do_if>
 					<do_else>
-						<set_value name="$Headline" exact="'Richiesta industriale rilevante a %1'.[$DigestEntry.$Sector]"/>
-						<set_value name="$Body" exact="'Segnale economico prioritario: richiesta di %1 a %2. Il desk lo pubblica come eccezione per valore o ricorrenza del dato.'.[$DigestEntry.$Ware, $DigestEntry.$Sector]"/>
+						<set_value name="$Headline" exact="'Significant industrial demand in %1'.[$DigestEntry.$Sector]"/>
+						<set_value name="$Body" exact="'Priority economic signal: demand for %1 in %2. The desk is reporting an exception due to the value or recurrence of the signal.'.[$DigestEntry.$Ware, $DigestEntry.$Sector]"/>
 					</do_else>
 				</do_elseif>
 				<do_if value="$Headline == null or $Body == null">
@@ -3659,7 +3659,7 @@
 				<do_if value="not namespace.static.$GNNSettings.$Enabled or namespace.static.$GNNSettings.$MarketMode == 'off'">
 					<return/>
 				</do_if>
-				<set_value name="$DigestTypeLabel" exact="if $DigestType == 'surplus' then 'surplus' else 'richiesta'"/>
+				<set_value name="$DigestTypeLabel" exact="if $DigestType == 'surplus' then 'surplus' else 'demand'"/>
 				<set_value name="$DigestSummaryWares" exact="null"/>
 				<set_value name="$DigestSummarySectors" exact="null"/>
 				<set_value name="$DigestSummaryFaction" exact="null"/>
@@ -3693,35 +3693,35 @@
 				<do_elseif value="$DigestKind == 'single'">
 					<set_value name="$DigestSummaryWares" exact="$DigestEntry.$Ware"/>
 					<set_value name="$DigestSummarySectors" exact="$DigestEntry.$Sector"/>
-					<do_if value="$DigestEntry.$Faction? and $DigestEntry.$Faction != 'fazione non dichiarata'">
+					<do_if value="$DigestEntry.$Faction? and $DigestEntry.$Faction != 'undisclosed faction'">
 						<set_value name="$DigestSummaryFaction" exact="$DigestEntry.$Faction"/>
 					</do_if>
 				</do_elseif>
-				<set_value name="$DigestSummary" exact="'Tipo: %1.'.[$DigestTypeLabel]"/>
+				<set_value name="$DigestSummary" exact="'Type: %1.'.[$DigestTypeLabel]"/>
 				<do_if value="$DigestSummaryWares?">
-					<set_value name="$DigestSummary" exact="$DigestSummary + ' Merci: %1.'.[$DigestSummaryWares]"/>
+					<set_value name="$DigestSummary" exact="$DigestSummary + ' Wares: %1.'.[$DigestSummaryWares]"/>
 				</do_if>
 				<do_if value="$DigestSummarySectors?">
-					<set_value name="$DigestSummary" exact="$DigestSummary + ' Settori: %1.'.[$DigestSummarySectors]"/>
+					<set_value name="$DigestSummary" exact="$DigestSummary + ' Sectors: %1.'.[$DigestSummarySectors]"/>
 				</do_if>
 				<do_if value="$DigestSummaryFaction?">
-					<set_value name="$DigestSummary" exact="$DigestSummary + ' Fazione: %1.'.[$DigestSummaryFaction]"/>
+					<set_value name="$DigestSummary" exact="$DigestSummary + ' Faction: %1.'.[$DigestSummaryFaction]"/>
 				</do_if>
 				<do_if value="namespace.static.$GNNSettings.$LogbookMode != 'important'">
-					<write_to_logbook category="tips" title="$Headline" text="'Desk di Yoyunis Tertasobas Zusilas IV - mercati e industria. ' + $Body + ' [' + $DigestSummary + ']'"/>
+					<write_to_logbook category="tips" title="$Headline" text="'Yoyunis Tertasobas Zusilas IV, markets and industry. ' + $Body + ' [' + $DigestSummary + ']'"/>
 				</do_if>
 				<set_value name="$FooterDigestLine" exact="$Headline"/>
 				<do_if value="$DigestKind == 'sector' and $DigestSummaryWares?">
-					<set_value name="$FooterDigestLine" exact="'%1: %2 di %3'.[$DigestEntry.$Sector, $DigestTypeLabel, $DigestSummaryWares]"/>
+					<set_value name="$FooterDigestLine" exact="'%1: %2 of %3'.[$DigestEntry.$Sector, $DigestTypeLabel, $DigestSummaryWares]"/>
 				</do_if>
 				<do_elseif value="$DigestKind == 'ware' and $DigestSummarySectors?">
 					<set_value name="$FooterDigestLine" exact="'%1: %2 in %3'.[$DigestEntry.$Ware, $DigestTypeLabel, $DigestSummarySectors]"/>
 				</do_elseif>
 				<do_elseif value="$DigestKind == 'faction' and $DigestSummaryWares?">
-					<set_value name="$FooterDigestLine" exact="'%1: %2 di %3'.[$DigestEntry.$Faction, $DigestTypeLabel, $DigestSummaryWares]"/>
+					<set_value name="$FooterDigestLine" exact="'%1: %2 of %3'.[$DigestEntry.$Faction, $DigestTypeLabel, $DigestSummaryWares]"/>
 				</do_elseif>
 				<do_elseif value="$DigestKind == 'single'">
-					<set_value name="$FooterDigestLine" exact="'%1: %2 di %3'.[$DigestEntry.$Sector, $DigestTypeLabel, $DigestEntry.$Ware]"/>
+					<set_value name="$FooterDigestLine" exact="'%1: %2 of %3'.[$DigestEntry.$Sector, $DigestTypeLabel, $DigestEntry.$Ware]"/>
 				</do_elseif>
 				<do_if value="not $FooterDigestLine? or $FooterDigestLine == null or $FooterDigestLine == ''">
 					<set_value name="$FooterDigestLine" exact="$Headline"/>
@@ -3918,8 +3918,8 @@
 				</do_if>
 				<do_if value="not namespace.static.$TideWarningLastStart? or namespace.static.$TideWarningLastStart != $TidePhaseStart">
 					<set_value name="namespace.static.$TideWarningLastStart" exact="$TidePhaseStart"/>
-					<set_value name="$Ticker" exact="'\033#magenta_dark_weak_glow#Allerta Maree\033X'"/>
-					<set_value name="$CategoryLabel" exact="'Allerta Maree'"/>
+					<set_value name="$Ticker" exact="'\033#magenta_dark_weak_glow#Tide Alerts\033X'"/>
+					<set_value name="$CategoryLabel" exact="'Tide Alerts'"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 					<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 					<set_value name="$EmitNews" exact="false"/>
@@ -3931,17 +3931,17 @@
 					<do_if value="$EmitNews">
 						<do_any>
 						<do_all weight="50">
-							<set_value name="$Headline" exact="'Allerta maree: evacuazioni in corso'"/>
-							<set_value name="$Body" exact="'Le autorita locali hanno avviato evacuazioni coordinate dalle zone piu esposte. Equipaggi civili e traffico commerciale vengono instradati verso corridoi di uscita mentre il sistema entra in preallarme operativo.'"/>
-							<set_value name="$ShortBody" exact="'evacuazioni coordinate in corso'"/>
+							<set_value name="$Headline" exact="'Tide alert: evacuations underway'"/>
+							<set_value name="$Body" exact="'Local authorities have begun coordinated evacuations from exposed areas. Civilian crews and commercial traffic are being directed towards exit corridors as the system enters a pre-alert phase.'"/>
+							<set_value name="$ShortBody" exact="'coordinated evacuations underway'"/>
 						</do_all>
 						<do_all weight="50">
-							<set_value name="$Headline" exact="'Onda di marea in avvicinamento'"/>
-							<set_value name="$Body" exact="'Comando di sistema e servizi di sicurezza hanno attivato il protocollo preimpatto. Le tratte piu esposte restano sospese, i beacon di guida vengono riallineati e il traffico non essenziale e rinviato.'"/>
-							<set_value name="$ShortBody" exact="'protocollo preimpatto attivo'"/>
+							<set_value name="$Headline" exact="'Tide approaching'"/>
+							<set_value name="$Body" exact="'System command and security services have activated the pre-impact protocol. Exposed routes remain suspended, guidance beacons are being realigned and non-essential traffic is postponed.'"/>
+							<set_value name="$ShortBody" exact="'pre-impact protocol active'"/>
 						</do_all>
 						</do_any>
-					<write_to_logbook category="tips" title="$Headline" text="'Desk di Grim Reaper - allerta maree. ' + $Body"/>
+					<write_to_logbook category="tips" title="$Headline" text="'Grim Reaper, tide alerts. ' + $Body"/>
 					<set_value name="namespace.static.$GNNEditorialLastHighPriority" exact="player.age"/>
 					<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $Headline]" timeout="5s"/></do_if></do_if>
 					<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
@@ -3982,8 +3982,8 @@
 				</do_if>
 				<do_if value="not namespace.static.$TideWaveLastStart? or namespace.static.$TideWaveLastStart != $TidePhaseStart">
 					<set_value name="namespace.static.$TideWaveLastStart" exact="$TidePhaseStart"/>
-					<set_value name="$Ticker" exact="'\033#magenta_dark_weak_glow#Allerta Maree\033X'"/>
-					<set_value name="$CategoryLabel" exact="'Allerta Maree'"/>
+					<set_value name="$Ticker" exact="'\033#magenta_dark_weak_glow#Tide Alerts\033X'"/>
+					<set_value name="$CategoryLabel" exact="'Tide Alerts'"/>
 					<run_actions ref="GNN_ResolveDesk" result="$SafeDeskName"><param name="Category" value="$CategoryLabel"/></run_actions>
 					<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
 					<set_value name="$EmitNews" exact="false"/>
@@ -3995,17 +3995,17 @@
 					<do_if value="$EmitNews">
 						<do_any>
 						<do_all weight="50">
-							<set_value name="$Headline" exact="'Onda di marea: impatto in corso'"/>
-							<set_value name="$Body" exact="'L onda di marea sta attraversando il sistema e le prime rilevazioni confermano danni diffusi a navi e installazioni. Le autorita ordinano riparo immediato e sospensione di ogni navigazione non indispensabile.'"/>
-							<set_value name="$ShortBody" exact="'impatto in corso su scafi'"/>
+							<set_value name="$Headline" exact="'Tide: impact underway'"/>
+							<set_value name="$Body" exact="'The tide is passing through the system, with initial readings indicating widespread damage to ships and installations. Authorities order immediate shelter and suspension of non-essential navigation.'"/>
+							<set_value name="$ShortBody" exact="'hull impacts underway'"/>
 						</do_all>
 						<do_all weight="50">
-							<set_value name="$Headline" exact="'Emergenza maree: rete di soccorso al limite'"/>
-							<set_value name="$Body" exact="'Con il sistema ormai investito dalla marea, squadre di risposta e centri medici operano a carico massimo. Collegamenti secondari restano sospesi e la priorita viene assegnata alle unita in distress.'"/>
-							<set_value name="$ShortBody" exact="'soccorsi saturi'"/>
+							<set_value name="$Headline" exact="'Tide emergency: rescue network under strain'"/>
+							<set_value name="$Body" exact="'With the tide sweeping the system, response teams and medical centres are operating at full capacity. Secondary connections remain suspended and priority is given to vessels in distress.'"/>
+							<set_value name="$ShortBody" exact="'rescue services saturated'"/>
 						</do_all>
 						</do_any>
-					<write_to_logbook category="tips" title="$Headline" text="'Desk di Grim Reaper - allerta maree. ' + $Body"/>
+					<write_to_logbook category="tips" title="$Headline" text="'Grim Reaper, tide alerts. ' + $Body"/>
 					<set_value name="namespace.static.$GNNEditorialLastHighPriority" exact="player.age"/>
 					<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><do_if value="not namespace.static.$GNNTuning.$FooterQuietInCombat or not player.entity? or player.entity.attackers.count == 0"><show_notification text="'%s\n%s'.[$FooterHeader, $Headline]" timeout="5s"/></do_if></do_if>
 					<do_if value="namespace.static.$GNNSettings.$LiveFooterMode != 'off'"><play_sound object="player.entity" sound="'notification_generic'"/></do_if>
@@ -4081,16 +4081,16 @@
 				</do_elseif>
 				<set_value name="$SecurityTargetClass" exact="null"/>
 				<do_if value="$Pirate and $Pirate.isclass.ship_xl">
-					<set_value name="$SecurityTargetClass" exact="'capitale / unita XL'"/>
+					<set_value name="$SecurityTargetClass" exact="'capital / XL vessel'"/>
 				</do_if>
 				<do_elseif value="$Pirate and $Pirate.isclass.ship_l">
-					<set_value name="$SecurityTargetClass" exact="'nave pesante'"/>
+					<set_value name="$SecurityTargetClass" exact="'heavy ship'"/>
 				</do_elseif>
 				<do_elseif value="$Pirate and $Pirate.isclass.ship_m">
-					<set_value name="$SecurityTargetClass" exact="'nave media'"/>
+					<set_value name="$SecurityTargetClass" exact="'medium ship'"/>
 				</do_elseif>
 				<do_elseif value="$Pirate and ($Pirate.isclass.ship_s or $Pirate.isclass.ship_xs)">
-					<set_value name="$SecurityTargetClass" exact="'nave piccola'"/>
+					<set_value name="$SecurityTargetClass" exact="'small ship'"/>
 				</do_elseif>
 				<do_if value="not $SecurityTargetClass">
 					<do_if value="namespace.static.$GNNSettings.$DebugMode == 'full'">
@@ -4103,26 +4103,26 @@
 					<set_value name="$SecurityBountyValue" exact="global.$HeadHunterWantedTracker.{$Pirate}.$value"/>
 				</do_if>
 				<set_value name="$SecurityBountyImportant" exact="false"/>
-				<set_value name="$SecurityImportanceReason" exact="'ordinario'"/>
+				<set_value name="$SecurityImportanceReason" exact="'routine'"/>
 				<do_if value="$Pirate and ($Pirate.isclass.ship_l or $Pirate.isclass.ship_xl)">
 					<set_value name="$SecurityBountyImportant" exact="true"/>
-					<set_value name="$SecurityImportanceReason" exact="'classe pesante'"/>
+					<set_value name="$SecurityImportanceReason" exact="'heavy class'"/>
 				</do_if>
 				<do_elseif value="$SecurityPirateFaction == faction.scaleplate or $SecurityPirateFaction == faction.buccaneers or $SecurityPirateFaction == faction.xenon or $SecurityPirateFaction == faction.khaak">
 					<set_value name="$SecurityBountyImportant" exact="true"/>
-					<set_value name="$SecurityImportanceReason" exact="'fazione criminale o ostile'"/>
+					<set_value name="$SecurityImportanceReason" exact="'criminal or hostile faction'"/>
 				</do_elseif>
 				<do_elseif value="$Target.sector and $Target.sector.owner and $SecurityIssuerFaction != faction.ownerless and $Target.sector.owner == $SecurityIssuerFaction">
 					<set_value name="$SecurityBountyImportant" exact="true"/>
-					<set_value name="$SecurityImportanceReason" exact="'settore core'"/>
+					<set_value name="$SecurityImportanceReason" exact="'core sector'"/>
 				</do_elseif>
 				<do_elseif value="$Target.sector and $Target.sector.owner and $Target.sector.owner != faction.ownerless and $SecurityIssuerFaction != faction.ownerless and $Target.sector.owner != $SecurityIssuerFaction">
 					<set_value name="$SecurityBountyImportant" exact="true"/>
-					<set_value name="$SecurityImportanceReason" exact="'settore conteso'"/>
+					<set_value name="$SecurityImportanceReason" exact="'contested sector'"/>
 				</do_elseif>
 				<do_elseif value="$SecurityBountyValue ge 1000000">
 					<set_value name="$SecurityBountyImportant" exact="true"/>
-					<set_value name="$SecurityImportanceReason" exact="'ricompensa elevata'"/>
+					<set_value name="$SecurityImportanceReason" exact="'high reward'"/>
 				</do_elseif>
 				<do_if value="$GNNBountyMode == 'off'">
 					<debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[Crime]' + ' ' + 'GameAge=\'%1\' Event=\'Pirate\' EventAction=\'Cover blown\' Target=\'%2\' Sector=\'%3\' Pirate=\'%4\' Logbook=\'False\' Reason=\'BountyFeedOff\' FeedType=\\'Galaxy News Network\\' '.[$GameAge, $SafeTargetName, $SafeSector, $SafePirateName]"/>
@@ -4139,25 +4139,25 @@
 				<set_value name="namespace.static.$GNNBountyDigestState.$Issuer" exact="$SecurityIssuerName"/>
 				<set_value name="namespace.static.$GNNBountyDigestState.$Sector" exact="$SafeSector"/>
 				<set_value name="$SecurityDigestCount" exact="namespace.static.$GNNBountyDigestState.$Count"/>
-				<set_value name="$Ticker" exact="'\033#red_bright_weak_glow#Sicurezza\033X'" />
-				<set_value name="$CategoryLabel" exact="'Sicurezza'"/>
+				<set_value name="$Ticker" exact="'\033#red_bright_weak_glow#Security\033X'" />
+				<set_value name="$CategoryLabel" exact="'Security'"/>
 				<set_value name="$SafeDeskName" exact="'Mek Kharn'"/>
 				<set_value name="$FooterHeader" exact="'%s | %s'.[$CategoryLabel, $SafeDeskName]"/>
-				<set_value name="$SecurityDigestRoute" exact="'le rotte di %1'.[$SecurityIssuerName]"/>
-				<set_value name="$Headline" exact="'Sicurezza: mandato prioritario in %1'.[$SafeSector]" />
-				<set_value name="$PirateFooterHeadline" exact="'mandato prioritario in %1'.[$SafeSector]"/>
+				<set_value name="$SecurityDigestRoute" exact="'the routes of %1'.[$SecurityIssuerName]"/>
+				<set_value name="$Headline" exact="'Security: priority warrant in %1'.[$SafeSector]" />
+				<set_value name="$PirateFooterHeadline" exact="'priority warrant in %1'.[$SafeSector]"/>
 				<do_any>
 					<do_all weight="34">
-						<set_value name="$Body" exact="'%2 conferma un mandato prioritario nel settore %1. Il bersaglio risulta una %5 registrata come %3 presso %4. Le pattuglie chiedono scansione positiva prima di qualsiasi ingaggio.'.[$SafeSector, $SecurityIssuerName, $SafePirateName, $SafeTargetName, $SecurityTargetClass]"/>
-						<set_value name="$ShortBody" exact="'mandato prioritario verificato'"/>
+						<set_value name="$Body" exact="'%2 confirms a priority warrant in %1. The target is a %5 registered as %3 near %4. Patrols require a positive scan before any engagement.'.[$SafeSector, $SecurityIssuerName, $SafePirateName, $SafeTargetName, $SecurityTargetClass]"/>
+						<set_value name="$ShortBody" exact="'priority warrant verified'"/>
 					</do_all>
 					<do_all weight="33">
-						<set_value name="$Body" exact="'Fonti di sicurezza segnalano un bersaglio prioritario con identita falsificata in %1. La nave registrata come %3 e descritta come %5; le pattuglie stanno ricostruendo rotta e ultimi contatti presso %4.'.[$SafeSector, $SecurityIssuerName, $SafePirateName, $SafeTargetName, $SecurityTargetClass]"/>
-						<set_value name="$ShortBody" exact="'identita sotto verifica'"/>
+						<set_value name="$Body" exact="'Security sources report a priority target using a false identity in %1. The ship registered as %3 is described as a %5; patrols are reconstructing its route and last contacts near %4.'.[$SafeSector, $SecurityIssuerName, $SafePirateName, $SafeTargetName, $SecurityTargetClass]"/>
+						<set_value name="$ShortBody" exact="'identity being verified'"/>
 					</do_all>
 					<do_all weight="33">
-						<set_value name="$Body" exact="'Le centrali operative di %2 hanno aperto un fascicolo prioritario su %3, descritta come %5, dopo movimenti sospetti presso %4 in %1. Gli ingaggi restano subordinati a conferma strumentale.'.[$SafeSector, $SecurityIssuerName, $SafePirateName, $SafeTargetName, $SecurityTargetClass]"/>
-						<set_value name="$ShortBody" exact="'fascicolo prioritario'"/>
+						<set_value name="$Body" exact="'Operations centres of %2 have opened a priority case on %3, described as a %5, following suspicious movements near %4 in %1. Engagement remains subject to sensor confirmation.'.[$SafeSector, $SecurityIssuerName, $SafePirateName, $SafeTargetName, $SecurityTargetClass]"/>
+						<set_value name="$ShortBody" exact="'priority case'"/>
 					</do_all>
 				</do_any>
 				<set_value name="$SecurityBountyType" exact="'bounty_minor'"/>
@@ -4246,10 +4246,10 @@
 				</do_if>
 				<do_if value="$EmitSecurityNews">
 					<do_if value="$SecurityBountyType == 'bounty_aggregate'">
-						<set_value name="$Headline" exact="'Sicurezza: mandati attivi lungo %1'.[$SecurityDigestRoute]"/>
-						<set_value name="$PirateFooterHeadline" exact="'mandati attivi lungo %1'.[$SecurityDigestRoute]"/>
-						<set_value name="$ShortBody" exact="'mandati attivi lungo rotte commerciali'"/>
-						<set_value name="$Body" exact="'Le centrali operative segnalano piu mandati di cattura attivi in settori commerciali. Le pattuglie stanno ricostruendo rotte, identita di bordo e ultimi contatti registrati. Segnalazioni aggregate dal desk: %1.'.[$SecurityDigestCount]"/>
+						<set_value name="$Headline" exact="'Security: active warrants along %1'.[$SecurityDigestRoute]"/>
+						<set_value name="$PirateFooterHeadline" exact="'active warrants along %1'.[$SecurityDigestRoute]"/>
+						<set_value name="$ShortBody" exact="'active warrants along trade routes'"/>
+						<set_value name="$Body" exact="'Operations centres report several active warrants in commercial sectors. Patrols are reconstructing routes, ship identities and last recorded contacts. Reports aggregated by the desk: %1.'.[$SecurityDigestCount]"/>
 					</do_if>
 					<set_value name="namespace.static.$GNNEditorialLastBounty" exact="player.age"/>
 					<set_value name="namespace.static.$GNNEditorialLastBountyType" exact="$SecurityBountyType"/>
@@ -4271,7 +4271,7 @@
 					</do_if>
 					<set_value name="namespace.static.$PirateLogbookByKey.{$PirateLogbookKey}" exact="player.age"/>
 					<do_if value="namespace.static.$GNNSettings.$LogbookMode != 'important' or $SecurityBountyImportant">
-						<write_to_logbook category="tips" title="$Headline" text="'Desk di Mek Kharn - report di cronaca. ' + $Body"/>
+						<write_to_logbook category="tips" title="$Headline" text="'Mek Kharn, crime briefing. ' + $Body"/>
 					</do_if>
 					<do_if value="(namespace.static.$GNNSettings.$LiveFooterMode == 'normal' or namespace.static.$GNNSettings.$LiveFooterMode == 'full' or (namespace.static.$GNNSettings.$LiveFooterMode == 'important' and $SecurityBountyImportant)) and (not namespace.static.$PirateFooterByKey.{$PirateFooterKey}? or player.age gt namespace.static.$PirateFooterByKey.{$PirateFooterKey} + namespace.static.$GNNSettings.$BountyLiveCooldown)">
 						<set_value name="namespace.static.$PirateFooterByKey.{$PirateFooterKey}" exact="player.age"/>
