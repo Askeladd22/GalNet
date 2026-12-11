@@ -58,6 +58,13 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Removed unused victim-faction counters, sector references and ranking entry references from new trend records. Existing saved fields may remain until their records expire.
 - No change to group coverage, supported classes, scoring weights or editorial thresholds. No runtime FPS, memory or save-size measurement yet.
 
+### Dead code and duplicate state
+- Deleted 39 unused local variables, including unused ticker formatting, DeadAir loss breakdowns, strategic intermediates and unused player/Headhunter checks. Removed 99 assignment/cleanup actions and three now-empty conditions.
+- Removed the write-only Recent news table (LastByKey remains the deduplication owner), the unused duplicate Current war-history snapshot (Previous remains the comparison owner), and the unused per-side battle score counters (total score remains the publication input).
+- Total reduction for this pass: 142 MD lines. No new dependencies, no removed cue or library entrypoints, no changed event registrations or publication actions.
+- Old saved records may retain unused fields until replaced or expired. No migration of external consumers is claimed; direct third-party access to private cue variables is unverified.
+- Static reference and structural checks passed; no runtime validation performed.
+
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
 - Registered-group delivery and metadata availability for both destruction event streams remain unverified. The unscoped listeners violated the installed XSD documentation.
