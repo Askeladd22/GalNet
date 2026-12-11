@@ -191,9 +191,6 @@
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$FooterQuietInCombat" exact="true"/>
 				</do_if>
 				<!-- Cross-canale: dopo che un canale (Battle, DW, Territory...) ha pubblicato su una coppia di fazioni in un settore, gli altri canali aspettano questo cooldown prima di pubblicare sullo stesso soggetto -->
-				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$CrossChannelClaimCooldown?">
-					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$CrossChannelClaimCooldown" exact="5min"/>
-				</do_if>
 				<!-- Trends settoriali (rolling 24h): aggrega kills per settore e pubblica un digest periodico -->
 				<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$TrendsDigestPeriod?">
 					<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$TrendsDigestPeriod" exact="45min"/>
@@ -304,32 +301,6 @@
 			</actions>
 		</library>
 		<!-- Cross-canale anti-doppione: registra una pubblicazione di una coppia di fazioni in un settore. Restituisce true se il claim viene accettato (nessun altro canale ha pubblicato di recente), false se la pubblicazione va saltata. -->
-		<library name="GNN_Try_Claim_FactionPair" purpose="run_actions">
-			<params>
-				<param name="Channel"/>
-				<param name="Sector"/>
-				<param name="FactionA"/>
-				<param name="FactionB"/>
-			</params>
-			<actions>
-				<set_value name="$ClaimAccepted" exact="false"/>
-				<do_if value="$Sector? and $FactionA? and $FactionB?">
-					<do_if value="not md.Event_driven_news.GNN_Init_Settings.$GNNCrossChannelClaims?">
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNCrossChannelClaims" exact="table[]"/>
-					</do_if>
-					<!-- Normalizza la chiave: ordine fazioni alfabetico per riconoscere A vs B come B vs A -->
-					<set_value name="$ClaimFactionLow" exact="if $FactionA lt $FactionB then $FactionA else $FactionB"/>
-					<set_value name="$ClaimFactionHigh" exact="if $FactionA lt $FactionB then $FactionB else $FactionA"/>
-					<set_value name="$ClaimKey" exact="'%1|%2|%3'.[$Sector, $ClaimFactionLow, $ClaimFactionHigh]"/>
-					<set_value name="$ClaimEntry" exact="if md.Event_driven_news.GNN_Init_Settings.$GNNCrossChannelClaims.{$ClaimKey}? then md.Event_driven_news.GNN_Init_Settings.$GNNCrossChannelClaims.{$ClaimKey} else null"/>
-					<do_if value="$ClaimEntry == null or player.age gt $ClaimEntry.$Time + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$CrossChannelClaimCooldown or $ClaimEntry.$Channel == $Channel">
-						<set_value name="md.Event_driven_news.GNN_Init_Settings.$GNNCrossChannelClaims.{$ClaimKey}" exact="table[$Channel = $Channel, $Time = player.age]"/>
-						<set_value name="$ClaimAccepted" exact="true"/>
-					</do_if>
-				</do_if>
-				<return value="$ClaimAccepted"/>
-			</actions>
-		</library>
 		<!-- Trends settoriali: registra una kill per (settore, fazione vittima) nel rolling window 24h. Mantiene un buffer di timestamp per settore e un contatore aggregato. Pruning lazy a ogni inserimento. -->
 		<library name="GNN_Trends_RecordKill" purpose="run_actions">
 			<params>
@@ -3062,20 +3033,6 @@
 					</do_if>
 					<set_value name="$LogbookKey" exact="'%1|%2'.[$Title, $Text]"/>
 					<do_if value="not md.Event_driven_news.GNN_Init_Settings.$X4NativeGnnBattleLogbookLastByKey.{$LogbookKey}? or player.age gt md.Event_driven_news.GNN_Init_Settings.$X4NativeGnnBattleLogbookLastByKey.{$LogbookKey} + md.Event_driven_news.GNN_Init_Settings.$GNNTuning.$BattleLogbookDedupe">
-						<!-- Cross-canale: cede al primo canale che ha pubblicato sulla coppia/settore. Le escalation hanno sempre la precedenza e bypassano il claim. -->
-						<set_value name="$BattleClaimAccepted" exact="true"/>
-						<do_if value="$Type != 'battle_escalation'">
-							<run_actions ref="GNN_Try_Claim_FactionPair" result="$BattleClaimAccepted">
-								<param name="Channel" value="'battle'"/>
-								<param name="Sector" value="$Sector"/>
-								<param name="FactionA" value="$FactionA"/>
-								<param name="FactionB" value="$FactionB"/>
-							</run_actions>
-						</do_if>
-						<do_if value="not $BattleClaimAccepted">
-							<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'X4Native_Battle_Logbook_Render.Suppressed\' Reason=\'CrossChannelClaim\' Type=\'%1\' Sector=\'%2\' FactionA=\'%3\' FactionB=\'%4\''.[ $Type, $Sector, $FactionA, $FactionB ]"/></do_if>
-							<return/>
-						</do_if>
 						<set_value name="md.Event_driven_news.GNN_Init_Settings.$X4NativeGnnBattleLogbookLastByKey.{$LogbookKey}" exact="player.age"/>
 						<write_to_logbook category="tips" title="$Title" text="$Text"/>
 						<do_if value="md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$BattleTraceEnabled and (md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'battle' or md.Event_driven_news.GNN_Init_Settings.$GNNSettings.$DebugMode == 'full')"><debug_to_file name="'gnnlog.log'" directory="'gnn'" text="player.systemtime.{'%Y-%m-%d %H:%M:%S'} + ' ' + '[BattleTrace]' + ' ' + 'Stage=\'X4Native_Battle_Logbook_Render.Publish\' Type=\'%1\' Sector=\'%2\' FactionA=\'%3\' FactionB=\'%4\' Severity=\'%5\''.[ $Type, $Sector, $FactionA, $FactionB, $Severity ]"/></do_if>
