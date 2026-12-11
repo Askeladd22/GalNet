@@ -1,0 +1,18 @@
+# GalNet Optional Settings — experimental 1.0
+
+A separate companion extension for GalNet Core 1.19 RC4 (version 119) and SirNukes Mod Support APIs. This branch leaves the Core files byte-for-byte unchanged.
+
+## Installation
+
+1. Keep GalNet Core RC4 installed in the folder named exactly `GalNetCore`.
+2. Copy only this `optional/GalNetOptions` folder into the game's `extensions` directory, alongside `GalNetCore` and the installed Mod Support APIs.
+3. Enable the companion. Its manifest requires the upstream SirNukes ID `ws_2042901274` (version 195). If a different distribution uses a different ID or version, inspect its actual content.xml and adjust the dependency only after confirming API compatibility. Never install two competing copies of the API.
+4. Open Extension Options after loading a game. Under GalNet, toggle Mute bulletin notifications. If the menu is missing, verify dependencies and API initialization; upstream notes a save/reload or /reloadui may be needed on existing saves.
+
+The switch defaults to off (notifications enabled). The documented Simple_Menu_Options callback receives 0 or 1, including the initial registration. The upstream API owns its stored option; the companion mirrors it into one scalar. The patch changes only the notification condition inside News_Bulletin. Logbook, startup announcement, events, counters, timer and economic hooks are unchanged. No Lua, DLL, additional timer or scan. The companion's patch target uses the actual Core folder name, not merely its extension ID. Removing the companion removes its patch on the next load; test on a copied save first. No core-to-API references.
+
+## Validation
+
+Source-level review against upstream Simple_Menu_Options and the RC4 XML. Verify exactly one selector match, and notification gating only. Engine loading, save/reload, UI registration, different API distributions and uninstall behaviour remain untested. Test Core without companion, then with companion and switch off/on. Compare bulletin logbook entries and pop-ups; check debuglog for patch or callback errors. No bundled third-party code or assets.
+
+Source references: https://github.com/bvbohnen/x4-projects/blob/master/extensions/sn_mod_support_apis/md/simple_menu_options.xml and https://github.com/bvbohnen/x4-projects/blob/master/extensions/sn_mod_support_apis/content.xml

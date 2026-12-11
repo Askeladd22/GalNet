@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <replace sel="//cue[@name='News_Bulletin']/actions/do_if[@value='$Published gt 0']/@value">$Published gt 0 and not @md.GalNet_Options.Settings.$MuteBulletins</replace>
+</diff>
