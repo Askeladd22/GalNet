@@ -76,7 +76,14 @@ All notable changes to GalNet are recorded here. Entries are ordered by developm
 - Trimmed 12 unused fields from DeadAir strategic/history snapshots and removed the unused private bounty-mode mirror.
 - Both optional DeadAir periodic cues now require the backend table before instantiating actions. If the backend disappears, the last snapshot is retained rather than replaced by empty data; reappearance behaviour remains untested. When the backend exists, disabled editorial modes still maintain snapshots to preserve comparison semantics.
 - Removed 43 net MD lines in this pass. No new dependencies or change to battle subscriptions/publication actions.
-- Known limitation: the bounded individual-signal list does not bound the lifetime of aggregated market records; expiry/selection policy needs a separate fix. Old saves may retain unused fields until reset or replaced. No full schema or runtime validation.
+- The aggregate lifetime problem identified here is addressed in the bounded market batches change below. Old saves may retain unused fields until reset or replaced. No full schema or runtime validation.
+
+### Bounded market batches
+- Fixed aggregate/list divergence: individual signals are no longer evicted independently of the sector, ware and faction totals. Reuse the existing 80-signal capacity and 90-minute lifetime defaults.
+- Expire the entire batch before accepting new signals or selecting a digest, even when publication is blocked by editorial cooldown. At capacity, retain the batch and ignore subsequent signals until publication or expiry. This deliberately sacrifices some coverage during bursts; it does not claim lossless ingestion. The publisher keeps its existing 15-minute cadence.
+- Reset the signal list and all three aggregates together; preserve publication cooldown maps.
+- Skip ware/faction and secondary sector selection passes after an earlier candidate has been selected; retain first-match priority and thresholds.
+- Removed dead requester-name calculation. Focused source checks and an executable JavaScript policy model passed (fill, saturation, expiry, reset); no MD runtime execution. Existing inconsistent saved batches may persist until reset or expiry. Disabled-mode batches are checked on reactivation; cooldown-map size and runtime coverage still require investigation.
 
 ### Validation status
 - Static scope and placeholder checks completed; installed XSD contracts and XPath anchors inspected. Full schema compilation timed out; game XSD validation and in-game execution remain pending.
