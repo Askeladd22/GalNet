@@ -1,5 +1,13 @@
 # Changelog — Core branch
 
+## 1.25 RC10 — 2026-12-11
+
+- Exclude mission trade offers explicitly. Require cargo target/count properties to exist before interpreting stock quantities; zero stock remains a valid shortage candidate.
+- Limit arbitrage candidates to two per station per direction, preserving the 48 x 48 comparison bound and preventing early stations from monopolising the entire sample. Shortage/surplus still inspect all returned offers.
+- Preserve the sector cursor across load while in range; retain original timer, five articles and existing event subscriptions.
+- Add a small local XML/log acceptance check. Core=125 identifies this candidate. Installed-schema validation, in-engine event delivery, performance and exact ship-order blockage remain unverified.
+
+
 ## 1.24 RC9 — 2026-12-11
 
 - Correlate large combat-purpose NPC ship losses, itemised strategic launches and shipyard shortages by exact faction and the same bulletin window. Retain up to 32 loss factions and eight launch factions. Publish the strongest correlated yard report, suppress duplicate station/ware alerts, and add independent launch/loss context. No causal inference.
