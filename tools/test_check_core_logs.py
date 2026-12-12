@@ -1,7 +1,7 @@
 import unittest
 from check_core_logs import audit_logs
 
-READY = '[Ready] Core=130 Age=0 Objects=100 Sectors=12\n'
+READY = '[Ready] Core=131 Age=0 Objects=100 Sectors=12\n'
 SCAN = '[MarketScan] Age=600 Stations=4 Yards=2 Buys=8 Sells=6\n'
 PROBE = '[MarketProbe] Age=600 Offers=20 StockReadable=15 BadOffer=1 MissingStock=2 InvalidStock=2\n'
 BULLETIN = '[Bulletin] Age=600 Published=5\n'
@@ -11,13 +11,13 @@ DEBUG = '[Init   ] 0.00 Entering startmenu\n'
 
 class LogChecks(unittest.TestCase):
     def test_valid(self):
-        self.assertEqual(audit_logs(CORE, DEBUG, '130'), ([], 2, 2))
+        self.assertEqual(audit_logs(CORE, DEBUG, '131'), ([], 2, 2))
 
     def test_invalid(self):
         cases = {
             'empty debug': (CORE, ''),
-            'wrong version': (CORE.replace('Core=130', 'Core=129'), DEBUG),
-            'mixed versions': (CORE + READY.replace('130', '129'), DEBUG),
+            'wrong version': (CORE.replace('Core=131', 'Core=130'), DEBUG),
+            'mixed versions': (CORE + READY.replace('131', '130'), DEBUG),
             'empty watch group': (CORE.replace('Objects=100', 'Objects=0'), DEBUG),
             'empty sector group': (CORE.replace('Sectors=12', 'Sectors=0'), DEBUG),
             'one window': (READY + SCAN + PROBE + BULLETIN, DEBUG),
@@ -36,15 +36,17 @@ class LogChecks(unittest.TestCase):
             'no readable stock': (CORE.replace('StockReadable=15 BadOffer=1', 'StockReadable=0 BadOffer=16'), DEBUG),
             'no offers': (CORE.replace(PROBE, '[MarketProbe] Age=600 Offers=0 StockReadable=0 BadOffer=0 MissingStock=0 InvalidStock=0\n'), DEBUG),
             'core engine error': (CORE, DEBUG + '[=ERROR=] 1.00 Script failed\nContext: md.GalNet_Core.Core\n'),
+            'text database newline': (CORE, DEBUG + '[=ERROR=] 0.00 [XLib::TextDB::ConvertTextDBString] Found newline in text: 9072813-38\n'),
+            'text lookup failed': (CORE, DEBUG + '[=ERROR=] 0.00 Property lookup failed: readtext.{9072813L}.{19L}\n'),
             'companion engine error': (CORE, DEBUG + '[=ERROR=] 1.00 GalNetOptions invalid\n'),
         }
         for name, (core, debug) in cases.items():
             with self.subTest(name=name):
-                self.assertTrue(audit_logs(core, debug, '130')[0])
+                self.assertTrue(audit_logs(core, debug, '131')[0])
 
     def test_unrelated_error_not_attributed(self):
         debug = DEBUG + '[=ERROR=] 1.00 Other mod failed\n[Scripts] 1.01 GalNet_Core ready\n'
-        self.assertEqual(audit_logs(CORE, debug, '130')[0], [])
+        self.assertEqual(audit_logs(CORE, debug, '131')[0], [])
 
 
 if __name__ == '__main__':

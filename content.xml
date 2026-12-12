@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<content id="GalNetCore" name="Galaxy News Network - Core RC15" description="Minimal event-driven news test build. Do not enable alongside GalNet." author="Askeladd" version="130" date="2026-12-12" save="0" enabled="1">
-  <text language="44" name="Galaxy News Network - Core RC15" description="Minimal event-driven news test build. Do not enable alongside GalNet." author="Askeladd"/>
-  <text language="39" name="Galaxy News Network - Core RC15" description="Rete di notizie galattiche basata sugli eventi di gioco. Non attivare insieme alla precedente GalNet." author="Askeladd"/>
+<content id="GalNetCore" name="Galaxy News Network - Core RC16" description="Minimal event-driven news test build. Do not enable alongside GalNet." author="Askeladd" version="131" date="2026-12-12" save="0" enabled="1">
+  <text language="44" name="Galaxy News Network - Core RC16" description="Minimal event-driven news test build. Do not enable alongside GalNet." author="Askeladd"/>
+  <text language="39" name="Galaxy News Network - Core RC16" description="Rete di notizie galattiche basata sugli eventi di gioco. Non attivare insieme alla precedente GalNet." author="Askeladd"/>
 </content>

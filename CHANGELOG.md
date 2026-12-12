@@ -1,5 +1,12 @@
 # Changelog — GalNet
 
+## 1.31 RC16 — 2026-12-12
+
+- Replace 17 XML newline entities per catalogue with native escaped line breaks; fix 5 affected text entries while retaining IDs and format arguments.
+- Regression checks reject decoded newlines in TextDB strings, mismatched escape counts and GalNet page-specific debug errors.
+- RC15 runtime confirms native Italian text and multiline HUD; one old buffered example remained unresolved before the next bulletin resolved it. New game/clean log retest required.
+- Acquisition and publishing unchanged except Ready version. Optional companion unchanged.
+
 ## 1.30 RC15 — 2026-12-12
 
 - Correct native text catalogue filenames to 0001-l044.xml and 0001-l039.xml; preserve page 9072813 and all 57 entry IDs.

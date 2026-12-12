@@ -22,6 +22,9 @@ class Localisation(unittest.TestCase):
             strings = {t.attrib["id"]: t.text for t in page.findall("t")}
             self.assertEqual(len(strings), len(page.findall("t")))
             self.assertTrue(all(strings.values()))
+            for key, value in strings.items():
+                with self.subTest(id=key, language=lang):
+                    self.assertNotRegex(value, r"[\r\n]")  # TextDB requires escaped line breaks.
             return strings
         english = read(ROOT / "t" / "0001-l044.xml", "44")
         italian = read(ROOT / "t" / "0001-l039.xml", "39")
@@ -30,6 +33,7 @@ class Localisation(unittest.TestCase):
             with self.subTest(id=key):
                 self.assertEqual(sorted(re.findall(r"%\d+", english[key])),
                                  sorted(re.findall(r"%\d+", italian[key])))
+                self.assertEqual(english[key].count(r"\n"), italian[key].count(r"\n"))
         scripts = (ROOT / "md/galaxy_news_network.xml",
                    ROOT / "optional/GalNetOptions/md/galnet_options.xml")
         refs = set()

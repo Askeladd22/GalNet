@@ -78,7 +78,7 @@ def audit_logs(core, debug, version):
             continue
         end = headers[i + 1].start() if i + 1 < len(headers) else len(debug)
         block = debug[header.start():end]
-        if re.search(r"galnet(?:_core|core|[- ]core)?|galaxy_news_network", block, re.I):
+        if re.search(r"galnet(?:_core|core|[- ]core)?|galaxy_news_network|\b9072813(?:L)?\b", block, re.I):
             errors.append("Engine error: " + block.strip()[:500])
     return errors, len(bulletins), len(scans)
 

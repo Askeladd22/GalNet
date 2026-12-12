@@ -1,6 +1,10 @@
 # GalNet — development handoff
 
-Updated 2026-12-12. Active branch: main. Core version 1.30 RC15 (130), not stable.
+Updated 2026-12-12. Active branch: main. Core version 1.31 RC16 (131), not stable.
+
+## RC16 — TextDB line breaks and runtime gate
+
+RC15 is installed in the new debug log (extension version 1.30). Existing cumulative core log has no new Ready because the save retained the active cue; do not identify installed build solely from an old Ready marker. Two completed windows at age 1511.498 and 2111.5 published 3 articles and 3 ticker entries each. First window had one stored ReadText9072813-19 example (likely RC14 buffered state); second resolved the same template correctly. No new readtext lookup failure in debug. 17 startup TextDB newline errors across IDs 38,44,48,53,55: use native literal backslash-n escapes instead of XML numeric newline entities in both catalogues; retain all IDs and placeholders. See Egosoft Breaking Changes docs for escaped newline text conversion. Add catalogue and log regression checks. Optional companion is unchanged (compatible shared IDs). No acquisition changes. Retest on fresh logs/new game to establish Ready=131 and no page errors. Carrier/battleship flags remain false on Zeus E, Colossus E, Guppy and Asgard; investigate separately. Route raw Gross=13598793 corresponds to ~135987 credits, not 13.6 million. Route accessibility still unproven.
 
 ## Goal and scope
 
