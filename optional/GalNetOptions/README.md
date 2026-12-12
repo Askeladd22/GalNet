@@ -13,6 +13,6 @@ The switch defaults to off (notifications enabled). The documented Simple_Menu_O
 
 ## Validation
 
-Source-level selector review against RC10 XML and the earlier upstream Simple_Menu_Options review. Verify exactly one selector match, and notification gating only. Engine loading, save/reload, UI registration, different API distributions and uninstall behaviour remain untested. Test Core without companion, then with companion and switch off/on. Compare native Messages articles and summary pop-ups; check debuglog for patch or callback errors. No bundled third-party code or assets.
+Source-level selector review against RC10 XML and the earlier upstream Simple_Menu_Options review. Verify exactly one selector match, and notification gating only. Engine loading, save/reload, UI registration, different API distributions and uninstall behaviour remain untested. Test Core without companion, then with companion and switch off/on. Compare native Messages articles and ticker headlines; check debuglog for patch or callback errors. No bundled third-party code or assets.
 
 Source references: https://github.com/bvbohnen/x4-projects/blob/master/extensions/sn_mod_support_apis/md/simple_menu_options.xml and https://github.com/bvbohnen/x4-projects/blob/master/extensions/sn_mod_support_apis/content.xml

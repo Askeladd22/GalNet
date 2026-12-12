@@ -1,5 +1,11 @@
 # Changelog — GalNet
 
+## 1.28 RC13 — 2026-12-12
+
+- Replace generic bulletin notification with native ticker headlines, one per published category, up to five; preserve Messages and companion mute gate. Add Ticker count diagnostic.
+- Add first diplomacy event acquisition: significant NPC directional relation-band changes only; combine latest accepted transition with territory in existing foreign-affairs article. No new timer, formal treaty claims or artificial simulation.
+- Runtime verification pending; prior RC12 naval fix retained.
+
 ## 1.27 RC12 — 2026-12-12
 
 - RC11 in-game evidence: 13 native L/XL ship-build events returned Type=null. Use check_object with native match_content shiptype filters for battleship/carrier instead of reading the failed property. Use the actual ship display name, not a purported macro model name.

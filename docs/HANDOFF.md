@@ -1,6 +1,6 @@
 # GalNet — development handoff
 
-Updated 2026-12-12. Active branch: main. Core version 1.27 RC12 (127), not stable.
+Updated 2026-12-12. Active branch: main. Core version 1.28 RC13 (128), not stable.
 
 ## Goal and scope
 
@@ -37,9 +37,15 @@ Fix only strategic classification using native check_object/match_content shipty
 
 NEXT: user test RC12 with fresh paired logs (archive old files); three complete game-time windows; inspect flags, names and launch messages. No diplomacy until regression evidence. Exact ship-order blockage, market routes, trade completion delivery, actual territorial changes and war correlation still unverified.
 
+## Phase 0.4 / Phase 1 pilot — RC13
+
+User screenshots show native Messages articles in two groups ten minutes apart; requested actual HUD footer news. Use native show_notification headlines at existing publication gate (five max); native queue/display remains runtime test. Optional mute selector retained. User explicitly requested further implementation; begin diplomacy with native event_faction_relation_changed, editorial relation thresholds, directional wording, one latest transition in existing foreign-affairs desk. Do not equate relation values to formal treaties. RC12 classification fix preserved; user has not supplied its logs yet.
+
+Next: Core=128, fresh paired logs; three game-time windows; screenshot ticker while menu closed, compare Ticker count and Messages. Inspect Diplomacy only if native transition observed; validate ShipBuild flags/ShipLaunch, market and existing categories. Phase 0 remains OPEN. No schema or runtime validation on RC13; version fixture updated, not executed. No asynchronous agent.
+
 ## Current phase 0 — validation and consolidation (OPEN)
 
-1. Obtain fresh RC12 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
+1. Obtain fresh RC13 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
 2. Run `python tools/check_core_logs.py --core-log PATH --debug-log PATH` on at least two completed reporting windows. Review raw logs even if script passes. Distinguish missing event observations from errors and from unsupported API.
 3. Validate against the installed md.xsd/common.xsd/scriptproperties.xml and actual vanilla usage. Priority: event_object_built_ship, event_build_added, event_trade_completed, shiptype/macro.name/primarypurpose, canbuildships, find_station filters, find_buy/sell_offer, cargo count/target, list/table mutation and library scope. No guessed replacement APIs.
 4. Verify startup, save/reload, high/low attention, actual shortage/surplus/launch, native messages, and no new GalNet engine errors. Measure CPU/event volume on an advanced save; compare against baseline. Verify optional selector and menu registration/off/on/uninstall.
