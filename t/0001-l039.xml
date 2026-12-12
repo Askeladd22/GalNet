@@ -12,7 +12,7 @@
     <t id="9">Carenza di %1 presso %2, nel settore %3. Le scorte ammontano a %4 unità su un obiettivo di %5. La stazione offre di acquistare %6 unità a %7 crediti ciascuna.</t>
     <t id="10">Eccedenza di %1 presso %2, nel settore %3. Le scorte ammontano a %4 unità su un obiettivo di %5. La stazione offre di vendere %6 unità a %7 crediti ciascuna.</t>
     <t id="11">GalNet | Collegamento attivo</t>
-    <t id="12">Core 1.31 RC16: notizie nel menu Messaggi ogni dieci minuti di gioco.</t>
+    <t id="12">Core 1.32 RC17: notizie nel menu Messaggi ogni dieci minuti di gioco.</t>
     <t id="13">Galaxy News Network: collegamento attivo</t>
     <t id="14">corazzata</t>
     <t id="15">portaerei</t>
@@ -58,5 +58,10 @@
     <t id="55">L'identità del responsabile non è stata accertata in modo indipendente da GalNet.\n\nMek Kharn\n- Corrispondente per la sicurezza, GalNet</t>
     <t id="56">Disattiva le notifiche dei bollettini</t>
     <t id="57">Continua a raccogliere e pubblicare notizie nel menu Messaggi senza visualizzare i titoli di GalNet nel ticker.</t>
+    <t id="58">GalNet - Perdite nei combattimenti a %1</t>
+    <t id="59">GalNet: %1 registra %2 navi e %3 stazioni distrutte. Bilancio galattico rilevato: %4 navi, %5 stazioni.</t>
+    <t id="60">Tra i settori con più perdite figura %1, con %2 navi e %3 stazioni distrutte. L'analisi comprende %4 settori interessati.</t>
+    <t id="61">Tra le fazioni più colpite figura %1, con %2 unità e strutture perdute nei settori analizzati.</t>
+    <t id="62">Ripartizione delle perdite classificate: %1 navi da combattimento, %2 mercantili, %3 minatori, %4 navi di altro tipo o non classificate e %5 stazioni.</t>
   </page>
 </language>

@@ -29,6 +29,27 @@ def audit_logs(core, debug, version):
         match = re.search(r"\bPublished=(\d+)\b", line)
         if not match or int(match.group(1)) > 5:
             errors.append(f"Missing/excess Published: {line}")
+    summaries = re.findall(r"\[CombatSummary\][^\r\n]*", core)
+    if len(summaries) != len(bulletins):
+        errors.append("Expected one combat summary per completed bulletin")
+    for summary, bulletin in zip(summaries, bulletins):
+        values = {}
+        for name in ("Military", "Trade", "Mining", "Other", "Stations", "Sectors", "SectorTotal", "FactionTotal"):
+            match = re.search(r"\b" + name + r"=(\d+)\b", summary)
+            if match:
+                values[name] = int(match.group(1))
+        ships = re.search(r"\bShips=(\d+)\b", bulletin)
+        stations = re.search(r"\bStations=(\d+)\b", bulletin)
+        if len(values) != 8 or not ships or not stations:
+            errors.append("Missing combat summary counts: " + summary)
+            continue
+        classified = sum(values[name] for name in ("Military", "Trade", "Mining", "Other"))
+        total = classified + values["Stations"]
+        if (classified != int(ships.group(1)) or values["Stations"] != int(stations.group(1))
+                or values["SectorTotal"] != total or values["FactionTotal"] != total
+                or (total == 0 and values["Sectors"] != 0)
+                or (total > 0 and not 1 <= values["Sectors"] <= total)):
+            errors.append("Inconsistent combat summary: " + summary)
     scans = re.findall(r"\[MarketScan\][^\r\n]*", core)
     if len(scans) != len(bulletins):
         errors.append("Expected one market scan per completed bulletin")

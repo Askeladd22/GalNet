@@ -1,5 +1,12 @@
 # Changelog — GalNet
 
+## 1.32 RC17 — 2026-12-12
+
+- Recover sector/faction loss aggregation and military/economic ship breakdown from the March design, using existing accepted destruction events and window reset.
+- Dynamic combat title, richer ticker and report; no inferred battles, recruitment or wars.
+- Add five bilingual TextDB entries and one CombatSummary line per bulletin; extend diagnostic regression tests.
+- No new global scans, timers, event subscriptions, publishers or mandatory dependencies. Runtime acceptance open; use fresh test game/logs.
+
 ## 1.31 RC16 — 2026-12-12
 
 - Replace 17 XML newline entities per catalogue with native escaped line breaks; fix 5 affected text entries while retaining IDs and format arguments.

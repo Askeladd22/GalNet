@@ -1,6 +1,10 @@
 # GalNet — development handoff
 
-Updated 2026-12-12. Active branch: main. Core version 1.31 RC16 (131), not stable.
+Updated 2026-12-12. Active branch: main. Core version 1.32 RC17 (132), not stable.
+
+## RC17 — March feature recovery: combat editorial slice
+
+Recover the useful Battle_Track_Loss idea from March commit 6c9ea9ab without its scans or recruitment inference. Aggregate already accepted attributed destruction events in the existing bulletin table by sector and victim faction; native primarypurpose identifies combat, trade, mining; other/unreadable explicitly counted. One per-window sector/faction summary, title and ticker identify the most affected recorded sector, report top victim faction across observed sectors and breakdown. Ties are described as among the most affected; no claim of an active battle or invasion, nor faction intent. Counters are keyed by sector/faction references and discarded at the existing reset; no extra timer, event subscription, universe query, UI, or persistent history. For an upgraded save, any pre-RC17 buffered events remain in the global totals but are not assigned invented sector/faction detail; use fresh game/logs for acceptance. CombatSummary checks reconcile ship, station, sector and faction totals on full windows. New text IDs 58–62 in both languages; companion unchanged. Native table syntax checked against Egosoft MD guide, engine semantics and purpose classification need runtime proof. RC16 newline fix, naval classification, route access remain open. Next recovery: dynamic market headlines, meaningful diplomatic operations and regional trends after runtime validation.
 
 ## RC16 — TextDB line breaks and runtime gate
 

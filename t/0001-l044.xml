@@ -12,7 +12,7 @@
     <t id="9">Shortage: %1 at %2 in %3. Stocks stand at %4 of a target of %5 units. The station is offering to buy %6 units at %7 credits each.</t>
     <t id="10">Surplus: %1 at %2 in %3. Stocks stand at %4 of a target of %5 units. The station is offering to sell %6 units at %7 credits each.</t>
     <t id="11">GalNet | Uplink online</t>
-    <t id="12">Core 1.31 RC16: news articles in Messages every ten game minutes.</t>
+    <t id="12">Core 1.32 RC17: news articles in Messages every ten game minutes.</t>
     <t id="13">Galaxy News Network: uplink online</t>
     <t id="14">battleship</t>
     <t id="15">carrier</t>
@@ -58,5 +58,10 @@
     <t id="55">The identity of the perpetrator has not been independently established by this report.\n\nMek Kharn\n- Security Correspondent, GalNet</t>
     <t id="56">Mute bulletin notifications</t>
     <t id="57">Continue collecting and publishing news in Messages without the GalNet ticker headlines.</t>
+    <t id="58">GalNet - Combat losses in %1</t>
+    <t id="59">GalNet: %2 ships and %3 stations destroyed in %1. Galaxy-wide recorded losses: %4 ships, %5 stations.</t>
+    <t id="60">Among the sectors with the highest losses is %1, with %2 ships and %3 stations destroyed. The analysis covers %4 affected sectors.</t>
+    <t id="61">Among the hardest-hit factions is %1, with %2 ships and stations lost across the analysed sectors.</t>
+    <t id="62">Breakdown of classified losses: %1 combat ships, %2 traders, %3 miners, %4 other or unclassified ships and %5 stations.</t>
   </page>
 </language>

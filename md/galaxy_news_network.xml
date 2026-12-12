@@ -204,7 +204,7 @@
             <do_if value="not parent.$MarketCursor? or parent.$MarketCursor lt 1 or parent.$MarketCursor gt $SectorList.count">
               <set_value name="parent.$MarketCursor" exact="1"/>
             </do_if>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=131 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=132 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
             <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
               <set_value name="parent.$Announced" exact="true"/>
               <write_to_logbook category="tips" title="{9072813,11}" text="{9072813,12}"/>
@@ -325,6 +325,42 @@
                 <do_else>
                   <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Rejected] combat: unsupported class'"/>
                 </do_else>
+                <!-- Aggregate accepted losses only, using sector/faction identities rather than translated names. -->
+                <do_if value="$Rank ge 0">
+                  <do_if value="not parent.$Bulletin.$Combat?">
+                    <set_value name="parent.$Bulletin.$Combat" exact="table[$Sectors = table[], $Factions = table[], $Military = 0, $Trade = 0, $Mining = 0, $Other = 0, $Stations = 0]"/>
+                  </do_if>
+                  <set_value name="$Combat" exact="parent.$Bulletin.$Combat"/>
+                  <do_if value="not $Combat.$Sectors.{$Sector}?">
+                    <set_value name="$Combat.$Sectors.{$Sector}" exact="table[$Name = $Sector.knownname, $Ships = 0, $Stations = 0]"/>
+                  </do_if>
+                  <set_value name="$Local" exact="$Combat.$Sectors.{$Sector}"/>
+                  <do_if value="not $Combat.$Factions.{$Victim}?">
+                    <set_value name="$Combat.$Factions.{$Victim}" exact="table[$Name = $Victim.knownname, $Losses = 0]"/>
+                  </do_if>
+                  <set_value name="$FactionLosses" exact="$Combat.$Factions.{$Victim}"/>
+                  <set_value name="$FactionLosses.$Losses" exact="$FactionLosses.$Losses + 1"/>
+                  <do_if value="$Rank == 3">
+                    <set_value name="$Local.$Stations" exact="$Local.$Stations + 1"/>
+                    <set_value name="$Combat.$Stations" exact="$Combat.$Stations + 1"/>
+                  </do_if>
+                  <do_else>
+                    <set_value name="$Local.$Ships" exact="$Local.$Ships + 1"/>
+                    <set_value name="$Purpose" exact="@event.object.primarypurpose"/>
+                    <do_if value="$Purpose == purpose.fight">
+                      <set_value name="$Combat.$Military" exact="$Combat.$Military + 1"/>
+                    </do_if>
+                    <do_elseif value="$Purpose == purpose.trade">
+                      <set_value name="$Combat.$Trade" exact="$Combat.$Trade + 1"/>
+                    </do_elseif>
+                    <do_elseif value="$Purpose == purpose.mine">
+                      <set_value name="$Combat.$Mining" exact="$Combat.$Mining + 1"/>
+                    </do_elseif>
+                    <do_else>
+                      <set_value name="$Combat.$Other" exact="$Combat.$Other + 1"/>
+                    </do_else>
+                  </do_else>
+                </do_if>
                 <do_if value="$Rank gt parent.$Bulletin.$Rank">
                   <set_value name="parent.$Bulletin.$Rank" exact="$Rank"/>
                   <set_value name="parent.$Bulletin.$Example" exact="{9072813,19}.[$Kind, $Victim.knownname, $Sector.knownname, $Killer.knownname]"/>
@@ -530,11 +566,56 @@
             </do_if>
             <set_value name="$Published" exact="0"/>
             <set_value name="$Headlines" exact="[]"/>
+            <set_value name="$Military" exact="0"/>
+            <set_value name="$TradeLosses" exact="0"/>
+            <set_value name="$MiningLosses" exact="0"/>
+            <set_value name="$OtherLosses" exact="0"/>
+            <set_value name="$TrackedStations" exact="0"/>
+            <set_value name="$SectorCount" exact="0"/>
+            <set_value name="$TopSectorCount" exact="0"/>
+            <set_value name="$TopFactionCount" exact="0"/>
+            <set_value name="$SectorLossTotal" exact="0"/>
+            <set_value name="$FactionLossTotal" exact="0"/>
             <do_if value="$Batch.$Ships or $Batch.$Stations">
-              <append_to_list name="$Headlines" exact="{9072813,36}.[$Batch.$Ships, $Batch.$Stations]"/>
-              <write_incoming_message source="{30253,10051}" highpriority="false" title="{9072813,37}" text="{9072813,38}.[$Batch.$Ships, $Batch.$Stations, $Batch.$Example]"/>
+              <set_value name="$CombatTitle" exact="{9072813,37}"/>
+              <set_value name="$CombatHeadline" exact="{9072813,36}.[$Batch.$Ships, $Batch.$Stations]"/>
+              <set_value name="$CombatDetail" exact="$Batch.$Example"/>
+              <do_if value="$Batch.$Combat?">
+                <set_value name="$Combat" exact="$Batch.$Combat"/>
+                <set_value name="$Military" exact="$Combat.$Military"/>
+                <set_value name="$TradeLosses" exact="$Combat.$Trade"/>
+                <set_value name="$MiningLosses" exact="$Combat.$Mining"/>
+                <set_value name="$OtherLosses" exact="$Combat.$Other"/>
+                <set_value name="$TrackedStations" exact="$Combat.$Stations"/>
+                <do_for_each name="$Key" in="$Combat.$Sectors.keys.list">
+                  <set_value name="$Local" exact="$Combat.$Sectors.{$Key}"/>
+                  <set_value name="$Count" exact="$Local.$Ships + $Local.$Stations"/>
+                  <set_value name="$SectorCount" exact="$SectorCount + 1"/>
+                  <set_value name="$SectorLossTotal" exact="$SectorLossTotal + $Count"/>
+                  <do_if value="$Count gt $TopSectorCount">
+                    <set_value name="$TopSectorCount" exact="$Count"/>
+                    <set_value name="$TopSector" exact="$Local"/>
+                  </do_if>
+                </do_for_each>
+                <do_for_each name="$Key" in="$Combat.$Factions.keys.list">
+                  <set_value name="$Local" exact="$Combat.$Factions.{$Key}"/>
+                  <set_value name="$FactionLossTotal" exact="$FactionLossTotal + $Local.$Losses"/>
+                  <do_if value="$Local.$Losses gt $TopFactionCount">
+                    <set_value name="$TopFactionCount" exact="$Local.$Losses"/>
+                    <set_value name="$TopFaction" exact="$Local"/>
+                  </do_if>
+                </do_for_each>
+                <do_if value="$TopSectorCount gt 0 and $TopFactionCount gt 0">
+                  <set_value name="$CombatTitle" exact="{9072813,58}.[$TopSector.$Name]"/>
+                  <set_value name="$CombatHeadline" exact="{9072813,59}.[$TopSector.$Name, $TopSector.$Ships, $TopSector.$Stations, $Batch.$Ships, $Batch.$Stations]"/>
+                  <set_value name="$CombatDetail" exact="{9072813,60}.[$TopSector.$Name, $TopSector.$Ships, $TopSector.$Stations, $SectorCount] + '\n\n' + {9072813,61}.[$TopFaction.$Name, $TopFactionCount] + '\n\n' + {9072813,62}.[$Military, $TradeLosses, $MiningLosses, $OtherLosses, $TrackedStations] + '\n\n' + $Batch.$Example"/>
+                </do_if>
+              </do_if>
+              <append_to_list name="$Headlines" exact="$CombatHeadline"/>
+              <write_incoming_message source="{30253,10051}" highpriority="false" title="$CombatTitle" text="{9072813,38}.[$Batch.$Ships, $Batch.$Stations, $CombatDetail]"/>
               <set_value name="$Published" exact="$Published + 1"/>
             </do_if>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[CombatSummary] Age=%1 Military=%2 Trade=%3 Mining=%4 Other=%5 Stations=%6 Sectors=%7 SectorTotal=%8 FactionTotal=%9'.[player.age, $Military, $TradeLosses, $MiningLosses, $OtherLosses, $TrackedStations, $SectorCount, $SectorLossTotal, $FactionLossTotal]"/>
             <do_if value="$Scan.$Route != '' or $Scan.$Yard != '' or $Scan.$Shortage != '' or $Scan.$Surplus != '' or $TradeText != '' or $Batch.$Transport != '' or $Batch.$Factory != '' or $Batch.$Surplus != ''">
               <set_value name="$MarketText" exact="$Scan.$Route"/>
               <do_if value="$Scan.$WarYard != ''">
