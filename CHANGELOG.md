@@ -1,5 +1,12 @@
 # Changelog — GalNet
 
+## 1.29 RC14 — 2026-12-12
+
+- Externalise 57 player-facing templates/labels into a shared native text page, with English base and Italian translation, identical IDs and numbered placeholders.
+- Translate Core and optional companion extension metadata; companion 1.02 requires Core 129 for its shared text references.
+- Keep diagnostic tags, internal event IDs, acquisition, market thresholds, publisher count and notification gate unchanged. Existing buffered and historical inbox text is not retroactively translated.
+- Static reference and placeholder coverage checked; game TextDB loading, formatting and ticker display require a fresh runtime test.
+
 ## 1.28 RC13 — 2026-12-12
 
 - Replace generic bulletin notification with native ticker headlines, one per published category, up to five; preserve Messages and companion mute gate. Add Ticker count diagnostic.

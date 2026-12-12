@@ -87,6 +87,7 @@ def check(core, debug, root=ROOT):
     errors = []
     for path in (root / "content.xml", *sorted((root / "md").glob("*.xml")),
                  *sorted((root / "aiscripts").glob("*.xml")),
+                 *sorted((root / "t").glob("*.xml")),
                  *sorted((root / "optional").rglob("*.xml"))):
         ET.parse(path)
     version = ET.parse(root / "content.xml").getroot().attrib["version"]

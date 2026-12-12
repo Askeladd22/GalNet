@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<content id="GalNetOptions" name="GalNet - Optional Settings" description="Optional notification settings for GalNet Core RC10 via SirNukes." author="Askeladd" version="101" date="2026-12-12" save="0" enabled="1">
-  <dependency id="GalNetCore" version="125"/>
+<content id="GalNetOptions" name="GalNet - Optional Settings" description="Optional notification settings for GalNet Core RC14 via SirNukes." author="Askeladd" version="102" date="2026-12-12" save="0" enabled="1">
+  <dependency id="GalNetCore" version="129"/>
   <dependency id="ws_2042901274" version="195"/>
+  <text language="44" name="GalNet - Optional Settings" description="Optional notification settings for GalNet Core RC14 via SirNukes." author="Askeladd"/>
+  <text language="39" name="GalNet - Impostazioni opzionali" description="Impostazioni opzionali delle notifiche di GalNet tramite SirNukes." author="Askeladd"/>
 </content>

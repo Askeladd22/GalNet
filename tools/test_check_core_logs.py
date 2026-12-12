@@ -1,7 +1,7 @@
 import unittest
 from check_core_logs import audit_logs
 
-READY = '[Ready] Core=128 Age=0 Objects=100 Sectors=12\n'
+READY = '[Ready] Core=129 Age=0 Objects=100 Sectors=12\n'
 SCAN = '[MarketScan] Age=600 Stations=4 Yards=2 Buys=8 Sells=6\n'
 PROBE = '[MarketProbe] Age=600 Offers=20 StockReadable=15 BadOffer=1 MissingStock=2 InvalidStock=2\n'
 BULLETIN = '[Bulletin] Age=600 Published=5\n'
@@ -11,13 +11,13 @@ DEBUG = '[Init   ] 0.00 Entering startmenu\n'
 
 class LogChecks(unittest.TestCase):
     def test_valid(self):
-        self.assertEqual(audit_logs(CORE, DEBUG, '128'), ([], 2, 2))
+        self.assertEqual(audit_logs(CORE, DEBUG, '129'), ([], 2, 2))
 
     def test_invalid(self):
         cases = {
             'empty debug': (CORE, ''),
-            'wrong version': (CORE.replace('Core=128', 'Core=127'), DEBUG),
-            'mixed versions': (CORE + READY.replace('128', '127'), DEBUG),
+            'wrong version': (CORE.replace('Core=129', 'Core=128'), DEBUG),
+            'mixed versions': (CORE + READY.replace('129', '128'), DEBUG),
             'empty watch group': (CORE.replace('Objects=100', 'Objects=0'), DEBUG),
             'empty sector group': (CORE.replace('Sectors=12', 'Sectors=0'), DEBUG),
             'one window': (READY + SCAN + PROBE + BULLETIN, DEBUG),
@@ -40,11 +40,11 @@ class LogChecks(unittest.TestCase):
         }
         for name, (core, debug) in cases.items():
             with self.subTest(name=name):
-                self.assertTrue(audit_logs(core, debug, '128')[0])
+                self.assertTrue(audit_logs(core, debug, '129')[0])
 
     def test_unrelated_error_not_attributed(self):
         debug = DEBUG + '[=ERROR=] 1.00 Other mod failed\n[Scripts] 1.01 GalNet_Core ready\n'
-        self.assertEqual(audit_logs(CORE, debug, '128')[0], [])
+        self.assertEqual(audit_logs(CORE, debug, '129')[0], [])
 
 
 if __name__ == '__main__':

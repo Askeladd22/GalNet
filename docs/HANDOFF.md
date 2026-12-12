@@ -1,10 +1,10 @@
 # GalNet — development handoff
 
-Updated 2026-12-12. Active branch: main. Core version 1.28 RC13 (128), not stable.
+Updated 2026-12-12. Active branch: main. Core version 1.29 RC14 (129), not stable.
 
 ## Goal and scope
 
-Native event-driven journalism for X4 Foundations: the game generates facts, GalNet reports them, the player decides. No artificial simulation, fabricated events or speculative causal claims. Keep KISS, YAGNI, DRY, bounded acquisition, no synthetic fallback. Core independent of SirNukes; companion optional. British English articles, original correspondents, native Messages.
+Native event-driven journalism for X4 Foundations: the game generates facts, GalNet reports them, the player decides. No artificial simulation, fabricated events or speculative causal claims. Keep KISS, YAGNI, DRY, bounded acquisition, no synthetic fallback. Core independent of SirNukes; companion optional. English and Italian articles, original correspondents, native Messages.
 
 ## Baseline and evidence
 
@@ -43,9 +43,15 @@ User screenshots show native Messages articles in two groups ten minutes apart; 
 
 Next: Core=128, fresh paired logs; three game-time windows; screenshot ticker while menu closed, compare Ticker count and Messages. Inspect Diplomacy only if native transition observed; validate ShipBuild flags/ShipLaunch, market and existing categories. Phase 0 remains OPEN. No schema or runtime validation on RC13; version fixture updated, not executed. No asynchronous agent.
 
+## RC14 — native localisation
+
+User requested Italian in addition to English. All 57 Core/companion player-facing templates and labels now use TextDB page 9072813. English base and L039 Italian catalogue have matching IDs/placeholders; diagnostics and event identifiers remain stable. Companion version 102 requires Core 129. Install t/ with the Core; do not install optional/ inside Core. No runtime tests performed for RC14. Static checks cover reference mapping, placeholders, and unchanged action structure. Existing messages/buffered strings are not translated retroactively.
+
+Previous supplied logs were still Core 126, not RC13. NEXT: install Core 129 with fresh logs and Italian text language, verify native Messages/ticker and no missing page or formatting errors; then test English and optional companion separately. RC12 naval classification and RC13 diplomacy/ticker are still unverified in-game. No new acquisition features in this patch.
+
 ## Current phase 0 — validation and consolidation (OPEN)
 
-1. Obtain fresh RC13 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
+1. Obtain fresh RC14 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
 2. Run `python tools/check_core_logs.py --core-log PATH --debug-log PATH` on at least two completed reporting windows. Review raw logs even if script passes. Distinguish missing event observations from errors and from unsupported API.
 3. Validate against the installed md.xsd/common.xsd/scriptproperties.xml and actual vanilla usage. Priority: event_object_built_ship, event_build_added, event_trade_completed, shiptype/macro.name/primarypurpose, canbuildships, find_station filters, find_buy/sell_offer, cargo count/target, list/table mutation and library scope. No guessed replacement APIs.
 4. Verify startup, save/reload, high/low attention, actual shortage/surplus/launch, native messages, and no new GalNet engine errors. Measure CPU/event volume on an advanced save; compare against baseline. Verify optional selector and menu registration/off/on/uninstall.
