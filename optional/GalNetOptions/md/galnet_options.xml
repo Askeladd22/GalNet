@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="GalNet_Options" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+    <cue name="Settings"/>
+    <cue name="Register_Options" instantiate="true" namespace="this">
+      <conditions>
+        <event_cue_signalled cue="md.Simple_Menu_Options.Reloaded"/>
+      </conditions>
+      <actions>
+        <signal_cue_instantly cue="md.Simple_Menu_Options.Register_Option" param="table[$id = 'galnet_mute_bulletins', $category = 'GalNet', $name = 'Mute bulletin notifications', $mouseover = 'Continue collecting and publishing news in Messages without the GalNet summary pop-up.', $type = 'button', $default = 0, $callback = Notification_Changed]"/>
+      </actions>
+    </cue>
+    <cue name="Notification_Changed" instantiate="true" namespace="this">
+      <conditions>
+        <event_cue_signalled/>
+        <check_value value="event.param.$id == 'galnet_mute_bulletins' and (event.param.$value == 0 or event.param.$value == 1)"/>
+      </conditions>
+      <actions>
+        <set_value name="md.GalNet_Options.Settings.$MuteBulletins" exact="event.param.$value == 1"/>
+        <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Options] MuteBulletins=%1'.[md.GalNet_Options.Settings.$MuteBulletins]"/>
+      </actions>
+    </cue>
+  </cues>
+</mdscript>

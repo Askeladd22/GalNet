@@ -1,0 +1,48 @@
+# GalNet — development handoff
+
+Updated 2026-12-12. Active branch: main. Core version 1.25 RC10 (125), not stable.
+
+## Goal and scope
+
+Native event-driven journalism for X4 Foundations: the game generates facts, GalNet reports them, the player decides. No artificial simulation, fabricated events or speculative causal claims. Keep KISS, YAGNI, DRY, bounded acquisition, no synthetic fallback. Core independent of SirNukes; companion optional. British English articles, original correspondents, native Messages.
+
+## Baseline and evidence
+
+- Core RC10: [3b100ab](https://github.com/Askeladd22/GalNet/commit/3b100abf05c5024458ab140c2388bc666c95a733). Earlier RCs form its history. Previous full implementation: [368a0eb](https://github.com/Askeladd22/GalNet/commit/368a0eb439033fd6bc8477e983395cc8394c7c42). Do not restore its legacy pipeline indiscriminately.
+- Optional companion: [151d81c](https://github.com/Askeladd22/GalNet/commit/151d81c62d2c37a297236ec405cac21d59afe277), forked from RC4, merged with RC10 as a separate extension. The Core files remain unchanged.
+- See README.md and CHANGELOG.md for implemented acquisition paths, limits and known uncertainties. Earlier playtests confirmed combat/low attention and piracy; this does not establish RC10 regression freedom.
+- Merge checks: exactly one notification selector target, five native incoming-message actions, one ten-minute cue. Runtime, installed XSD and option registration not tested. No background agent or external CLI executed.
+
+## Current phase 0 — validation and consolidation (OPEN)
+
+1. Obtain fresh RC10 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
+2. Run `python tools/check_core_logs.py --core-log PATH --debug-log PATH` on at least two completed reporting windows. Review raw logs even if script passes. Distinguish missing event observations from errors and from unsupported API.
+3. Validate against the installed md.xsd/common.xsd/scriptproperties.xml and actual vanilla usage. Priority: event_object_built_ship, event_build_added, event_trade_completed, shiptype/macro.name/primarypurpose, canbuildships, find_station filters, find_buy/sell_offer, cargo count/target, list/table mutation and library scope. No guessed replacement APIs.
+4. Verify startup, save/reload, high/low attention, actual shortage/surplus/launch, native messages, and no new GalNet engine errors. Measure CPU/event volume on an advanced save; compare against baseline. Verify optional selector and menu registration/off/on/uninstall.
+5. Fix reproduced issues in small commits with before/after evidence. Phase 0 exits only when agreed runtime checks pass; absent event categories stay unvalidated. Exact ship-order blockage remains open.
+
+## Backlog after phase 0
+
+| Phase | Scope | Gate |
+|---|---|---|
+| 1 P0 | Diplomacy and geopolitics: war/peace/alliance transitions, contested sectors | Native observable relationship transitions, no invented treaties |
+| 2 P0 | Battles, invasions and fronts | Attribute faction/sector/time; do not infer invasion solely from casualties |
+| 3 P1 | Market trends and persistent shortages | Same ware/location repeated observations; bounded history |
+| 4 P1 | Industry, shipyards, strategic ships | Native ship-order status/resource evidence before blockage claims |
+| 5 P1 | Piracy and regional security | Actual attacks by sector, distinguish victim type |
+| 6 P2 | Resources, mining, Tide | Confirm native/DLC availability |
+| 7 P2 | Story events and gates | Public completed events only; no spoilers |
+| 8 P2 | Editorial reports and priority | Reuse existing timer where appropriate; avoid spam |
+| 9 P0 | Performance, compatibility and stable release | Regression evidence and installation tests |
+
+## Suggested skills
+
+- Matt Pocock handoff: update this concise handoff after verified work.
+- Safe Refactor / Simplify Codebase: identify and prove redundant ownership before deleting; preserve working paths.
+- Caveman Review / ECC: focused bug and architecture review; use findings as hypotheses until verified.
+- GStack Build Check: execute available real checks; report missing runtime honestly.
+- Game Design Lab: only for player-facing information value and editorial priorities.
+
+## Working rules
+
+Work from main with small scoped commits; no new permanent RC branches. Before implementation, inspect current main and latest evidence; after implementation, verify commit and update this file with facts, outstanding risks and next step. Do not declare runtime success from XML well-formedness or reference arithmetic. Preserve the optional companion as its own installed extension. Do not claim a fresh agent is running unless a real agent runtime is available.

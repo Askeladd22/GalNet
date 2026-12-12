@@ -1,4 +1,11 @@
-# Changelog — Core branch
+# Changelog — GalNet
+
+## Repository consolidation — 2026-12-12
+
+- Main adopts Core 1.25 RC10 unchanged; the historical full implementation and earlier candidates are retained in Git ancestry.
+- Merge the optional SirNukes notification companion as a separate extension. Update its minimum Core version to 125 and clarify Messages versus logbook behaviour. No new dependency on the Core.
+- Preserve the existing five article publishers and one ten-minute timer. Confirm the companion selector has one intended source target. Engine, schema and save validation remain pending.
+- Establish `docs/HANDOFF.md` as the single development handoff and validation gate. No stable release declared.
 
 ## 1.25 RC10 — 2026-12-11
 
