@@ -75,6 +75,7 @@
             <set_value name="$Scan.$WarYardStation" exact="$Station"/>
             <set_value name="$Scan.$WarYardWare" exact="$Ware"/>
             <set_value name="$Scan.$WarYard" exact="$YardLine + ' ' + {9072813,6}.[$Owner.knownname]"/>
+            <set_value name="$Scan.$WarYardHeadline" exact="{9072813,64}.[$Ware.name, $Station.sector.knownname, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
             <do_if value="$Scan.$LaunchFactions.indexof.{$Owner}">
               <set_value name="$Scan.$WarYard" exact="$Scan.$WarYard + ' ' + {9072813,7}"/>
             </do_if>
@@ -85,6 +86,7 @@
             <set_value name="$Scan.$YardStation" exact="$Station"/>
             <set_value name="$Scan.$YardWare" exact="$Ware"/>
             <set_value name="$Scan.$Yard" exact="$YardLine"/>
+            <set_value name="$Scan.$YardHeadline" exact="{9072813,64}.[$Ware.name, $Station.sector.knownname, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
             <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipyardShortage] Ware=%1 Station=%2 Sector=%3 Stock=%4 Target=%5 Amount=%6 Price=%7'.[$Ware, $Station, $Station.sector, $Stock, $Target, $Offer.amount, $Offer.unitprice]"/>
           </do_if>
         </do_if>
@@ -93,11 +95,13 @@
           <set_value name="$Scan.$ShortageStation" exact="$Station"/>
           <set_value name="$Scan.$ShortageWare" exact="$Ware"/>
           <set_value name="$Scan.$Shortage" exact="{9072813,9}.[$Ware.name, $Station.knownname, $Station.sector.knownname, $Stock, $Target, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
+          <set_value name="$Scan.$ShortageHeadline" exact="{9072813,39}.[$Ware.name, $Station.sector.knownname, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
           <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketShortage] Ware=%1 Station=%2 Sector=%3 Stock=%4 Target=%5 Amount=%6 Price=%7'.[$Ware, $Station, $Station.sector, $Stock, $Target, $Offer.amount, $Offer.unitprice]"/>
         </do_if>
         <do_elseif value="not $IsBuy and $Stock * 5 ge $Target * 4 and $Offer.unitprice lt $Ware.averageprice and $Value gt $Scan.$SurplusValue">
           <set_value name="$Scan.$SurplusValue" exact="$Value"/>
           <set_value name="$Scan.$Surplus" exact="{9072813,10}.[$Ware.name, $Station.knownname, $Station.sector.knownname, $Stock, $Target, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
+          <set_value name="$Scan.$SurplusHeadline" exact="{9072813,40}.[$Ware.name, $Station.sector.knownname, $Offer.amount, ($Offer.unitprice / 1Cr)]"/>
           <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[MarketSurplus] Ware=%1 Station=%2 Sector=%3 Stock=%4 Target=%5 Amount=%6 Price=%7'.[$Ware, $Station, $Station.sector, $Stock, $Target, $Offer.amount, $Offer.unitprice]"/>
         </do_elseif>
       </actions>
@@ -204,7 +208,7 @@
             <do_if value="not parent.$MarketCursor? or parent.$MarketCursor lt 1 or parent.$MarketCursor gt $SectorList.count">
               <set_value name="parent.$MarketCursor" exact="1"/>
             </do_if>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=132 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=133 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
             <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
               <set_value name="parent.$Announced" exact="true"/>
               <write_to_logbook category="tips" title="{9072813,11}" text="{9072813,12}"/>
@@ -501,7 +505,7 @@
               <set_value name="$BuildYards" exact="$Batch.$BuildYards"/>
             </do_if>
             <!-- Reuse the same 12-sector rotation; query at most one general station and one shipbuilding station per sector. -->
-            <set_value name="$Scan" exact="table[$ShortageValue = 0Cr, $SurplusValue = 0Cr, $YardValue = 0Cr, $RouteProfit = 0Cr, $Shortage = '', $Surplus = '', $Yard = '', $ShortageStation = null, $ShortageWare = null, $YardStation = null, $YardWare = null, $Route = '', $Buys = [], $Sells = [], $Sampled = 0, $Yards = 0, $Offers = 0, $StockReadable = 0, $BadOffer = 0, $MissingStock = 0, $InvalidStock = 0, $LossFactions = $LossFactions, $LaunchFactions = $LaunchFactions, $BuildYards = $BuildYards, $WarYardValue = 0Cr, $WarYard = '', $WarYardStation = null, $WarYardWare = null]"/>
+            <set_value name="$Scan" exact="table[$ShortageValue = 0Cr, $SurplusValue = 0Cr, $YardValue = 0Cr, $RouteProfit = 0Cr, $Shortage = '', $Surplus = '', $Yard = '', $ShortageStation = null, $ShortageWare = null, $YardStation = null, $YardWare = null, $Route = '', $RouteHeadline = '', $WarYardHeadline = '', $YardHeadline = '', $ShortageHeadline = '', $SurplusHeadline = '', $Buys = [], $Sells = [], $Sampled = 0, $Yards = 0, $Offers = 0, $StockReadable = 0, $BadOffer = 0, $MissingStock = 0, $InvalidStock = 0, $LossFactions = $LossFactions, $LaunchFactions = $LaunchFactions, $BuildYards = $BuildYards, $WarYardValue = 0Cr, $WarYard = '', $WarYardStation = null, $WarYardWare = null]"/>
             <do_if value="parent.$MarketSectors? and parent.$MarketCursor? and parent.$MarketSectors.count gt 0">
               <do_all exact="[12, parent.$MarketSectors.count].min">
                 <set_value name="$Sector" exact="parent.$MarketSectors.{parent.$MarketCursor}"/>
@@ -533,6 +537,7 @@
                   <do_if value="$Profit ge 10000Cr and $Profit gt $Scan.$RouteProfit">
                     <set_value name="$Scan.$RouteProfit" exact="$Profit"/>
                     <set_value name="$Scan.$Route" exact="{9072813,33}.[$Buy.$Ware.name, $Quantity, $Sell.$Station.knownname, $Sell.$Sector.knownname, ($Sell.$Price / 1Cr), $Buy.$Station.knownname, $Buy.$Sector.knownname, ($Buy.$Price / 1Cr), ($Profit / 1Cr)]"/>
+                    <set_value name="$Scan.$RouteHeadline" exact="{9072813,63}.[$Buy.$Ware.name, $Quantity, ($Profit / 1Cr)]"/>
                   </do_if>
                 </do_if>
               </do_for_each>
@@ -607,7 +612,7 @@
                 </do_for_each>
                 <do_if value="$TopSectorCount gt 0 and $TopFactionCount gt 0">
                   <set_value name="$CombatTitle" exact="{9072813,58}.[$TopSector.$Name]"/>
-                  <set_value name="$CombatHeadline" exact="{9072813,59}.[$TopSector.$Name, $TopSector.$Ships, $TopSector.$Stations, $Batch.$Ships, $Batch.$Stations]"/>
+                  <set_value name="$CombatHeadline" exact="{9072813,59}.[$TopSector.$Name, $TopSector.$Ships, $TopSector.$Stations]"/>
                   <set_value name="$CombatDetail" exact="{9072813,60}.[$TopSector.$Name, $TopSector.$Ships, $TopSector.$Stations, $SectorCount] + '\n\n' + {9072813,61}.[$TopFaction.$Name, $TopFactionCount] + '\n\n' + {9072813,62}.[$Military, $TradeLosses, $MiningLosses, $OtherLosses, $TrackedStations] + '\n\n' + $Batch.$Example"/>
                 </do_if>
               </do_if>
@@ -643,15 +648,8 @@
                 <set_value name="$MarketText" exact="if $MarketText == '' then $Batch.$Surplus else $MarketText + '\n\n' + $Batch.$Surplus"/>
               </do_if>
               <do_if value="$MarketText != ''">
-                <do_if value="$Scan.$Shortage != ''">
-                  <append_to_list name="$Headlines" exact="{9072813,39}.[$Scan.$ShortageWare.name, $Scan.$ShortageStation.sector.knownname]"/>
-                </do_if>
-                <do_elseif value="$Scan.$Surplus != ''">
-                  <append_to_list name="$Headlines" exact="{9072813,40}"/>
-                </do_elseif>
-                <do_else>
-                  <append_to_list name="$Headlines" exact="{9072813,41}"/>
-                </do_else>
+                <!-- Match the first item of the actual report, not a secondary shortage. -->
+                <append_to_list name="$Headlines" exact="if $Scan.$Route != '' then $Scan.$RouteHeadline else if $Scan.$WarYard != '' then $Scan.$WarYardHeadline else if $Scan.$Yard != '' then $Scan.$YardHeadline else if $Scan.$Shortage != '' then $Scan.$ShortageHeadline else if $Scan.$Surplus != '' then $Scan.$SurplusHeadline else {9072813,41}"/>
                 <write_incoming_message source="{30253,10051}" highpriority="false" title="if $Scan.$Route != '' or $Scan.$WarYard != '' or $Scan.$Yard != '' or $Scan.$Shortage != '' or $Scan.$Surplus != '' then {9072813,42} else {9072813,43}" text="$MarketText + '\n\n' + {9072813,44}"/>
                 <set_value name="$Published" exact="$Published + 1"/>
               </do_if>
@@ -674,12 +672,12 @@
               <do_if value="$Batch.$Industry != ''">
                 <set_value name="$IndustryText" exact="if $IndustryText == '' then $Batch.$Industry else $IndustryText + '\n\n' + $Batch.$Industry"/>
               </do_if>
-              <append_to_list name="$Headlines" exact="if $LaunchText != '' then {9072813,49} else {9072813,50}"/>
+              <append_to_list name="$Headlines" exact="if $LaunchText != '' then {9072813,49} else {9072813,50}.[$Batch.$Industry]"/>
               <write_incoming_message source="{30253,10051}" highpriority="false" title="if $LaunchText != '' then {9072813,51} else {9072813,52}" text="$IndustryText + '\n\n' + {9072813,53}"/>
               <set_value name="$Published" exact="$Published + 1"/>
             </do_if>
             <do_if value="$Batch.$Piracy != ''">
-              <append_to_list name="$Headlines" exact="{9072813,45}.[$Batch.$Piracy]"/>
+              <append_to_list name="$Headlines" exact="{9072813,65}.[$Batch.$Piracy]"/>
               <write_incoming_message source="{30253,10051}" highpriority="false" title="{9072813,54}" text="$Batch.$Piracy + '\n\n' + {9072813,55}"/>
               <set_value name="$Published" exact="$Published + 1"/>
             </do_if>

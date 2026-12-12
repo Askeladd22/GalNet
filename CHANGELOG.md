@@ -1,5 +1,12 @@
 # Changelog — GalNet
 
+## 1.33 RC18 — 2026-12-12
+
+- Colour-code ticker category prefixes using native TextDB escapes with explicit reset; keep ordinary article text uncoloured.
+- Shorten combat, political and security leads; show selected market quote quantity and unit price or route gross margin, with report order preserved.
+- Separate military loss categories into readable report lines; keep full data and existing publication cadence.
+- Add catalogue colour-span regression check. HUD rendering and wrapping still require playtest.
+
 ## 1.32 RC17 — 2026-12-12
 
 - Recover sector/faction loss aggregation and military/economic ship breakdown from the March design, using existing accepted destruction events and window reset.

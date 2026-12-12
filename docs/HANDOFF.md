@@ -1,6 +1,10 @@
 # GalNet — development handoff
 
-Updated 2026-12-12. Active branch: main. Core version 1.32 RC17 (132), not stable.
+Updated 2026-12-12. Active branch: main. Core version 1.33 RC18 (133), not stable.
+
+## RC18 — ticker presentation
+
+User screenshot shows three cyan multiline leads crowded into the cockpit HUD. Add native TextDB ARGB colour prefixes and explicit reset on ticker only, compact one-fact leads, and a market quote matching the first report item (no new search or changed selection threshold). Separate combat role breakdown into lines in Messages. Target two visual lines per lead but do not truncate names or promise a pixel cap. Explicitly test on bright and dark backgrounds, HUD and activity ticker, and verify no raw colour escape or TextDB error. RC17 aggregation and RC16 newline fix are not yet runtime-accepted. Preserve the existing five publishers, eight-second notification duration, single timer and companion mute selector. Static checks: both catalogues 65 IDs with identical placeholders, 11 closed colour spans per language, event and search statements unchanged, five publishers. Python suite not executed by remote connector; game test still open.
 
 ## RC17 — March feature recovery: combat editorial slice
 

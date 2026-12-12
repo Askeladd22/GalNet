@@ -13,6 +13,20 @@ class Localisation(unittest.TestCase):
         self.assertEqual({p.name for p in (ROOT / "t").glob("*.xml")},
                          {"0001-l044.xml", "0001-l039.xml"})
 
+    def test_ticker_colour_spans(self):
+        ticker_ids = {36, 39, 40, 41, 45, 49, 50, 59, 63, 64, 65}
+        for path in (ROOT / "t").glob("*.xml"):
+            for entry in ET.parse(path).findall(".//t"):
+                key = int(entry.attrib["id"])
+                value = entry.text or ""
+                with self.subTest(file=path.name, id=key):
+                    if key in ticker_ids:
+                        self.assertRegex(value, r"^\\033#[0-9A-F]{8}#[^\\:]+:\\033X ")
+                        self.assertEqual(value.count(r"\033"), 2)
+                        self.assertNotIn(r"\n", value)
+                    else:
+                        self.assertNotIn(r"\033", value)
+
     def test_catalogue_and_references(self):
         def read(path, lang):
             root = ET.parse(path).getroot()
