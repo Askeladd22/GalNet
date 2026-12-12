@@ -40,7 +40,7 @@ Run the included local diagnostic after at least two ten-minute bulletins in a b
 
 `python tools/check_core_logs.py --core-log PATH_TO_GALNET_CORE_LOG --debug-log PATH_TO_DEBUGLOG`
 
-The tool checks XML well-formedness, publisher structure, version marker, fresh-session bulletin counts, scan bounds, and engine errors mentioning GalNet. A missing event category is reported as unobserved, not as success or failure. It does not interpret MD expressions or validate the installed XSD. Use fresh logs from a single RC10 run; mixed logs are not accepted. The engine is the final authority. No exact blocked ship-order claim is added.
+The tool checks XML well-formedness, publisher structure, version marker, fresh-session bulletin counts, scan bounds, and engine errors mentioning GalNet. A missing event category is reported as unobserved, not as success or failure. It does not interpret MD expressions or validate the installed XSD. Use fresh logs from a single RC10 run; mixed logs are not accepted. The engine is the final authority. The strengthened phase-0 checker requires nonempty object/sector registration, at least one sampled station, alternating scan/bulletin pairs, a recognised debug log, and counts consistent with the per-station candidate cap. It also checks optional XML and reports identifiable companion errors. Run its synthetic-log regression suite from the repository root with `python -m unittest discover -s tools -v`. This suite tests the checker, not X4. No exact blocked ship-order claim is added.
 
 ## Install
 

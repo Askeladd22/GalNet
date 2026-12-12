@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RC10 acceptance check. Fresh logs only; unobserved events are not failures."""
+"""Check fresh GalNet logs; unobserved event categories are not failures."""
 import argparse
 import re
 from pathlib import Path
@@ -8,42 +8,80 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 MARKERS = ("MarketShortage", "MarketSurplus", "MarketRoute", "ShipyardShortage",
            "ShipBuild", "ShipLaunch", "ShipyardBuildAdded", "WarIndustry", "WarLaunch")
+HEADER = re.compile(r"(?m)^\[([^\]\r\n]+)\]\s+\d+(?:\.\d+)?\s*")
+
+
+def audit_logs(core, debug, version):
+    errors = []
+    ready = re.findall(r"\[Ready\][^\r\n]*", core)
+    versions = re.findall(r"\[Ready\]\s+Core=(\d+)", core)
+    if not ready or len(versions) != len(ready) or set(versions) != {version}:
+        errors.append("Missing or mixed Ready versions; use fresh logs for this build")
+    for line in ready:
+        for name in ("Objects", "Sectors"):
+            match = re.search(r"\b" + name + r"=(\d+)\b", line)
+            if not match or int(match.group(1)) == 0:
+                errors.append(f"Missing/empty {name}: {line}")
+    bulletins = re.findall(r"\[Bulletin\][^\r\n]*", core)
+    if len(bulletins) < 2:
+        errors.append("Need at least two completed bulletin windows")
+    for line in bulletins:
+        match = re.search(r"\bPublished=(\d+)\b", line)
+        if not match or int(match.group(1)) > 5:
+            errors.append(f"Missing/excess Published: {line}")
+    scans = re.findall(r"\[MarketScan\][^\r\n]*", core)
+    if len(scans) != len(bulletins):
+        errors.append("Expected one market scan per completed bulletin")
+    pending = False
+    for marker in re.findall(r"\[(MarketScan|Bulletin)\]", core):
+        if (marker == "MarketScan") == pending:
+            errors.append("Market scan/bulletin ordering mismatch")
+            break
+        pending = marker == "MarketScan"
+    sampled = 0
+    for line in scans:
+        counts = {}
+        for name, limit in (("Stations", 24), ("Yards", 12), ("Buys", 48), ("Sells", 48)):
+            match = re.search(r"\b" + name + r"=(\d+)\b", line)
+            if not match or int(match.group(1)) > limit:
+                errors.append(f"Missing/excess {name}: {line}")
+            else:
+                counts[name] = int(match.group(1))
+        if len(counts) == 4:
+            stations = counts["Stations"]
+            sampled += stations
+            if counts["Yards"] > stations or max(counts["Buys"], counts["Sells"]) > 2 * stations:
+                errors.append(f"Inconsistent market counts: {line}")
+    if not sampled:
+        errors.append("No station sampled in any reporting window")
+    headers = list(HEADER.finditer(debug))
+    if not headers:
+        errors.append("Missing or unrecognised X4 debug log")
+    for i, header in enumerate(headers):
+        if header.group(1) != "=ERROR=":
+            continue
+        end = headers[i + 1].start() if i + 1 < len(headers) else len(debug)
+        block = debug[header.start():end]
+        if re.search(r"galnet(?:_core|core|[- ]core)?|galaxy_news_network", block, re.I):
+            errors.append("Engine error: " + block.strip()[:500])
+    return errors, len(bulletins), len(scans)
 
 
 def check(core, debug, root=ROOT):
     errors = []
     for path in (root / "content.xml", *sorted((root / "md").glob("*.xml")),
-                 *sorted((root / "aiscripts").glob("*.xml"))):
+                 *sorted((root / "aiscripts").glob("*.xml")),
+                 *sorted((root / "optional").rglob("*.xml"))):
         ET.parse(path)
-    content = ET.parse(root / "content.xml").getroot()
-    version = content.attrib["version"]
+    version = ET.parse(root / "content.xml").getroot().attrib["version"]
     md = ET.parse(root / "md/galaxy_news_network.xml")
     if len(md.findall(".//write_incoming_message")) != 5:
         errors.append("Expected five article publishers")
     if len(md.findall(".//cue[@checkinterval='10min']")) != 1:
         errors.append("Expected one ten-minute timer")
-    versions = re.findall(r"\[Ready\]\s+Core=(\d+)", core)
-    if not versions or set(versions) != {version}:
-        errors.append("Missing or mixed Ready versions; use fresh logs for this build")
-    bulletins = re.findall(r"\[Bulletin\][^\r\n]*\bPublished=(\d+)", core)
-    if len(bulletins) < 2:
-        errors.append("Need at least two completed bulletin windows")
-    if any(int(count) > 5 for count in bulletins):
-        errors.append("Article limit exceeded")
-    scans = re.findall(r"\[MarketScan\][^\r\n]*", core)
-    if not scans:
-        errors.append("No market scan observed")
-    for line in scans:
-        for name, limit in (("Stations", 24), ("Yards", 12), ("Buys", 48), ("Sells", 48)):
-            match = re.search(r"\b" + name + r"=(\d+)", line)
-            if not match or int(match.group(1)) > limit:
-                errors.append(f"Missing/excess {name}: {line}")
-    # X4 errors are multiline; capture the context between severity headers.
-    for block in re.split(r"(?m)(?=^\[=ERROR=\])", debug)[1:]:
-        block = re.split(r"(?m)^\[(?:General|Scripts|Init|=WARNING=)\]", block, maxsplit=1)[0]
-        if re.search(r"galnet(?:_core|core|[- ]core)?|galaxy_news_network", block, re.I):
-            errors.append("Engine error: " + block.strip()[:500])
-    print(f"Core={version}; bulletins={len(bulletins)}; market scans={len(scans)}")
+    findings, bulletins, scans = audit_logs(core, debug, version)
+    errors.extend(findings)
+    print(f"Core={version}; bulletins={bulletins}; market scans={scans}")
     for marker in MARKERS:
         print(f"{marker}: {core.count('[' + marker + ']')} observed")
     for error in errors:
@@ -60,5 +98,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(check(args.core_log.read_text(encoding="utf-8-sig", errors="replace"),
                                args.debug_log.read_text(encoding="utf-8-sig", errors="replace")))
-    except (OSError, ET.ParseError) as error:
+    except (OSError, ET.ParseError, KeyError) as error:
         parser.exit(1, f"FAIL: {error}\n")

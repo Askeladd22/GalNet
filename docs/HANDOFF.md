@@ -13,6 +13,14 @@ Native event-driven journalism for X4 Foundations: the game generates facts, Gal
 - See README.md and CHANGELOG.md for implemented acquisition paths, limits and known uncertainties. Earlier playtests confirmed combat/low attention and piracy; this does not establish RC10 regression freedom.
 - Merge checks: exactly one notification selector target, five native incoming-message actions, one ten-minute cue. Runtime, installed XSD and option registration not tested. No background agent or external CLI executed.
 
+## Phase 0 progress — 2026-12-12
+
+Main is the only remote branch. The diagnostic checker was hardened; synthetic regression suite executed locally (three unittest methods, 17 negative subcases and two positive scenarios). No game MD changed. Run `python -m unittest discover -s tools -v` before using the checker on fresh runtime logs.
+
+Public source cross-check: the X4 9.00 command catalogue documents event_object_built_ship (builder, ship, build task), event_build_added (generic build task), and find filters canbuildships/hastradeoffer. The public schema type index documents find_buy_offer excludemissions. These references confirm command/filter contracts, not MD expression semantics or actual event delivery. See https://chemodun.github.io/x4/modding-support/scripting-md-libraries-map/script-commands/ and https://x4wiki.com/en/pages/schema-booleanexpression-1c6e91c7 . Do not infer queue blockage from the generic task event.
+
+Next gate: fresh paired Core/debug logs with two completed bulletins and installed schema/property reference; no direct access to local X4 or its schemas in this session. No new feature before that evidence. The checker cannot establish that both logs came from the same run; use fresh files from one session.
+
 ## Current phase 0 — validation and consolidation (OPEN)
 
 1. Obtain fresh RC10 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.

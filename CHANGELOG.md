@@ -1,5 +1,11 @@
 # Changelog — GalNet
 
+## Phase 0 — diagnostic acceptance hardening — 2026-12-12
+
+- Reject empty or unrecognised debug logs, missing/zero registration groups, malformed bulletin counts, absent or out-of-order scans, zero sampled stations and inconsistent per-station offer counts.
+- Include optional extension XML in parse checks and isolate engine error blocks by timestamped header. Report observable GalNet errors without attributing unrelated script lines.
+- Add standard-library regression tests with synthetic logs. No game script or Core version change. Installed-schema and runtime validation remain open.
+
 ## Repository consolidation — 2026-12-12
 
 - Main adopts Core 1.25 RC10 unchanged; the historical full implementation and earlier candidates are retained in Git ancestry.
