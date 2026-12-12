@@ -32,12 +32,6 @@ def audit_logs(core, debug, version):
     scans = re.findall(r"\[MarketScan\][^\r\n]*", core)
     if len(scans) != len(bulletins):
         errors.append("Expected one market scan per completed bulletin")
-    pending = False
-    for marker in re.findall(r"\[(MarketScan|Bulletin)\]", core):
-        if (marker == "MarketScan") == pending:
-            errors.append("Market scan/bulletin ordering mismatch")
-            break
-        pending = marker == "MarketScan"
     sampled = 0
     for line in scans:
         counts = {}
@@ -54,6 +48,28 @@ def audit_logs(core, debug, version):
                 errors.append(f"Inconsistent market counts: {line}")
     if not sampled:
         errors.append("No station sampled in any reporting window")
+    probes = re.findall(r"\[MarketProbe\][^\r\n]*", core)
+    expected = [marker for _ in bulletins for marker in ("MarketScan", "MarketProbe", "Bulletin")]
+    if re.findall(r"\[(MarketScan|MarketProbe|Bulletin)\]", core) != expected:
+        errors.append("Expected one market probe between each scan and bulletin")
+    offers = readable = 0
+    for line in probes:
+        counts = {}
+        for name in ("Offers", "StockReadable", "BadOffer", "MissingStock", "InvalidStock"):
+            match = re.search(r"\b" + name + r"=(\d+)\b", line)
+            if not match:
+                errors.append(f"Missing/malformed {name}: {line}")
+            else:
+                counts[name] = int(match.group(1))
+        if len(counts) == 5:
+            offers += counts["Offers"]
+            readable += counts["StockReadable"]
+            if counts["Offers"] != sum(counts[name] for name in ("StockReadable", "BadOffer", "MissingStock", "InvalidStock")):
+                errors.append(f"Unaccounted market offers: {line}")
+    if not offers:
+        errors.append("No trade offer observed; market acquisition remains unverified")
+    if not readable:
+        errors.append("No readable positive-target stock observation; shortage/surplus remain unverified")
     headers = list(HEADER.finditer(debug))
     if not headers:
         errors.append("Missing or unrecognised X4 debug log")

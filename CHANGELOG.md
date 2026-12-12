@@ -1,5 +1,12 @@
 # Changelog — GalNet
 
+## 1.26 RC11 — 2026-12-12
+
+- Add bounded market acquisition telemetry (one MarketProbe line per existing bulletin): raw offer counts and mutually exclusive offer/stock classifications. Distinguish missing stock from unreadable target and invalid offer.
+- Consolidate price/quantity validation and compute offer value once, before route/stock evaluation. Preserve sampling bounds, five articles, one timer and prior event subscriptions.
+- Strengthen log acceptance to require one probe per scan/bulletin, accounted offers, at least one returned offer and one readable stock observation. Synthetic regression suite: three unittest methods, 22 negative subcases and two positive scenarios executed locally; published Python blob hashes must match the tested files.
+- First game smoke test required now. No claim of X4 engine or installed XSD validation.
+
 ## Phase 0 — diagnostic acceptance hardening — 2026-12-12
 
 - Reject empty or unrecognised debug logs, missing/zero registration groups, malformed bulletin counts, absent or out-of-order scans, zero sampled stations and inconsistent per-station offer counts.

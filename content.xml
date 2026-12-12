@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<content id="GalNetCore" name="Galaxy News Network - Core RC10" description="Minimal event-driven news test build. Do not enable alongside GalNet." author="Askeladd" version="125" date="2026-12-11" save="0" enabled="1">
-  <text language="44" name="Galaxy News Network - Core RC10" description="Minimal event-driven news test build. Do not enable alongside GalNet." author="Askeladd"/>
+<content id="GalNetCore" name="Galaxy News Network - Core RC11" description="Minimal event-driven news test build. Do not enable alongside GalNet." author="Askeladd" version="126" date="2026-12-12" save="0" enabled="1">
+  <text language="44" name="Galaxy News Network - Core RC11" description="Minimal event-driven news test build. Do not enable alongside GalNet." author="Askeladd"/>
 </content>

@@ -1,6 +1,6 @@
 # GalNet — development handoff
 
-Updated 2026-12-12. Active branch: main. Core version 1.25 RC10 (125), not stable.
+Updated 2026-12-12. Active branch: main. Core version 1.26 RC11 (126), not stable.
 
 ## Goal and scope
 
@@ -19,11 +19,19 @@ Main is the only remote branch. The diagnostic checker was hardened; synthetic r
 
 Public source cross-check: the X4 9.00 command catalogue documents event_object_built_ship (builder, ship, build task), event_build_added (generic build task), and find filters canbuildships/hastradeoffer. The public schema type index documents find_buy_offer excludemissions. These references confirm command/filter contracts, not MD expression semantics or actual event delivery. See https://chemodun.github.io/x4/modding-support/scripting-md-libraries-map/script-commands/ and https://x4wiki.com/en/pages/schema-booleanexpression-1c6e91c7 . Do not infer queue blockage from the generic task event.
 
-Next gate: fresh paired Core/debug logs with two completed bulletins and installed schema/property reference; no direct access to local X4 or its schemas in this session. No new feature before that evidence. The checker cannot establish that both logs came from the same run; use fresh files from one session.
+Next gate: fresh paired Core/debug logs with at least two completed bulletins and installed schema/property reference; no direct access to local X4 or its schemas in this session. No new feature before that evidence. The checker cannot establish that both logs came from the same run; use fresh files from one session.
+
+## Phase 0.2 — RC11 test gate
+
+Market diagnostic now distinguishes returned offers, invalid payloads, missing cargo fields, invalid stock/target and usable stock. One MarketProbe line per bulletin, no extra market query, event subscription or timer. Validator requires scan/probe/bulletin sequence and reconciled counters. Existing price validation consolidated. Public find_buy_offer schema confirms optional tradepartner, not runtime semantics. See README RC11 for exact test sequence.
+
+The Python regression suite was executed in the local container on the exact file contents (verified Git blob hashes); 3 unittest methods cover 24 synthetic scenarios. The GStack workflow was used as guidance; the native CLI and X4 runtime were not available. No agent is running asynchronously.
+
+NEXT ACTION IS USER GAME TEST: Core 126 only, fresh paired logs, backed-up save, three game-time windows (30 minutes; checker needs two), inspect first scan and inbox. Stop immediately on errors and send both logs. No diplomacy until the first smoke test is analysed. Exact ship-order state and MD property semantics remain pending.
 
 ## Current phase 0 — validation and consolidation (OPEN)
 
-1. Obtain fresh RC10 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
+1. Obtain fresh RC11 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
 2. Run `python tools/check_core_logs.py --core-log PATH --debug-log PATH` on at least two completed reporting windows. Review raw logs even if script passes. Distinguish missing event observations from errors and from unsupported API.
 3. Validate against the installed md.xsd/common.xsd/scriptproperties.xml and actual vanilla usage. Priority: event_object_built_ship, event_build_added, event_trade_completed, shiptype/macro.name/primarypurpose, canbuildships, find_station filters, find_buy/sell_offer, cargo count/target, list/table mutation and library scope. No guessed replacement APIs.
 4. Verify startup, save/reload, high/low attention, actual shortage/surplus/launch, native messages, and no new GalNet engine errors. Measure CPU/event volume on an advanced save; compare against baseline. Verify optional selector and menu registration/off/on/uninstall.
