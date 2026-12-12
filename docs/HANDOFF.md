@@ -1,6 +1,6 @@
 # GalNet — development handoff
 
-Updated 2026-12-12. Active branch: main. Core version 1.26 RC11 (126), not stable.
+Updated 2026-12-12. Active branch: main. Core version 1.27 RC12 (127), not stable.
 
 ## Goal and scope
 
@@ -27,11 +27,19 @@ Market diagnostic now distinguishes returned offers, invalid payloads, missing c
 
 The Python regression suite was executed in the local container on the exact file contents (verified Git blob hashes); 3 unittest methods cover 24 synthetic scenarios. The GStack workflow was used as guidance; the native CLI and X4 runtime were not available. No agent is running asynchronously.
 
-NEXT ACTION IS USER GAME TEST: Core 126 only, fresh paired logs, backed-up save, three game-time windows (30 minutes; checker needs two), inspect first scan and inbox. Stop immediately on errors and send both logs. No diplomacy until the first smoke test is analysed. Exact ship-order state and MD property semantics remain pending.
+Historical RC11 test instruction: Core 126 only, fresh paired logs, backed-up save, three game-time windows (30 minutes; checker needs two), inspect first scan and inbox. Stop immediately on errors and send both logs. No diplomacy until the first smoke test is analysed. Exact ship-order state and MD property semantics remain pending.
+
+## Phase 0.3 — first runtime evidence and RC12 fix
+
+User supplied galnet-core(4).log and debuglog(3).txt. Latest Ready marker at line 3385 is Core=126; do not aggregate the older sessions. X4 9.00 (634655), new creative game. Latest recorded age 928.906s; one complete bulletin (600.003s). 11,286 objects, 166 sectors. 442 Combat traces, 57 Piracy traces, 35 ShipyardBuildAdded traces (station-deduplicated per window), 13 ShipBuild traces, all Type=null, no ShipLaunch. 6 Territory raw traces, mostly initial ownership, not confirmed published territorial changes. No MarketTradeProbe/MarketTrade or economy-hook traces. MarketScan: 13 stations, 2 yards, 26 buy/4 sell candidates, no route; MarketProbe: 105 offers, 73 readable, 32 invalid stock/target, 0 bad or missing. First Bulletin: Ships=260 Stations=6 Published=4. No debug error explicitly names GalNet; other mod errors exist, including missing text pages. No UI or performance proof.
+
+Fix only strategic classification using native check_object/match_content shiptype filters (two checks per observed large build); use knownname as display name. No guessed property or fallback. Core 127. Source-level structure checks only for this patch; no installed schema or engine. Market logic unchanged. The fixture version in the existing Python tests is updated to 127; no claim of execution in this session.
+
+NEXT: user test RC12 with fresh paired logs (archive old files); three complete game-time windows; inspect flags, names and launch messages. No diplomacy until regression evidence. Exact ship-order blockage, market routes, trade completion delivery, actual territorial changes and war correlation still unverified.
 
 ## Current phase 0 — validation and consolidation (OPEN)
 
-1. Obtain fresh RC11 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
+1. Obtain fresh RC12 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
 2. Run `python tools/check_core_logs.py --core-log PATH --debug-log PATH` on at least two completed reporting windows. Review raw logs even if script passes. Distinguish missing event observations from errors and from unsupported API.
 3. Validate against the installed md.xsd/common.xsd/scriptproperties.xml and actual vanilla usage. Priority: event_object_built_ship, event_build_added, event_trade_completed, shiptype/macro.name/primarypurpose, canbuildships, find_station filters, find_buy/sell_offer, cargo count/target, list/table mutation and library scope. No guessed replacement APIs.
 4. Verify startup, save/reload, high/low attention, actual shortage/surplus/launch, native messages, and no new GalNet engine errors. Measure CPU/event volume on an advanced save; compare against baseline. Verify optional selector and menu registration/off/on/uninstall.

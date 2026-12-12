@@ -201,10 +201,10 @@
             <do_if value="not parent.$MarketCursor? or parent.$MarketCursor lt 1 or parent.$MarketCursor gt $SectorList.count">
               <set_value name="parent.$MarketCursor" exact="1"/>
             </do_if>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=126 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=127 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
             <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
               <set_value name="parent.$Announced" exact="true"/>
-              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.26 RC11: news articles in Messages every ten game minutes.'"/>
+              <write_to_logbook category="tips" title="'GalNet | Uplink online'" text="'Core 1.27 RC12: news articles in Messages every ten game minutes.'"/>
               <show_notification text="'Galaxy News Network: uplink online'" timeout="5s"/>
             </do_if>
           </actions>
@@ -231,22 +231,27 @@
           </conditions>
           <actions>
             <set_value name="$Ship" exact="event.param"/>
-            <set_value name="$Type" exact="@$Ship.shiptype"/>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipBuild] Ship=%1 Type=%2 Builder=%3'.[$Ship, @$Type, @event.object]"/>
-            <do_if value="($Type == shiptype.battleship or $Type == shiptype.carrier)">
+            <check_object object="$Ship" result="$IsBattleship">
+              <match_content shiptype="shiptype.battleship"/>
+            </check_object>
+            <check_object object="$Ship" result="$IsCarrier">
+              <match_content shiptype="shiptype.carrier"/>
+            </check_object>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipBuild] Age=%1 Ship=%2 Battleship=%3 Carrier=%4 Builder=%5 Name=%6'.[player.age, $Ship, $IsBattleship, $IsCarrier, @event.object, @$Ship.knownname]"/>
+            <do_if value="$IsBattleship or $IsCarrier">
               <set_value name="$Faction" exact="@$Ship.trueowner"/>
-              <set_value name="$Model" exact="@$Ship.macro.name"/>
+              <set_value name="$ShipName" exact="@$Ship.knownname"/>
               <set_value name="$Sector" exact="@event.object.sector"/>
-              <do_if value="$Faction and $Faction != faction.ownerless and @$Faction.knownname and $Model and $Sector and @$Sector.knownname and @event.object.knownname and not parent.$LaunchSeen.indexof.{$Ship}">
+              <do_if value="$Faction and $Faction != faction.ownerless and @$Faction.knownname and $ShipName and $Sector and @$Sector.knownname and @event.object.knownname and not parent.$LaunchSeen.indexof.{$Ship}">
                 <do_if value="parent.$LaunchSeen.count lt 8">
                   <append_to_list name="parent.$LaunchSeen" exact="$Ship"/>
                   <do_if value="parent.$Bulletin.$LaunchFactions? and not parent.$Bulletin.$LaunchFactions.indexof.{$Faction}">
                     <append_to_list name="parent.$Bulletin.$LaunchFactions" exact="$Faction"/>
                   </do_if>
-                  <set_value name="$Role" exact="if $Type == shiptype.battleship then 'battleship' else 'carrier'"/>
-                  <set_value name="$Line" exact="'%1 has completed a new %2, the %3, at %4 in %5.'.[$Faction.knownname, $Role, $Model, event.object.knownname, $Sector.knownname]"/>
+                  <set_value name="$Role" exact="if $IsBattleship then 'battleship' else 'carrier'"/>
+                  <set_value name="$Line" exact="'%1 has completed a new %2, the %3, at %4 in %5.'.[$Faction.knownname, $Role, $ShipName, event.object.knownname, $Sector.knownname]"/>
                   <set_value name="parent.$LaunchReport" exact="if parent.$LaunchReport == '' then $Line else parent.$LaunchReport + '\n\n' + $Line"/>
-                  <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipLaunch] Ship=%1 Type=%2 Model=%3 Faction=%4 Sector=%5'.[$Ship, $Type, $Model, $Faction, $Sector]"/>
+                  <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[ShipLaunch] Ship=%1 Type=%2 Name=%3 Faction=%4 Sector=%5'.[$Ship, $Role, $ShipName, $Faction, $Sector]"/>
                 </do_if>
                 <do_else>
                   <set_value name="parent.$LaunchOverflow" exact="true"/>

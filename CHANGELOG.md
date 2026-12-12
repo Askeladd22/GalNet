@@ -1,5 +1,11 @@
 # Changelog — GalNet
 
+## 1.27 RC12 — 2026-12-12
+
+- RC11 in-game evidence: 13 native L/XL ship-build events returned Type=null. Use check_object with native match_content shiptype filters for battleship/carrier instead of reading the failed property. Use the actual ship display name, not a purported macro model name.
+- Log both match flags and game age in ShipBuild, plus the observed ship name. No new timer, event subscription, dependency, search or change to market acquisition/publication.
+- RC11 market acquisition confirmed in one bulletin, not full acceptance. RC12 requires runtime retest. See handoff.
+
 ## 1.26 RC11 — 2026-12-12
 
 - Add bounded market acquisition telemetry (one MarketProbe line per existing bulletin): raw offer counts and mutually exclusive offer/stock classifications. Distinguish missing stock from unreadable target and invalid offer.
