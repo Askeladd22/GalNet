@@ -1,5 +1,11 @@
 # Changelog — GalNet
 
+## 1.30 RC15 — 2026-12-12
+
+- Correct native text catalogue filenames to 0001-l044.xml and 0001-l039.xml; preserve page 9072813 and all 57 entry IDs.
+- RC14 runtime evidence: 57 failed text references; three ticker headlines visible in HUD and activity log, three articles in Messages. No changes to acquisition, scheduling or publisher structure.
+- Add a filename regression test and update version fixture. Runtime retest required.
+
 ## 1.29 RC14 — 2026-12-12
 
 - Externalise 57 player-facing templates/labels into a shared native text page, with English base and Italian translation, identical IDs and numbered placeholders.

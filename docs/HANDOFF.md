@@ -1,6 +1,6 @@
 # GalNet — development handoff
 
-Updated 2026-12-12. Active branch: main. Core version 1.29 RC14 (129), not stable.
+Updated 2026-12-12. Active branch: main. Core version 1.30 RC15 (130), not stable.
 
 ## Goal and scope
 
@@ -49,9 +49,15 @@ User requested Italian in addition to English. All 57 Core/companion player-faci
 
 Previous supplied logs were still Core 126, not RC13. NEXT: install Core 129 with fresh logs and Italian text language, verify native Messages/ticker and no missing page or formatting errors; then test English and optional companion separately. RC12 naval classification and RC13 diplomacy/ticker are still unverified in-game. No new acquisition features in this patch.
 
+## RC15 — TextDB discovery repair
+
+RC14 confirmed by debug extension list and Ready Core=129 at age 1573.957. New log slice ends age 2296.903 (about 12 min); one complete bulletin, Published=3, Ticker Headlines=3. Screenshots confirm native HUD and activity ticker plus Messages delivery; text unresolved. Debug contains 57 Property lookup failed: readtext.{9072813L} entries. Correct filename convention to 0001-l044.xml and 0001-l039.xml, retaining page/entries and MD behavior. Do not claim engine fix until retested. 195 offers, 153 readable stocks, 42 invalid targets/stock, zero missing/bad, 14 stations/2 yards, route gross 1066464 recorded (access not established). 375 Combat traces, 38 Piracy traces, 12 ShipyardBuildAdded traces, 6 ShipBuild traces, all flags false including 3 Guppy named carrier. Native classification is not validated; investigate type taxonomy separately. No Diplomacy observed. Keep scope to TextDB in RC15.
+
+Next: replace installed Core folder, restart X4, fresh paired logs; verify Core=130, newly published text and ticker after one window, then two or three windows for regression. Old stored broken strings may persist. No additional feature before this retest. Filename static check added, Python suite not executed here. See README RC15.
+
 ## Current phase 0 — validation and consolidation (OPEN)
 
-1. Obtain fresh RC14 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
+1. Obtain fresh RC15 logs from X4 9.00 or record the installed build, DLC and mod list. Use a disposable or backed-up save. Install Core alone first, then test the companion separately.
 2. Run `python tools/check_core_logs.py --core-log PATH --debug-log PATH` on at least two completed reporting windows. Review raw logs even if script passes. Distinguish missing event observations from errors and from unsupported API.
 3. Validate against the installed md.xsd/common.xsd/scriptproperties.xml and actual vanilla usage. Priority: event_object_built_ship, event_build_added, event_trade_completed, shiptype/macro.name/primarypurpose, canbuildships, find_station filters, find_buy/sell_offer, cargo count/target, list/table mutation and library scope. No guessed replacement APIs.
 4. Verify startup, save/reload, high/low attention, actual shortage/surplus/launch, native messages, and no new GalNet engine errors. Measure CPU/event volume on an advanced save; compare against baseline. Verify optional selector and menu registration/off/on/uninstall.

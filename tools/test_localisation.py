@@ -9,6 +9,10 @@ PAGE = 9072813
 
 
 class Localisation(unittest.TestCase):
+    def test_native_catalogue_filenames(self):
+        self.assertEqual({p.name for p in (ROOT / "t").glob("*.xml")},
+                         {"0001-l044.xml", "0001-l039.xml"})
+
     def test_catalogue_and_references(self):
         def read(path, lang):
             root = ET.parse(path).getroot()
@@ -19,8 +23,8 @@ class Localisation(unittest.TestCase):
             self.assertEqual(len(strings), len(page.findall("t")))
             self.assertTrue(all(strings.values()))
             return strings
-        english = read(ROOT / "t" / f"{PAGE}.xml", "44")
-        italian = read(ROOT / "t" / f"{PAGE}-L039.xml", "39")
+        english = read(ROOT / "t" / "0001-l044.xml", "44")
+        italian = read(ROOT / "t" / "0001-l039.xml", "39")
         self.assertEqual(english.keys(), italian.keys())
         for key in english:
             with self.subTest(id=key):

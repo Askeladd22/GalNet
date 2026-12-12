@@ -204,7 +204,7 @@
             <do_if value="not parent.$MarketCursor? or parent.$MarketCursor lt 1 or parent.$MarketCursor gt $SectorList.count">
               <set_value name="parent.$MarketCursor" exact="1"/>
             </do_if>
-            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=129 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
+            <debug_to_file name="'galnet-core.log'" directory="'gnn'" text="'[Ready] Core=130 Age=%1 Objects=%2 Sectors=%3'.[player.age, parent.$WatchGroup.count, parent.$SectorGroup.count]"/>
             <do_if value="not parent.$Announced? and parent.$WatchGroup.count gt 1">
               <set_value name="parent.$Announced" exact="true"/>
               <write_to_logbook category="tips" title="{9072813,11}" text="{9072813,12}"/>
